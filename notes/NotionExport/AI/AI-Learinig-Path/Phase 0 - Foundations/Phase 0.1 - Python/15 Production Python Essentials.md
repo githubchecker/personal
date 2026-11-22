@@ -28,7 +28,6 @@ In prototype scripts and Jupyter notebooks, you can get away with `print()` stat
 ```
 
 - **Prerequisites:** [05 Dictionaries and Sets](05%20Dictionaries%20and%20Sets.md), [07 Functions](07%20Functions.md), [10 Error Handling](10%20Error%20Handling.md), [11 Modules and Packages](11%20Modules%20Packages%20and%20Files.md).
-- **Where this sits:** The five indispensable production pillars (`logging`, `collections`, `pytest`/`mock`, `re`, `python-dotenv`) that transform raw mathematical scripts into enterprise-ready, observable, and hermetically tested AI systems.
 - **Why care as an AI Architect:** Real-world enterprise AI systems don't just compute tensors; they must be **observable** (logging), **memory-bounded** (`deque`), **hermetically tested without burning API tokens** (`pytest` + `mock`), **robust against messy model responses** (`re`), and **securely configured** (`dotenv`).
 
 ---

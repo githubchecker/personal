@@ -17,11 +17,6 @@
 > ### $\color{#512DA8}{\textsf{The Core Premise}}$
 > Programs move **data** around: numbers, text, true/false flags. This lesson covers how Python **stores** data (variables), the **kinds** of data (types), and how you **combine** data (operators). You'll also see how Python tracks objects in computer memory with **`id()`**, and why checking equality (**`==`**) is fundamentally different from checking identity (**`is`**). Every line of code you ever write uses these. It comes right after setup because you can't do anything without it.
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Where It Fits}}$
-
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** [01 How Python Runs and Setup](01%20How%20Python%20Runs%20and%20Setup.md) — interpreter execution and virtual environment isolation.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Strings, data structures (Lists, Dicts, Tuples), control flow, and every mathematical operation in PyTorch and NumPy.
-
 ---
 
 ![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)

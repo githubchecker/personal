@@ -17,11 +17,6 @@
 > ### $\color{#512DA8}{\textsf{The Core Premise}}$
 > Text is everywhere in AI: prompts, model replies, document chunks, JSON. **Strings** are Python's text type, and you'll manipulate them constantly — slicing, cleaning, searching, and building them from pieces. This lesson goes deep on strings because comfort here pays off in every later phase.
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Where It Fits}}$
-
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** [02 Variables, Types and Operators](02%20Variables%20Types%20and%20Operators.md) — variables, built-in types, and immutability.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Prompt templating, RAG text chunking, tokenization concepts, and data parsing across all AI pipelines.
-
 ---
 
 ![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)

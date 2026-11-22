@@ -28,7 +28,6 @@ Basic Python gives you functions, loops, dictionaries, and classes. With those, 
 ```
 
 - **Prerequisites:** [07 Functions](07%20Functions.md), [08 Comprehensions & Generators](08%20Comprehensions%20and%20Generators.md), [09 Decorators & Closures](09%20Decorators%20and%20Closures.md), [10 Error Handling](10%20Error%20Handling.md), [12 Object-Oriented Programming](12%20Object-Oriented%20Programming.md), [13 Built-in Functions in Depth](13%20Built-in%20Functions%20in%20Depth.md).
-- **Where this sits:** The master engineering toolkit bridging foundational syntax into enterprise-grade AI architecture.
 - **Why care as an AI Architect:** High-throughput AI services don't fail on complex math—they fail on **Out-Of-Memory (OOM) crashes, unhandled resource lifecycles, slow streaming pipelines, un-cached API calls, and fragile message dispatchers**. Advanced Python equips you with the low-level primitives to build lean, bulletproof systems.
 
 ---

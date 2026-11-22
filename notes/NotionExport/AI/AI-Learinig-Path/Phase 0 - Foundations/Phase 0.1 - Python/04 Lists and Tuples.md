@@ -17,11 +17,6 @@
 > ### $\color{#512DA8}{\textsf{The Core Premise}}$
 > Real programs work with **collections** of values, not just single ones. **Lists** (changeable sequences) and **tuples** (fixed sequences) are the two most fundamental. They build on the indexing/slicing you learned for strings and set up dictionaries, comprehensions, and the data you feed to AI models (batches of text are just lists). You will also see how Python lists compare to true **arrays**.
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Where It Fits}}$
-
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** [03 Strings In Depth](03%20Strings%20In%20Depth.md) — 0-based indexing and slicing mechanics.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** [05 Dictionaries and Sets](05%20Dictionaries%20and%20Sets.md), Comprehensions, and batch vector representations in PyTorch/NumPy.
-
 ![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)
 
 ## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{New Terms (Plain English)}}$

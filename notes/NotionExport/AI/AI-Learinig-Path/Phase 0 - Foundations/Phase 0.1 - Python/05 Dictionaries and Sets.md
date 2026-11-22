@@ -17,11 +17,6 @@
 > ### $\color{#512DA8}{\textsf{The Core Premise}}$
 > Lists store items by **position**. But often you want to look something up by **name** — a price by product, a score by user. That's a **dictionary**, the most-used data structure in real Python. A **set** is its cousin: an unordered bag of **unique** items. And just as lists have immutable tuples, sets have an immutable counterpart: **`frozenset`**. Both build on what you know and power configuration, JSON data, and the `messages`/metadata you'll send to AI models.
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Where It Fits}}$
-
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** [04 Lists and Tuples](04%20Lists%20and%20Tuples.md) — collections, mutability, and immutability.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** [06 Control Flow](06%20Control%20Flow.md), JSON API serialization, Pydantic schemas, and document chunk deduplication.
-
 ![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)
 
 ## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{New Terms (Plain English)}}$

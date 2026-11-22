@@ -17,11 +17,6 @@
 > ### $\color{#512DA8}{\textsf{The Core Premise}}$
 > A **function** is a named, reusable block of code. Functions are how you stop repeating yourself, give names to ideas, and build programs out of small testable parts. In modern Python and AI engineering, functions are more than just reusability — they are the foundational contract for **LLM tool calling**, where AI models inspect function signatures, docstrings, and type hints to interact with the real world. Everything from here on — decorators, methods, async functions, agent tools — is built on functions.
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Where It Fits}}$
-
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** [06 Control Flow](06%20Control%20Flow.md) — execution blocks, variable scoping, and conditional returns.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** [08 Comprehensions and Generators](08%20Comprehensions%20and%20Generators.md), [09 Decorators and Closures](09%20Decorators%20and%20Closures.md), and AI Tool Calling (structured schemas for LLMs).
-
 ![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)
 
 ## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{New Terms (Plain English)}}$

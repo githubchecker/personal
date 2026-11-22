@@ -23,7 +23,6 @@ Without these built-in primitives, everyday programming is painful: you would wr
 ```
 
 - **Prerequisites:** [04 Lists & Tuples](04%20Lists%20and%20Tuples.md), [05 Dictionaries & Sets](05%20Dictionaries%20and%20Sets.md), [06 Control Flow](06%20Control%20Flow.md), [07 Functions](07%20Functions.md).
-- **Where this sits:** Bridges core syntax into professional idiomatic Python.
 - **Why care as an AI Architect:** You cannot build fast, safe AI pipelines without understanding how Python streams tokens (`flush=True`), validates parallel batches without silent truncation (`zip(strict=True)`), guards prompt chains (`all()`, `any()`), or dynamically inspects tools (`callable()`, `isinstance()`).
 
 ---

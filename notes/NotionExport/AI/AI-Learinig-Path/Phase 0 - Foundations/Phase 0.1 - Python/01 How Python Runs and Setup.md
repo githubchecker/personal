@@ -17,11 +17,6 @@
 > ### $\color{#512DA8}{\textsf{The Problem}}$
 > **Without knowing how Python executes and isolates code**, you end up with mysterious errors: commands not recognized in your terminal, packages conflicting and breaking across different projects, and scripts running against the wrong interpreter.
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Where It Fits}}$
-
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** **Nothing** — this is the absolute starting point.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** **Every subsequent module** in this road map, from basic syntax to PyTorch, LangChain, and production API servers.
-
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Why Care as an AI Engineer / Architect?}}$
 > AI development relies heavily on rapidly evolving open-source libraries (`torch`, `transformers`, `openai`, `pydantic`, `langchain`). These libraries often require specific, conflicting versions of underlying C-extensions and sub-dependencies. If you install everything globally onto your operating system, your development environment will quickly collapse into **"dependency hell."** Mastering the interpreter, PATH, and **$\color{#2E7D32}{\textsf{virtual environments (venv)}}$** is mandatory survival knowledge.
