@@ -21,40 +21,62 @@
 
 ## 📘 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{01 — How Python Runs and Setup}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Execution Pipeline:** Python reads plain-text `.py` source code $\to$ compiles it internally to **bytecode** (cached as `.pyc` in `__pycache__`) $\to$ **PVM (Python Virtual Machine)** executes it on CPU/RAM.
-* $\color{#00897B}\blacktriangleright$ **PATH & Verification:** The OS searches `PATH` directories to locate `python.exe` (always check `Add python.exe to PATH` on Windows).
+* $\color{#0288D1}\blacktriangleright$ **Execution Pipeline:**
+  * $\color{#0288D1}\bullet$ **Source Code:** Reads human-readable `.py` source files.
+  * $\color{#0288D1}\bullet$ **Bytecode Compilation:** Compiles to portable bytecode (cached as `.pyc` inside `__pycache__`).
+  * $\color{#0288D1}\bullet$ **PVM Execution:** The **Python Virtual Machine** executes bytecode instructions directly on CPU/RAM.
+
+* $\color{#00897B}\blacktriangleright$ **PATH & Verification:**
+  * $\color{#0288D1}\bullet$ The OS searches directories listed in the `PATH` environment variable to locate `python.exe`.
+  * $\color{#0288D1}\bullet$ Always ensure `Add python.exe to PATH` was checked during Windows installation.
   ```powershell
   python --version   # or 'py --version' on Windows
   ```
-* $\color{#BF360C}\blacktriangleright$ **REPL vs. Scripts:** Run `python` alone for the interactive scratchpad (`>>>`, exit via `exit()` or `Ctrl+Z` + Enter); run `python main.py` to execute script files.
-* $\color{#4A148C}\blacktriangleright$ **Virtual Environments (`venv`):** Isolates project dependencies into a local `site-packages` folder to prevent global version collisions. Under the hood, it creates lightweight stubs + `pyvenv.cfg` pointing to base Python, and activation temporarily prepends `.venv\Scripts` to `PATH`.
+
+* $\color{#BF360C}\blacktriangleright$ **REPL vs. Script Execution:**
+  * $\color{#0288D1}\bullet$ **Interactive REPL (`>>>`):** Run `python` alone for an immediate scratchpad; exit with `exit()` or `Ctrl+Z` + Enter.
+  * $\color{#0288D1}\bullet$ **Script Mode:** Run `python main.py` to execute complete script files.
+
+* $\color{#4A148C}\blacktriangleright$ **Virtual Environments (`venv`):**
+  * $\color{#0288D1}\bullet$ **Dependency Isolation:** Isolates third-party packages into a local `site-packages` directory, preventing version collisions.
+  * $\color{#0288D1}\bullet$ **Mechanism:** Creates lightweight binary stubs + `pyvenv.cfg` pointing to base Python.
+  * $\color{#0288D1}\bullet$ **Activation:** Temporarily prepends `.venv\Scripts` to the active terminal's `PATH`.
+
 * $\color{#1B5E20}\blacktriangleright$ **Core `venv` Lifecycle:**
   ```powershell
-  python -m venv .venv                 # Create (-m runs stdlib module as script)
+  python -m venv .venv                 # Create environment (-m runs stdlib module as script)
   .\.venv\Scripts\Activate.ps1         # Activate (PowerShell) | CMD: activate.bat | Unix: source .venv/bin/activate
   python -c "import sys; print(sys.prefix)"  # Verify active venv path
-  deactivate                           # Exit venv
+  deactivate                           # Exit environment
   ```
-* $\color{#D32F2F}\blacktriangleright$ **PowerShell Execution Policy Trap:** If `Activate.ps1` throws `PSSecurityException`, run once:
-  ```powershell
-  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-  ```
-* $\color{#00897B}\blacktriangleright$ **Package & Manifest Workflow (`pip`):** Install only while `(.venv)` is active and record dependencies in `requirements.txt`.
+  * $\color{#D32F2F}\bullet$ **PowerShell Execution Policy Trap:** If `Activate.ps1` raises `PSSecurityException`, run once:
+    ```powershell
+    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+    ```
+
+* $\color{#00897B}\blacktriangleright$ **Package Management (`pip`):**
+  * $\color{#0288D1}\bullet$ Always install packages only while `(.venv)` is active.
+  * $\color{#0288D1}\bullet$ Export and reinstall dependencies using `requirements.txt`:
   ```powershell
   python -m pip install --upgrade pip
-  pip install requests                 # Installs into .venv/Lib/site-packages (verify with: pip show requests)
-  pip freeze > requirements.txt        # Export exact versions
-  pip install -r requirements.txt      # Reinstall on another machine
+  pip install requests                 # Installs into .venv/Lib/site-packages
+  pip freeze > requirements.txt        # Export pinned versions
+  pip install -r requirements.txt      # Reproduce environment on another machine
   ```
-* $\color{#BF360C}\blacktriangleright$ **Git Hygiene:** Never commit `.venv/` (machine-specific paths/binaries) or cache files; always commit `requirements.txt`.
+
+* $\color{#BF360C}\blacktriangleright$ **Git Hygiene:**
+  * $\color{#2E7D32}\bullet$ **Always Commit:** `requirements.txt`.
+  * $\color{#D32F2F}\bullet$ **Never Commit:** `.venv/` or cached bytecode:
   ```gitignore
   .venv/
   __pycache__/
   *.pyc
   ```
-* $\color{#4A148C}\blacktriangleright$ **VS Code Setup:** `Ctrl+Shift+P` $\to$ `Python: Select Interpreter` $\to$ pick `.venv\Scripts\python.exe` (auto-activates integrated terminal).
-* $\color{#1B5E20}\blacktriangleright$ **Syntax Rules:** Comments start with `#`. Code blocks are defined strictly by **4 spaces of indentation** (no `{}`).
-* $\color{#0288D1}\blacktriangleright$ **Environment Tooling Alternatives:** `venv` (built-in default), `uv` (Rust-based, ultra-fast drop-in replacement), `conda` (heavy; only for complex non-Python C/Fortran/CUDA system dependencies).
+
+* $\color{#4A148C}\blacktriangleright$ **IDE & Syntax Rules:**
+  * $\color{#0288D1}\bullet$ **VS Code Interpreter:** `Ctrl+Shift+P` $\to$ `Python: Select Interpreter` $\to$ pick `.venv\Scripts\python.exe`.
+  * $\color{#0288D1}\bullet$ **Code Blocks:** Defined strictly by **4 spaces of indentation** (no curly braces `{}`). Comments start with `#`.
+  * $\color{#0288D1}\bullet$ **Tooling Ecosystem:** `venv` (standard library default), `uv` (ultra-fast Rust replacement), `conda` (for non-Python C/CUDA system binaries).
 
 ---
 
@@ -62,45 +84,65 @@
 
 ## 📗 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{02 — Variables, Types and Operators}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Dynamic Typing & Memory Model:** Variables are untyped labels pointing to typed objects in memory; reassignment moves the label to a new object address.
-* $\color{#00897B}\blacktriangleright$ **Naming Conventions:** Use `snake_case` for variables and `ALL_CAPS` by convention for constants (Python has no `const` keyword). Case-sensitive; must start with letter or `_`; cannot use reserved keywords.
+* $\color{#0288D1}\blacktriangleright$ **Dynamic Typing & Memory Model:**
+  * $\color{#0288D1}\bullet$ **Name-Binding Model:** Variables are untyped names pointing to typed objects in heap memory.
+  * $\color{#0288D1}\bullet$ **Reassignment:** Assigning a new value moves the pointer to a new memory address.
+
+* $\color{#00897B}\blacktriangleright$ **Naming Conventions & Constants:**
+  * $\color{#0288D1}\bullet$ **Variables:** Use `snake_case` (e.g., `model_name`, `token_count`).
+  * $\color{#0288D1}\bullet$ **Constants:** Use `ALL_CAPS` by convention (e.g., `MAX_RETRIES = 3`); Python has no native `const` keyword.
+  * $\color{#0288D1}\bullet$ **Identifier Rules:** Case-sensitive; must start with a letter or `_`; reserved keywords cannot be used.
+
 * $\color{#BF360C}\blacktriangleright$ **Shorthand Assignments:**
   ```python
   a, b = 10, 20     # Multiple assignment
-  a, b = b, a       # Swap without temp variable
+  a, b = b, a       # Atomic swap without temporary variable
   x = y = z = 0     # Chained assignment (safe for immutables)
   x += 1; x *= 2    # Augmented assignment
   ```
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** `a = b = []` aliases both names to the *same* mutable list in memory. Always initialize mutables separately: `a, b = [], []`.
+  * $\color{#D32F2F}\bullet$ **Chained Mutable Trap:** `a = b = []` points both variables to the *exact same* list in memory. Always initialize mutables separately: `a, b = [], []`.
+
 * $\color{#4A148C}\blacktriangleright$ **Core Built-in Types:**
-  * $\color{#0288D1}\bullet$ `int` (arbitrary precision), `float` (64-bit IEEE 754), `str` (immutable Unicode), `bool` (subclass of `int`: `True == 1`, `False == 0`), `NoneType` (`None` singleton representing absence of value; distinct from `0`, `False`, `""`).
-* $\color{#1B5E20}\blacktriangleright$ **Type Checking:** Prefer `isinstance(x, int)` over `type(x) == int` because `isinstance` respects inheritance (e.g., `isinstance(True, int)` is `True`).
-* $\color{#0288D1}\blacktriangleright$ **Casting:** `int()`, `float()`, `str()`, `bool()`. Note `input()` always returns `str`, and `"3" + 5` raises `TypeError` (no implicit coercion).
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** `int("42.8")` raises `ValueError`; cast decimal strings via `int(float("42.8"))`.
-* $\color{#00897B}\blacktriangleright$ **Operators:**
-  * $\color{#0288D1}\bullet$ **Arithmetic:** `+`, `-`, `*`, `/` (**always returns `float`**, e.g., `9 / 3 -> 3.0`), `//` (floor division, drops remainder: `9 // 3 -> 3`), `%` (modulo/remainder), `**` (exponentiation).
-  * $\color{#0288D1}\bullet$ **Comparison:** `==`, `!=`, `<`, `>`, `<=`, `>=` (`=` assigns, `==` compares).
-  * $\color{#0288D1}\bullet$ **Logical (`and`, `or`, `not`):** Use **short-circuit evaluation** (`A and B` skips `B` if `A` is falsy; `A or B` skips `B` if `A` is truthy), enabling safe guards like `if client is not None and client.is_ready():`.
-* $\color{#BF360C}\blacktriangleright$ **Float Comparison Trap:** Binary floats are approximate (`0.1 + 0.2` is `0.30000000000000004`, so `0.1 + 0.2 == 0.3` is `False`). Always compare within a tolerance:
-  ```python
-  import math
-  abs(a - b) < 1e-9                               # abs() prevents negative-diff false positives
-  math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) # Preferred stdlib approach
-  ```
-* $\color{#4A148C}\blacktriangleright$ **Identity (`is`) vs. Equality (`==`) & `id()`:**
-  * $\color{#0288D1}\bullet$ `id(x)` returns the object's unique memory address. `==` compares **values**; `is` / `is not` compares **memory identity** (`id(a) == id(b)`).
+  * $\color{#0288D1}\bullet$ **`int`:** Arbitrary-precision integer (never overflows memory).
+  * $\color{#0288D1}\bullet$ **`float`:** 64-bit IEEE 754 floating-point number.
+  * $\color{#0288D1}\bullet$ **`str`:** Immutable sequence of Unicode characters.
+  * $\color{#0288D1}\bullet$ **`bool`:** Subclass of `int` (`True == 1`, `False == 0`).
+  * $\color{#0288D1}\bullet$ **`NoneType`:** The `None` singleton representing the absence of a value (distinct from `0`, `False`, `""`).
+
+* $\color{#1B5E20}\blacktriangleright$ **Type Inspection & Casting:**
+  * $\color{#2E7D32}\bullet$ **Type Checking:** Prefer `isinstance(x, int)` over `type(x) == int` (respects subclass inheritance).
+  * $\color{#0288D1}\bullet$ **Explicit Conversion:** `int()`, `float()`, `str()`, `bool()`. Python performs **no implicit type coercion** (`"3" + 5` raises `TypeError`).
+  * $\color{#D32F2F}\bullet$ **Float String Cast Trap:** `int("42.8")` raises `ValueError`. Cast decimal strings via float: `int(float("42.8"))`.
+
+* $\color{#00897B}\blacktriangleright$ **Operators & Short-Circuit Evaluation:**
+  * $\color{#0288D1}\bullet$ **Division (`/` vs `//`):** `/` **always returns a float** (e.g. `9 / 3 -> 3.0`); `//` performs floor division (drops remainder: `9 // 3 -> 3`).
+  * $\color{#0288D1}\bullet$ **Modulo & Exponent:** `%` calculates remainder; `**` computes powers (`2 ** 8 -> 256`).
+  * $\color{#0288D1}\bullet$ **Short-Circuit Evaluation:** `A and B` skips `B` if `A` is falsy; `A or B` skips `B` if `A` is truthy (ideal for safe guards: `if client is not None and client.ready():`).
+
+* $\color{#BF360C}\blacktriangleright$ **Float Precision & Comparison:**
+  * $\color{#D32F2F}\bullet$ **Binary Rounding Trap:** `0.1 + 0.2 == 0.3` evaluates to `False` (`0.30000000000000004`).
+  * $\color{#2E7D32}\bullet$ **Tolerance Comparison:**
+    ```python
+    import math
+    abs(a - b) < 1e-9                               # abs() prevents negative-diff false positives
+    math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) # Preferred stdlib approach
+    ```
+
+* $\color{#4A148C}\blacktriangleright$ **Identity (`is`) vs. Equality (`==`):**
+  * $\color{#0288D1}\bullet$ **`==`:** Compares **values** (do these objects hold equivalent data?).
+  * $\color{#0288D1}\bullet$ **`is`:** Compares **memory address** identity (`id(a) == id(b)`).
+  * $\color{#2E7D32}\bullet$ **Singleton Rule:** Always check `None` using `is None` / `is not None` (PEP 8).
+  * $\color{#D32F2F}\bullet$ **Integer Caching Trap:** Python caches small integers (`-5` to `256`). Never rely on `is` for numerical comparison.
   ```python
   a, b = [1, 2], [1, 2]; c = a
   a == b  # True  (same content)
   a is b  # False (different objects)
   c is a  # True  (same object)
   ```
-  * $\color{#2E7D32}\bullet$ **Golden Rule:** Always check `None` using `is None` / `is not None` (fast singleton check, PEP 8).
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Python caches small ints (`-5` to `256`) and short strings, so `x is y` may accidentally return `True`. Never use `is` for value comparison.
-* $\color{#1B5E20}\blacktriangleright$ **Truthiness:**
-  * $\color{#0288D1}\bullet$ **All Falsy Values:** `None`, `False`, `0`, `0.0`, `0j`, `""`, `b""`, `[]`, `()`, `{}`, `set()`, `frozenset()`, `range(0)` (and custom objects with `__bool__ -> False` or `__len__ -> 0`).
-  * $\color{#0288D1}\bullet$ **Truthy Traps:** Everything else is `True`, including `"0"`, `"False"`, `" "` (whitespace), `[0]`, `[None]`, and negative numbers (`-1`).
-  * $\color{#2E7D32}\bullet$ **Idiomatic Check:** Write `if items:` / `if not text:` instead of `if len(items) > 0:`.
+
+* $\color{#1B5E20}\blacktriangleright$ **Truthiness & Falsy Values:**
+  * $\color{#0288D1}\bullet$ **All Falsy Objects:** `False`, `None`, numeric zeros (`0`, `0.0`), empty collections (`""`, `[]`, `()`, `{}`, `set()`, `range(0)`).
+  * $\color{#0288D1}\bullet$ **Truthy Objects:** Everything else (including non-empty strings `"0"`, `"False"`, `" "`, and non-empty collections `[0]`, `{"k": False}`).
 
 ---
 
@@ -108,46 +150,64 @@
 
 ## 📙 $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{03 — Strings In Depth}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Immutability:** Strings cannot be modified in place (`s[0] = "J"` $\to$ `TypeError`). Every method returns a **new** string — if you don't reassign (`s = s.strip()`), the result is silently discarded. To "edit", slice and concatenate (`"J" + s[1:]`).
-* $\color{#00897B}\blacktriangleright$ **Literals & Escaping:** `'...'` and `"..."` are identical. Use `\"`, `\n` (newline), `\t` (tab) for escapes; `"""..."""` for multi-line strings (preserves line breaks); and `r"..."` (**raw strings**) to treat backslashes literally (Windows paths, regex).
-* $\color{#BF360C}\blacktriangleright$ **Indexing & Slicing (`s[start:stop:step]`):** 0-based forward (`0` = first), negative from right (`-1` = last). Slicing uses a **half-open interval `[start, stop)`** (`start` inclusive, `stop` **exclusive** — so `s[0:3]` yields 3 chars: indices `0, 1, 2`). `s[::-1]` creates a reversed copy.
-* $\color{#4A148C}\blacktriangleright$ **Length & Membership:** `len(s)` returns character count. `sub in s` / `not in` performs fast substring search — **case-sensitive** (normalize first: `"error" in resp.lower()`).
-* $\color{#1B5E20}\blacktriangleright$ **String Methods:**
-  * $\color{#00C853}\bullet$ **Core:** `.strip()` (trim whitespace), `.split(sep)` (str $\to$ list), `sep.join(list)` (list $\to$ str), `.replace(old, new)`, `.lower()` / `.upper()`, `.startswith(pre)` / `.endswith(suf)`.
-  * $\color{#FFB300}\bullet$ **Occasional:** `.find(sub)` (first match index or `-1`), `.index(sub)` (raises `ValueError` if missing), `.count(sub)`, `.encode("utf-8")` / `.decode("utf-8")` (str $\leftrightarrow$ bytes).
-  * $\color{#757575}\bullet$ **Reference:** `.capitalize()`, `.title()`, `.isalnum()`, `.isalpha()`, `.center()`, `.zfill()`, `.partition()`.
-* $\color{#0288D1}\blacktriangleright$ **Loop Performance (`+=` vs. `join`):** Never concatenate strings with `+=` inside a loop — **Why:** immutability forces a full memory copy every iteration ($O(N^2)$). Append to a list and call `"".join(parts)` once ($O(N)$, single allocation).
-* $\color{#00897B}\blacktriangleright$ **f-strings (`f"..."`):** Evaluate expressions inline and format with `:specifier`: `:.2f` (decimals), `:.2%` (percent), `:,` (thousands), `:5d` / `:<5` / `:>10` (width & alignment), and `f"{var=}"` (Python 3.8+ debug shorthand printing name + value).
+* $\color{#0288D1}\blacktriangleright$ **Immutability & Memory Behavior:**
+  * $\color{#0288D1}\bullet$ **No In-Place Mutation:** Strings cannot be changed in place (`s[0] = "x"` raises `TypeError`).
+  * $\color{#0288D1}\bullet$ **New Allocations:** Any string operation or method returns a brand-new string object.
+  ```python
+  s = "hello"
+  # s[0] = "H"                              # TypeError: 'str' object does not support item assignment
+  s = "H" + s[1:]                          # Idiomatic replacement -> 'Hello' (new object)
+  ```
 
-#### Consolidated Code Reference
-```python
-# 1. Literals & Immutability
-path = r"C:\new\path"              # raw string: \n is NOT a newline
-s = "PYTHON"
-# s[0] = "J"                       # TypeError: 'str' object does not support item assignment
-s = "J" + s[1:]                    # 'JYTHON' (must build new string)
+* $\color{#00897B}\blacktriangleright$ **Literals & Escaping:**
+  * $\color{#0288D1}\bullet$ **Quotes:** Single `'...'` and double `"..."` quotes are completely identical.
+  * $\color{#0288D1}\bullet$ **Multi-line Strings:** Triple quotes (`'''` or `"""`) span multiple lines (preserves newlines and indentation; ideal for prompt templates and docstrings).
+  * $\color{#0288D1}\bullet$ **Raw Strings (`r"..."`):** Treats backslashes literally (prevents escape interpretation; mandatory for regex and Windows file paths).
+  ```python
+  path = r"C:\Users\notes\data.txt"       # Backslashes treated literally
+  multiline = """Prompt:
+  Summarize this text."""
+  ```
 
-# 2. Indexing, Slicing [start:stop:step] & Membership
-s = "PYTHON"                       # 0:P, 1:Y, 2:T, 3:H, 4:O, 5:N | -1:N, -6:P
-s[0:3], s[2:], s[:3]               # 'PYT', 'THON', 'PYT' (stop is excluded)
-s[::2], s[::-1]                    # 'PTO', 'NOHTYP' (step 2, reversed copy)
-len(s), "TH" in s, "th" in s       # 6, True, False (case-sensitive)
+* $\color{#BF360C}\blacktriangleright$ **Indexing & Slicing (`s[start:stop:step]`):**
+  * $\color{#0288D1}\bullet$ **Indices:** 0-based forward (`0` to `len-1`), negative from end (`-1` to `-len`).
+  * $\color{#0288D1}\bullet$ **Interval:** Half-open interval `[start, stop)` (`start` included, `stop` excluded).
+  * $\color{#0288D1}\bullet$ **Boundary Safety:** Index out-of-range raises `IndexError`; **slicing never raises `IndexError`** (safely clips to boundaries).
+  ```python
+  s = "Python"
+  s[0], s[-1], s[1:4], s[:2], s[2:], s[::2], s[::-1]  # 'P', 'n', 'yth', 'Py', 'thon', 'Pto', 'nohtyP'
+  s[50:100]                                # '' (safe; no IndexError)
+  ```
 
-# 3. Essential Methods (all return NEW strings; originals untouched)
-raw = "  Hello, World  "
-raw.strip()                        # 'Hello, World' (must assign to keep: raw = raw.strip())
-"a,b,c".split(",")                 # ['a', 'b', 'c']
-"-".join(["a", "b", "c"])          # 'a-b-c' (O(N) — use this instead of += in loops)
-"python".replace("p", "P")         # 'Python'
-"data.csv".startswith("d"), "data.csv".endswith(".csv")  # True, True
-"python".find("th"), "python".find("z"), "Hello".count("l")  # 2, -1, 2
-b = "hi".encode("utf-8"); b.decode("utf-8")  # b'hi' -> 'hi'
+* $\color{#4A148C}\blacktriangleright$ **Categorized String Methods:**
+  * $\color{#0288D1}\bullet$ **`.strip()`:** Trims leading and trailing whitespace, tabs, and newlines.
+  * $\color{#0288D1}\bullet$ **`.split(sep)`:** Splits string into a `list` of tokens (e.g., `s.split(",")`).
+  * $\color{#0288D1}\bullet$ **`sep.join(iterable)`:** Glues strings together (**$O(N)$ fast single allocation**).
+  * $\color{#0288D1}\bullet$ **`.replace(old, new)`:** Replaces all occurrences with a new substring.
+  * $\color{#0288D1}\bullet$ **`.startswith(pre)` / `.endswith(suf)`:** Safe prefix/suffix boolean check.
+  * $\color{#D32F2F}\bullet$ **Lookup Miss Trap:** `.find(sub)` returns `-1` on miss; `.index(sub)` raises `ValueError`.
 
-# 4. f-strings & Format Specifiers
-name, score, tokens = "Ada", 0.8736, 1500
-f"{name.upper()} | {score:.2f} | {score:.1%} | {tokens:,}"  # 'ADA | 0.87 | 87.4% | 1,500'
-f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | tokens=1500'
-```
+* $\color{#0288D1}\blacktriangleright$ **Loop Concatenation Performance:**
+  * $\color{#D32F2F}\bullet$ **The `+=` Trap:** Repeatedly concatenating strings in a loop with `+=` creates $O(N^2)$ memory copying overhead.
+  * $\color{#2E7D32}\bullet$ **The `join()` Idiom:** Collect chunks in a list and call `''.join(chunks)` for $O(N)$ single-pass memory allocation.
+  ```python
+  pieces = [f"chunk_{i}" for i in range(1000)]
+  text = "".join(pieces)                   # O(N) — optimal performance
+  ```
+
+* $\color{#00897B}\blacktriangleright$ **f-strings (`f"..."`):**
+  * $\color{#0288D1}\bullet$ Evaluates expressions inline and formats values with specifiers (`:spec`):
+  ```python
+  name, val, pct = "Ada", 42.6789, 0.85
+  f"{name} score: {val:.2f}"               # 'Ada score: 42.68' (2 decimal places)
+  f"{pct:.1%}"                             # '85.0%' (percentage)
+  f"{val=}"                                # 'val=42.6789' (debug shorthand, Python 3.8+)
+  f"{1000000:_}"                           # '1_000_000' (thousands separator)
+  f"{'Title':^20}"                         # '       Title        ' (centered in 20 chars)
+  f"Price: {val:.2f} | Pct: {pct:.0%}"     # compound format
+  ```
+  * $\color{#0288D1}\bullet$ **Key Specifiers:** `.Nf` (N decimals), `.N%` (percent), `_` or `,` (thousands separator), `^` (center), `<` (left), `>` (right).
+  * $\color{#D32F2F}\bullet$ **Literal Braces Trap:** Escape curly braces by doubling them: `f"{{key}}"` $\to$ `'{key}'`.
 
 ---
 
@@ -155,16 +215,23 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🗂️ $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{04 — Lists and Tuples}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Lists vs. Tuples (Core):** `list` (`[...]`) is a mutable dynamic sequence; `tuple` (`(...)`) is an immutable fixed sequence (~20% less memory, hashable for dict keys/caches). Both support 0-based/negative indexing, `len()`, `in`, mixed types, and nesting.
+* $\color{#0288D1}\blacktriangleright$ **Lists vs. Tuples (Core Contrast):**
+  * $\color{#0288D1}\bullet$ **`list` (`[...]`):** Mutable dynamic array; resizeable; supports in-place modifications.
+  * $\color{#0288D1}\bullet$ **`tuple` (`(...)`):** Immutable fixed sequence; ~20% less memory; **hashable** (usable as dictionary keys / set members).
+  * $\color{#0288D1}\bullet$ **Shared Features:** 0-based & negative indexing, `len()`, `in` membership, mixed types, and nesting.
+  * $\color{#D32F2F}\bullet$ **Single-Element Tuple Trap:** `(42)` is just `int 42`. A trailing comma `(42,)` is **mandatory** to form a 1-tuple!
   ```python
   fruits = ["apple", "banana", "cherry"]
   nested = [[1, 2], [3, 4]]              # nested[1][0] -> 3
   point = (3, 4)                         # point[0] = 9 -> TypeError (immutable)
-  single = (42,)                         # trailing comma mandatory; (42) is just int 42
+  single = (42,)                         # trailing comma mandatory
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Slicing (`seq[start:stop:step]`):** Half-open interval `[start, stop)` (`start` inclusive, `stop` exclusive; length = `stop - start`; `seq[:k] + seq[k:] == seq`). Always returns a **new** shallow copy. Unlike direct indexing (`IndexError`), slicing **safely clips** out-of-bounds indices.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** With a negative `step`, `start` must be greater than `stop`, otherwise Python silently returns `[]`.
+* $\color{#00897B}\blacktriangleright$ **Slicing (`seq[start:stop:step]`):**
+  * $\color{#0288D1}\bullet$ **Half-Open Interval:** `[start, stop)` (`length = stop - start`; `seq[:k] + seq[k:] == seq`).
+  * $\color{#0288D1}\bullet$ **Shallow Copy:** Slicing always returns a **new** shallow copy.
+  * $\color{#0288D1}\bullet$ **Boundary Safety:** Slicing safely clips out-of-bounds indices without raising `IndexError`.
+  * $\color{#D32F2F}\bullet$ **Negative Step Trap:** With negative step (`step < 0`), `start` must be greater than `stop`, otherwise Python returns an empty list `[]`.
   ```python
   d = ["A", "B", "C", "D", "E", "F"]
   d[:3], d[2:], d[-2:], d[:-2]           # ['A','B','C'], ['C','D','E','F'], ['E','F'], ['A','B','C','D']
@@ -173,86 +240,42 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   HEAD = slice(0, 3); d[HEAD]            # reusable slice() object -> ['A', 'B', 'C']
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Mutable Slice Assignment (Lists Only):** Modify, expand, shrink, insert, or clear segments in place (preserving object `id()`).
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Extended slices (`step != 1`) require an **exact length match** on replacement (`ValueError` otherwise).
+* $\color{#BF360C}\blacktriangleright$ **Mutable Slice Assignment (Lists Only):**
+  * $\color{#0288D1}\bullet$ Modify, expand, shrink, insert, or clear segments in place while preserving the list's object `id()`.
+  * $\color{#D32F2F}\bullet$ **Extended Slice Trap:** Extended slices (`step != 1`) require an **exact length match** on replacement (`ValueError` otherwise).
   ```python
   a = ["a", "b", "c", "d"]
-  a[1:3] = ["X", "Y", "Z"]               # replace & expand -> ['a', 'X', 'Y', 'Z', 'd']
-  a[1:1] = ["INS"]                       # zero-length slice inserts without deleting
-  del a[1:3]                             # delete slice in place (or a[1:3] = [])
-  a[:] = []                              # clears list in place, preserving all references
-  g = [0, 1, 2, 3]; g[::2] = [10, 20]    # ok (2 == 2); g[::2] = [10] -> ValueError
+  a[1:3] = [20, 30, 40]                  # expands segment in place -> ['a', 20, 30, 40, 'd']
+  a[1:4] = []                            # shrinks list -> ['a', 'd']
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **List Mutation & Merging:**
-  * $\color{#0288D1}\bullet$ `.append(x)` ($O(1)$) adds **one** item (nests if given a list); `.extend(it)` / `+=` ($O(k)$) flattens in place; `a + b` ($O(n+m)$) allocates a **new** list (originals untouched).
-  * $\color{#0288D1}\bullet$ `.pop()` is $O(1)$ at end, $O(N)$ at index `pop(0)`; `.insert(0, x)` and `.remove(val)` are $O(N)$ (use `collections.deque` for frequent left-end ops).
+* $\color{#4A148C}\blacktriangleright$ **In-Place Mutation vs. New Copies:**
+  * $\color{#0288D1}\bullet$ **`.sort()` vs `sorted()`:** `.sort()` mutates list in place ($O(N \log N)$, returns `None`); `sorted()` returns a **new** sorted list (works on any iterable).
+  * $\color{#0288D1}\bullet$ **`.reverse()` vs `reversed()`:** `.reverse()` mutates in place (returns `None`); `reversed()` returns a lazy reverse iterator.
+  * $\color{#D32F2F}\bullet$ **The `None` Assignment Trap:** Writing `nums = nums.sort()` overwrites your list with `None`!
+
+* $\color{#1B5E20}\blacktriangleright$ **Core List Methods & Complexity:**
+  * $\color{#0288D1}\bullet$ **`.append(x)`:** Appends item to end (**$O(1)$ amortized**).
+  * $\color{#0288D1}\bullet$ **`.extend(iterable)`:** Appends all items from iterable (**$O(K)$**).
+  * $\color{#0288D1}\bullet$ **`.pop()`:** Removes and returns last element (**$O(1)$**).
+  * $\color{#D32F2F}\bullet$ **Front Manipulation Trap:** `.insert(0, x)` and `.pop(0)` force shifting all $N$ elements in memory (**$O(N)$ penalty**). Use `collections.deque` for $O(1)$ front operations!
+
+* $\color{#00897B}\blacktriangleright$ **Shallow vs. Deep Copies:**
+  * $\color{#0288D1}\bullet$ **Shallow Copy (`list.copy()`, `lst[:]`, `list(lst)`):** Duplicates the outer container, but nested mutable objects remain shared pointers.
+  * $\color{#0288D1}\bullet$ **Deep Copy (`copy.deepcopy(lst)`):** Recursively clones all nested objects in memory, ensuring total isolation.
   ```python
-  a = [1, 2]; a.append([3, 4])           # [1, 2, [3, 4]] (nested)
-  b = [1, 2]; b.extend([3, 4])           # [1, 2, 3, 4]   (flat, in-place)
-  c = [1, 2] + [3, 4]                    # [1, 2, 3, 4]   (new list; originals unchanged)
-  b.insert(0, 9); b.remove(9); last = b.pop(); del b[0]
+  import copy
+  orig = [[1, 2], [3, 4]]
+  shallow = orig.copy(); shallow[0].append(99)  # mutates BOTH orig and shallow!
+  deep = copy.deepcopy(orig); deep[0].append(100) # mutates ONLY deep
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Sorting & Reversing:**
-  * $\color{#0288D1}\bullet$ In-place (mutates, **returns `None`**): `.sort(key=..., reverse=...)`, `.reverse()`.
-  * $\color{#0288D1}\bullet$ Non-mutating (returns **new list**): `sorted(seq, key=..., reverse=...)`, `seq[::-1]`.
-  * $\color{#0288D1}\bullet$ Zero-copy backward iterator ($O(1)$ RAM): `reversed(seq)`.
+* $\color{#BF360C}\blacktriangleright$ **Sequence Unpacking & Star Operator (`*`):**
+  * $\color{#0288D1}\bullet$ Unpack collections directly into variables; variable count must match length exactly.
+  * $\color{#0288D1}\bullet$ Use `*rest` to gather remaining items into a list:
   ```python
-  nums = [3, 1, 2]
-  ordered = sorted(nums, reverse=True)   # [3, 2, 1]; nums still [3, 1, 2]
-  nums.sort(); nums.reverse()            # mutates in place; both return None
-  words = sorted(["pear", "fig"], key=len)  # ['fig', 'pear']
-  for x in reversed(nums): pass          # lazy reverse stream, zero copy
-  ```
-
-* $\color{#0288D1}\blacktriangleright$ **Aliasing vs. Copying (and Rebinding):** Variables hold references. `b = a` creates an alias (`b is a` is `True`).
-  * $\color{#0288D1}\bullet$ **Why `b = b + [4]` differs from `b.append(4)`:** `+` creates a new list and *rebinds* `b` (leaving `a` intact); `.append()` *mutates* the shared object.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** `[[]] * 3` creates 3 references to the *same* inner list; use `[[] for _ in range(3)]`.
-  ```python
-  a = [1, 2]; b = a; b.append(3)         # a is now [1, 2, 3] (aliased)
-  c = a.copy()                           # shallow copy (also a[:] or list(a)); c is a -> False
-  b = b + [4]                            # rebinds b to new list; a stays [1, 2, 3]
-  ```
-
-* $\color{#00897B}\blacktriangleright$ **Iteration & The Mutating-While-Iterating Pitfall:** Use `enumerate(seq)` for `(idx, val)` and `zip(a, b)` for lockstep iteration.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Removing items from a list while iterating over it skips elements — **Why:** Python increments an internal index while the list shifts left.
-  ```python
-  tags = ["AI", "test", "test", "ML"]
-  # ❌ for t in tags: if t == "test": tags.remove(t)  -> ['AI', 'test', 'ML'] (skipped 2nd!)
-  clean = [t for t in tags if t != "test"]            # 1. Comprehension (idiomatic, O(N))
-  tags[:] = [t for t in tags if t != "test"]          # 2. In-place slice (preserves id(tags))
-  for t in tags[:]:                                   # 3. Iterate shallow copy (remove() is O(N^2))
-      if t == "test": tags.remove(t)
-  for i in range(len(tags) - 1, -1, -1):              # 4. Iterate backwards for index-based del
-      if tags[i] == "test": del tags[i]
-  ```
-
-* $\color{#BF360C}\blacktriangleright$ **Tuple Conversions & Operations:** Convert via `list(t)` to edit and `tuple(l)` to freeze/hash. Concatenation (`+`), repetition (`*`), and slicing all return new tuples.
-  ```python
-  rec = ("Ada", 36); tmp = list(rec); tmp[1] = 37; rec = tuple(tmp)  # ('Ada', 37)
-  t = (1, 2) + (3, 4); zeros = (0,) * 3                              # (1, 2, 3, 4), (0, 0, 0)
-  ```
-
-* $\color{#4A148C}\blacktriangleright$ **Sequence Unpacking & `*` (Rest) Operator:** Positional count must match exactly (`ValueError` otherwise). `*var` gathers remaining items — **always as a `list`**, even from a tuple. Use `*_` to discard.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Only **one** `*` expression is allowed per assignment (`SyntaxError` otherwise).
-  ```python
-  first, *mid, last = (98, 85, 76, 45)   # first=98, mid=[85, 76] (list!), last=45
-  uid, *_, status = ["u1", "EU", "adm", "active"]  # uid='u1', status='active'
-  ```
-
-* $\color{#1B5E20}\blacktriangleright$ **List vs. `array.array` vs. NumPy `ndarray`:**
-  * $\color{#0288D1}\bullet$ `list`: dynamic object pointers, mixed types, no vectorized math.
-  * $\color{#0288D1}\bullet$ `array.array('i', [1, 2])`: stdlib, single C primitive type, memory-compact, no vectorized math.
-  * $\color{#0288D1}\bullet$ `np.ndarray`: 3rd-party (`numpy`), contiguous homogeneous numeric grid, C/CUDA vectorized math (`arr * 2`).
-
-* $\color{#0288D1}\blacktriangleright$ **Custom Objects & The "Tuple of Mutables" Trap:** Collections store references. A tuple prevents reassigning its slots, **not** mutating mutable objects inside those slots.
-  ```python
-  class Doc:
-      def __init__(self, text): self.text = text
-  t = (Doc("v1"),)
-  # t[0] = Doc("v2")                     # TypeError (tuple slot is immutable)
-  t[0].text = "v2"                       # Allowed! Inner object mutated in place
+  first, *middle, last = [10, 20, 30, 40, 50]
+  # first=10, middle=[20, 30, 40], last=50
   ```
 
 ---
@@ -261,14 +284,20 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🗃️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{05 — Dictionaries and Sets}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Dictionaries (`dict`) & Key Hashability:** $O(1)$ hash map of `key -> value` pairs. Values can be anything; **keys must be immutable and hashable** (`str`, `int`, `tuple`, `frozenset` — never `list` or `set`, else `TypeError: unhashable type`).
+* $\color{#0288D1}\blacktriangleright$ **Dictionaries (`dict`) & Key Hashability:**
+  * $\color{#0288D1}\bullet$ **Core Model:** Average $O(1)$ hash table mapping `key: value` pairs.
+  * $\color{#0288D1}\bullet$ **Value Flexibility:** Values can be any Python object (strings, numbers, lists, functions, nested dicts).
+  * $\color{#0288D1}\bullet$ **Key Requirements:** Keys **must be immutable and hashable** (`str`, `int`, `float`, `tuple`, `frozenset`).
+  * $\color{#D32F2F}\bullet$ **Unhashable Key Trap:** Mutable types (`list`, `dict`, `set`) cannot be keys (`TypeError: unhashable type`).
   ```python
   d = {"name": "Ada", "age": 36}
   # d[[1, 2]] = "bad"                      # TypeError: unhashable type: 'list'
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Safe Lookups & Nested Traversal:** `d[k]` raises `KeyError` if missing; `d.get(k, default)` returns `None` or fallback without mutating `d`.
-  * $\color{#0288D1}\bullet$ **Nested `None` Trap:** `d.get("profile", {}).get("font")` crashes with `AttributeError` if `"profile"` exists with value `None` (`.get()` only uses the default when the key is *absent*). Guard with `(d.get("profile") or {})`.
+* $\color{#00897B}\blacktriangleright$ **Safe Lookups & Nested Traversal:**
+  * $\color{#0288D1}\bullet$ **Direct Lookup:** `d[k]` returns value; raises `KeyError` if key is missing.
+  * $\color{#0288D1}\bullet$ **Safe Lookup:** `d.get(k, default)` returns fallback without mutating the dictionary.
+  * $\color{#D32F2F}\bullet$ **Nested `None` Trap:** `d.get("profile", {}).get("font")` crashes with `AttributeError` if `"profile"` exists with value `None`. Guard with `(d.get("profile") or {}).get("font")`.
   ```python
   user = {"name": "Bo", "profile": None}
   user.get("email", "n/a")                 # 'n/a' (safe fallback; user unchanged)
@@ -276,69 +305,34 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   ```
 
 * $\color{#BF360C}\blacktriangleright$ **Mutating, Merging & `setdefault()`:**
-  * $\color{#0288D1}\bullet$ `d[k] = v` adds/overwrites; `del d[k]` deletes (`KeyError` if missing); `d.pop(k, default)` removes & returns safely; `d.popitem()` pops the last inserted pair.
-  * $\color{#0288D1}\bullet$ Merging (Python 3.9+): `d1 | d2` creates a **new** dict (right side wins on conflict); `d1 |= d2` or `d1.update(d2)` mutates in place.
-  * $\color{#0288D1}\bullet$ **`.get()` vs. `.setdefault()`:** `.get()` is read-only; `d.setdefault(k, default)` **inserts** `d[k] = default` in place if missing and returns it (idiomatic for grouping/nested init).
+  * $\color{#0288D1}\bullet$ **Add/Overwrite:** `d[k] = v`
+  * $\color{#0288D1}\bullet$ **Deletion:** `del d[k]` (raises `KeyError` if missing).
+  * $\color{#0288D1}\bullet$ **Safe Pop:** `d.pop(k, default)` removes key and returns value safely.
+  * $\color{#0288D1}\bullet$ **LIFO Pop:** `d.popitem()` removes and returns the last inserted `(key, value)` pair.
+  * $\color{#0288D1}\bullet$ **Dictionary Union (Python 3.9+):** `d1 | d2` creates a **new** dict (right-hand operand wins on conflict); `d1 |= d2` mutates in place.
+  * $\color{#0288D1}\bullet$ **`.get()` vs. `.setdefault()`:** `.get()` is read-only; `d.setdefault(k, default)` **inserts** `d[k] = default` if missing and returns it.
   ```python
-  cfg = {"model": "gpt-4o", "temp": 0.7} | {"temp": 0.2}  # new dict: {'model': 'gpt-4o', 'temp': 0.2}
-  temp = cfg.pop("temp", 0.5)              # 0.2 (removed from cfg); cfg.pop("x", 0) -> 0
-  groups = {}
-  groups.setdefault("user", []).append("Hi")  # inserts 'user': [] then appends -> {'user': ['Hi']}
+  cfg = {"model": "gpt-4o", "temp": 0.7} | {"temp": 0.2}  # {'model': 'gpt-4o', 'temp': 0.2}
+  temp = cfg.pop("temp", 0.0)             # returns 0.2, removes key
+  cfg.setdefault("timeout", 30)           # inserts 'timeout': 30
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Iteration & Membership:** `k in d` checks **keys** in $O(1)$. Iterating a dict directly (`for x in d:`) yields **keys**, not values — use `.items()` for pairs, `.values()` for values.
-  ```python
-  scores = {"math": 90, "art": 75}
-  "math" in scores                         # True (O(1) key check)
-  for k, v in scores.items(): pass         # ('math', 90), ('art', 75)
-  ```
+* $\color{#4A148C}\blacktriangleright$ **Dynamic Views & Iteration:**
+  * $\color{#0288D1}\bullet$ **Membership:** `k in d` checks **keys** in $O(1)$ time; `v in d.values()` checks values in $O(N)$ time.
+  * $\color{#0288D1}\bullet$ **Looping:** `for k, v in d.items():` unpacks keys and values simultaneously.
+  * $\color{#D32F2F}\bullet$ **Mutation During Iteration Trap:** Adding or deleting keys while iterating over `d` or `d.keys()` raises `RuntimeError: dictionary changed size during iteration`. Always iterate over a copy: `for k in list(d):`.
 
-* $\color{#1B5E20}\blacktriangleright$ **Sets (`set`) — Uniqueness, $O(1)$ Membership & Traps:** Unordered bag of unique, hashable items; `x in s` is $O(1)$ (vs $O(N)$ for lists). Cannot index (`s[0]` $\to$ `TypeError`). Dynamic types can be constrained via type hints (`set[str]`), runtime `isinstance`, or Pydantic.
-  * $\color{#0288D1}\bullet$ **Empty Set Trap:** `{}` creates an empty **`dict`**, not a set. Always use `set()`.
-  * $\color{#0288D1}\bullet$ **Bool/Int Collision Trap:** Because `bool` subclasses `int` (`True == 1`, `False == 0`, same hash), booleans collapse into ints in sets.
+* $\color{#1B5E20}\blacktriangleright$ **Sets (`set`) & Fast Lookups:**
+  * $\color{#0288D1}\bullet$ **Core Model:** Unordered collection of unique, hashable items. Backed by hash table ($O(1)$ membership `in`).
+  * $\color{#0288D1}\bullet$ **Literal vs. Dict:** `{1, 2}` creates a set, but `{}` creates an **empty dictionary**. Use `set()` for an empty set.
+  * $\color{#0288D1}\bullet$ **Set Algebra:** Union `s1 | s2`, Intersection `s1 & s2`, Difference `s1 - s2`, Symmetric Difference `s1 ^ s2`.
+  * $\color{#0288D1}\bullet$ **`frozenset`:** Immutable, hashable set (usable as dictionary keys or nested set elements).
   ```python
-  empty_s, empty_d = set(), {}             # set vs dict
-  set("banana"), set({"a": 1, "b": 2})     # {'b', 'a', 'n'} (chars), {'a', 'b'} (dict keys)
-  list(set([1, 2, 2, 3]))                  # [1, 2, 3] (fast deduplication)
-  {1, True, 0, False}                      # {0, 1} (True/False collapsed into 1/0!)
-  ```
-
-* $\color{#0288D1}\blacktriangleright$ **Set Mutation (`add`, `update`, `discard`, `remove`, `pop`, `clear`):**
-  * $\color{#0288D1}\bullet$ `.add(x)` adds **one** hashable item (lists fail; tuples store as 1 item). `.update(*iters)` unpacks iterables in-place (strings $\to$ chars; dicts $\to$ keys).
-  * $\color{#0288D1}\bullet$ `.discard(x)` silently ignores missing items; `.remove(x)` raises `KeyError`. `.pop()` removes & returns an **arbitrary** item (no index arg; `KeyError` if empty). `.clear()` empties in place.
-  ```python
-  s = {1, 2}; s.add((3, 4)); s.update([2, 5], "ab")  # {1, 2, (3, 4), 5, 'a', 'b'}
-  s.discard(99)                            # safe no-op; s.remove(99) -> KeyError
-  item = s.pop(); s.clear()                # pops arbitrary item; empties to set()
-  ```
-
-* $\color{#00897B}\blacktriangleright$ **Set Algebra (Operators vs. Methods):** Sets do **not** support `+` (`TypeError`).
-  * $\color{#0288D1}\bullet$ Union `|` (all unique), Intersection `&` (overlap/common only), Difference `-` (in A, not B), Symmetric Difference `^` (in either, **not both**). In-place: `|=`, `&=`, `-=`, `^=`.
-  * $\color{#0288D1}\bullet$ **Operator vs. Method Rule:** Operators require **both** sides to be sets; methods (`.union()`, `.intersection()`, `.difference()`, `.symmetric_difference()`) accept **any iterable** (e.g. a `list`).
-  ```python
-  a, b = {"search", "calc"}, {"calc", "repl"}
-  a | b, a & b, a - b, a ^ b               # union, {'calc'}, {'search'}, {'search', 'repl'}
-  # a & ["calc"]                           # TypeError (operator needs set on both sides)
-  a.intersection(["calc", "other"])        # {'calc'} (method accepts any iterable)
-  ```
-
-* $\color{#BF360C}\blacktriangleright$ **`frozenset` (Immutable & Hashable Set):** Sealed counterpart to `set` (`list:tuple :: set:frozenset`). Supports membership and set algebra, blocks mutation (`AttributeError`), and is **hashable** — usable as a dict key or nested inside a `set`.
-  ```python
-  perms = {frozenset(["read", "write"]): "Editor"}
-  perms[frozenset(["write", "read"])]      # 'Editor' (order-independent hashable key)
-  groups = {frozenset([1, 2]), frozenset([3, 4])}  # set of sets
-  ```
-
-* $\color{#4A148C}\blacktriangleright$ **Custom Objects in Dicts & Sets (Identity vs. Value Hashing):** By default, custom class instances hash by memory `id()` — two distinct instances with identical fields will **not** deduplicate in a set. Use `@dataclass(frozen=True)` (or define `__hash__` + `__eq__`) for value-based deduplication.
-  ```python
-  from dataclasses import dataclass
-  class Doc:
-      def __init__(self, x): self.x = x
-  len({Doc(1), Doc(1)})                    # 2 (distinct memory ids)
-
-  @dataclass(frozen=True)
-  class FrozenDoc: x: int
-  len({FrozenDoc(1), FrozenDoc(1)})        # 1 (deduplicated by value)
+  seen = {"doc1", "doc2"}
+  seen.add("doc3"); seen.discard("ghost") # discard never raises KeyError
+  active, admin = {"u1", "u2"}, {"u2", "u3"}
+  active & admin                          # {'u2'} (intersection)
+  active - admin                          # {'u1'} (difference)
   ```
 
 ---
@@ -347,76 +341,63 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🔀 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{06 — Control Flow}}$
 
-* $\color{#0288D1}\blacktriangleright$ **`if / elif / else` & Conditions:** Indentation (4 spaces) defines blocks. Supports **chained comparisons** (`18 <= age < 65`) and requires tolerance checks (`math.isclose()`) for floats instead of `==`.
+* $\color{#0288D1}\blacktriangleright$ **`if / elif / else` Branching:**
+  * $\color{#0288D1}\bullet$ **Indentation:** 4 spaces strictly define blocks.
+  * $\color{#0288D1}\bullet$ **Chained Comparisons:** Supports natural mathematical chaining: `18 <= age < 65`.
+  * $\color{#2E7D32}\bullet$ **Float Equality:** Always compare floats using `math.isclose()` instead of `==`.
   ```python
   import math
   age, val = 25, 0.1 + 0.2
   if 18 <= age < 65 and math.isclose(val, 0.3):
-      grade = "Pass"                     # executes cleanly
+      grade = "Pass"
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Truth Value Testing Protocol & The 5 Truthy Traps:** `if obj:` invokes `bool(obj)` in strict order: `obj.__bool__()` $\to$ `len(obj) != 0` (`__len__`) $\to$ defaults to `True`. Follow PEP 8: `if not items:` (not `len(items) == 0`), `if is_active:` (not `== True`).
-  * $\color{#0288D1}\bullet$ **Falsy:** `False`, `None`, `0`, `0.0`, `-0.0`, `0j`, `""`, `b""`, `bytearray()`, `[]`, `()`, `{}`, `set()`, `frozenset()`, `range(0)`.
-  * $\color{#0288D1}\bullet$ **5 Truthy Traps:** (1) `"0"` and `"False"` are `True`; (2) whitespace `"   "` is `True` (use `.strip()`); (3) non-empty containers of falsy items (`[None]`, `[0]`, `{"k": False}`) are `True`; (4) negative numbers (`-1`) are `True`; (5) **Optional Parameter Bug:** `temp = temperature or 0.7` silently overwrites valid `0.0` — always check `is not None`.
+* $\color{#00897B}\blacktriangleright$ **Truth Value Testing Protocol (`bool(obj)`):**
+  * $\color{#0288D1}\bullet$ **Evaluation Order:** Calls `obj.__bool__()` $\to$ falls back to `len(obj) != 0` via `__len__()` $\to$ defaults to `True`.
+  * $\color{#2E7D32}\bullet$ **PEP 8 Idiom:** Prefer `if not items:` over `if len(items) == 0:`; prefer `if is_active:` over `if is_active == True:`.
+  * $\color{#0288D1}\bullet$ **All Falsy Objects:** `False`, `None`, numeric zeros (`0`, `0.0`), empty collections (`""`, `[]`, `()`, `{}`, `set()`, `range(0)`).
+  * $\color{#D32F2F}\bullet$ **Trap 1 (String Literals):** `"0"` and `"False"` are non-empty strings and evaluate to `True`!
+  * $\color{#D32F2F}\bullet$ **Trap 2 (Whitespace):** `"   "` evaluates to `True` — always use `.strip()` first.
+  * $\color{#D32F2F}\bullet$ **Trap 3 (Non-Empty Containers):** `[None]`, `[0]`, and `{"k": False}` contain items and evaluate to `True`.
+  * $\color{#D32F2F}\bullet$ **Trap 4 (Negative Numbers):** `-1` and `-0.5` are truthy numbers.
+  * $\color{#D32F2F}\bullet$ **Trap 5 (Optional Parameter Bug):** `temp = temperature or 0.7` silently clobbers valid `0.0` — always check `if temperature is not None:`.
+
+* $\color{#BF360C}\blacktriangleright$ **Conditional Expression (Ternary):**
+  * $\color{#0288D1}\bullet$ **Syntax:** `val = true_expr if condition else false_expr`
+  * $\color{#0288D1}\bullet$ Evaluates lazily (only executes the branch that matches).
   ```python
-  bool("0"), bool("   ".strip()), bool([None]), bool(-1)  # True, False, True, True
-  def sample(temp: float | None = None):
-      return temp if temp is not None else 0.7            # sample(0.0) -> 0.0 (safe!)
+  status = "valid" if score >= 0.8 else "flagged"
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Conditional Expression (Ternary):** `val = x if cond else y` evaluates directly to a value (usable inline and in f-strings; avoid nesting).
+* $\color{#4A148C}\blacktriangleright$ **`for` Loops & Iteration Helpers:**
+  * $\color{#0288D1}\bullet$ Iterates over any iterable object (lists, strings, dicts, generators).
+  * $\color{#0288D1}\bullet$ **`range(start, stop, step)`:** Half-open interval `[start, stop)` generated lazily in $O(1)$ memory.
+  * $\color{#0288D1}\bullet$ **`enumerate(seq, start=0)`:** Yields `(index, item)` pairs (eliminates manual counter variables).
+  * $\color{#0288D1}\bullet$ **`zip(*iterables, strict=True)`:** Pairs elements across multiple sequences; `strict=True` raises `ValueError` if lengths differ.
   ```python
-  model = "gpt-4o" if use_pro else "gpt-4o-mini"
-  f"Mode: {'Creative' if temp > 0.5 else 'Deterministic'}"
+  models = ["gpt-4o", "claude-3-5"]
+  costs = [0.005, 0.003]
+  for i, (m, c) in enumerate(zip(models, costs, strict=True), start=1):
+      print(f"#{i}: {m} costs {c}")
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **`while` Loops:** Repeat while condition is `True`; ensure state progresses toward exit to avoid infinite loops. Use `while True:` with `break` for intentional event/polling loops.
-  ```python
-  n = 3
-  while n > 0: n -= 1                    # exits when n == 0
-  ```
+* $\color{#1B5E20}\blacktriangleright$ **`while` Loops & Loop Control:**
+  * $\color{#0288D1}\bullet$ **`break`:** Terminates the innermost loop immediately.
+  * $\color{#0288D1}\bullet$ **`continue`:** Skips the rest of current iteration and jumps to the next cycle.
+  * $\color{#0288D1}\bullet$ **Loop `else` Clause:** Executes **only if the loop completed naturally** (did not encounter a `break`).
 
-* $\color{#1B5E20}\blacktriangleright$ **`for` Loops, `range()` & Iteration Helpers:** Python's `for` calls `iter(seq)` then `next()` until `StopIteration`.
-  * $\color{#0288D1}\bullet$ `range(start, stop, step)` is an $O(1)$ lazy sequence (`stop` excluded; negative step for countdown). Use `_` as a throwaway variable for fixed repeats.
-  * $\color{#0288D1}\bullet$ Prefer `enumerate(seq, start=1)` ($O(1)$ index+item), `zip(a, b)` ($O(1)$ lockstep), `reversed(seq)` ($O(1)$ zero-copy reverse), and `sorted(seq)` ($O(N)$ new list).
-  * $\color{#0288D1}\bullet$ **Safe `None` Guard:** `for x in items or []:` prevents `TypeError: 'NoneType' object is not iterable` by running 0 times if `items` is `None`.
+* $\color{#00897B}\blacktriangleright$ **Structural Pattern Matching (`match / case`, Python 3.10+):**
+  * $\color{#0288D1}\bullet$ Matches data structures by shape and binds variables directly.
+  * $\color{#0288D1}\bullet$ Supports literal values, wildcard `_`, capture variables, sequence destructuring, and `if` guard clauses.
   ```python
-  list(range(3, 0, -1))                  # [3, 2, 1] (0 excluded)
-  for _ in range(3): pass                # repeat 3 times without index variable
-  for i, t in enumerate(["a", "b"], 1): pass  # (1, 'a'), (2, 'b')
-  for x in (None or []): pass            # safe 0-iteration guard (no TypeError)
-  ```
-
-* $\color{#0288D1}\blacktriangleright$ **Loop `else` (`for ... else` & `while ... else`):** The `else` block executes **only if the loop completes naturally without hitting `break`**. Skipped if `break` fires (useful for search/retry exhaustion; note: uncommon in production and meaningless without a `break`).
-  ```python
-  for doc in ["d1", "d2"]:
-      if doc == "d9": break
-  else:
-      status = "Not found"               # runs because break was never hit
-  ```
-
-* $\color{#00897B}\blacktriangleright$ **Loop Control (`break` vs. `continue` vs. `pass`):**
-  * $\color{#0288D1}\bullet$ `break`: terminates the entire loop immediately.
-  * $\color{#0288D1}\bullet$ `continue`: skips the rest of the *current* iteration, jumps to the next.
-  * $\color{#0288D1}\bullet$ `pass`: syntactic no-op placeholder (required because empty indented blocks raise `IndentationError`); execution falls through to the next line.
-  ```python
-  # On [1, 2, 3] with condition n == 2:
-  # pass     -> prints 1 2 3 (does nothing, next line still runs)
-  # continue -> prints 1 3   (skips rest of iteration 2)
-  # break    -> prints 1     (exits loop immediately)
-  def todo_stub(): pass                  # valid empty block
-  ```
-
-* $\color{#BF360C}\blacktriangleright$ **`match / case` (Python 3.10+) & `Enum` Pairing:** Clean multi-way branching replacing long `if/elif` chains; `case _:` is the wildcard catch-all. Commonly paired with `Enum` (in `if` checks, compare Enum members with `is` / `is not` since they are singletons).
-  ```python
-  from enum import Enum, auto
-  class State(Enum): IDLE = auto(); RUN = auto()
-  state = State.RUN
-  match state:
-      case State.IDLE: action = "wait"
-      case State.RUN:  action = "exec"
-      case _:          action = "unknown"
-  if state is State.RUN: pass            # singleton identity check
+  event = {"type": "token", "count": 150}
+  match event:
+      case {"type": "token", "count": c} if c > 100:
+          print(f"High token usage: {c}")
+      case {"type": "error", "msg": m}:
+          print(f"Error: {m}")
+      case _:
+          print("Unknown event")
   ```
 
 ---
@@ -425,89 +406,71 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{07 — Functions}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Definition, Returns & Guard Clauses:** `def name(param):` defines input slots (**parameters**); calls pass values (**arguments**). Comma-separated returns (`return a, b`) auto-pack into an immutable `tuple`. Omitting `return` (or bare `return`) implicitly returns `None`. Use early `return` guard clauses at the top to avoid deep nesting.
+* $\color{#0288D1}\blacktriangleright$ **Function Anatomy & Guard Clauses:**
+  * $\color{#0288D1}\bullet$ **Parameters vs Arguments:** Parameters are variable names in `def`; arguments are real values passed at call-site.
+  * $\color{#0288D1}\bullet$ **Return Packing:** Comma-separated returns (`return a, b`) automatically pack into an immutable `tuple`.
+  * $\color{#0288D1}\bullet$ **Implicit None:** Omitting `return` implicitly returns `None`.
+  * $\color{#2E7D32}\bullet$ **Early Guard Clauses:** Place early return checks at the top of functions to eliminate deep nesting.
   ```python
-  def metrics(tok: int, sec: float) -> tuple[float, float]:
-      if sec <= 0: return 0.0, 0.0         # early-return guard clause
-      return tok / sec, tok * 0.00002      # packs into tuple
-  speed, cost = metrics(500, 2.5)          # caller unpacking -> 200.0, 0.01
+  def calculate_metrics(tokens: int, duration: float) -> tuple[float, float]:
+      if duration <= 0:
+          return 0.0, 0.0                   # Early guard clause
+      return tokens / duration, tokens * 0.00002
+  tps, cost = calculate_metrics(500, 2.5)   # Unpacks into variables
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Positional vs. Keyword Arguments:** Positional args match left-to-right; keyword args (`k=v`) match by name in any order. Mixed calls must place all positional args **before** keyword args.
+* $\color{#00897B}\blacktriangleright$ **Positional vs. Keyword Arguments:**
+  * $\color{#0288D1}\bullet$ **Positional:** Aligns by left-to-right order.
+  * $\color{#0288D1}\bullet$ **Keyword:** Aligns by argument name (`key=val`); order does not matter.
+  * $\color{#D32F2F}\bullet$ **Call-Site Order Rule:** In mixed calls, all positional arguments **must precede** keyword arguments!
+
+* $\color{#BF360C}\blacktriangleright$ **Default Parameter Rules & The Mutable Default Trap:**
+  * $\color{#0288D1}\bullet$ **Defaults at the End:** Parameters with default values must follow non-default parameters (`def f(a, b=10):`).
+  * $\color{#D32F2F}\bullet$ **The Mutable Default Trap:** Default arguments are evaluated **once at function definition time**, not at each call! Never use mutable objects (`[]`, `{}`) as defaults.
+  * $\color{#2E7D32}\bullet$ **The `None` Sentinel Pattern:** Use `None` as the default and initialize inside:
   ```python
-  def conn(host, port, db): return f"{host}:{port}/{db}"
-  conn("loc", db="vec", port=5432)         # valid mixed call
-  # conn(host="loc", 5432, "vec")          # SyntaxError: positional follows keyword
-  # conn("loc", 5432, "vec", host="x")     # TypeError: multiple values for 'host'
+  # 🚫 BAD: Mutable default is shared across every call!
+  # def add_item(item, items=[]): ...
+
+  # ✅ GOOD: Fresh instance initialized per call
+  def add_item(item: str, items: list[str] | None = None) -> list[str]:
+      if items is None:
+          items = []
+      items.append(item)
+      return items
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Default Parameters & Skipping Defaults:** Parameters with defaults **must come after** required parameters — **Why:** left-to-right positional matching would otherwise be ambiguous (`SyntaxError`). Use keyword args to skip intermediate defaults.
+* $\color{#4A148C}\blacktriangleright$ **Variable Arguments (`*args` and `**kwargs`):**
+  * $\color{#0288D1}\bullet$ **`*args`:** Gathers excess positional arguments into an immutable `tuple`.
+  * $\color{#0288D1}\bullet$ **`**kwargs`:** Gathers excess keyword arguments into a standard `dict`.
+  * $\color{#0288D1}\bullet$ **Signature Parameter Order:** `(positional, *args, keyword_only, **kwargs)`.
   ```python
-  def gen(prompt, model="gpt-4o", temp=0.7, stream=False): ...
-  gen("Hi", stream=True)                   # skips model & temp, overrides only stream
-  # def bad(model="gpt-4o", prompt): ...   # SyntaxError: non-default follows default
+  def make_api_call(endpoint: str, *args, retries: int = 3, **kwargs):
+      # args is a tuple; kwargs is a dict
+      return f"Calling {endpoint} with retries={retries}"
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **The Mutable Default Trap & Sentinel `None` Pattern:** Never use mutable objects (`[]`, `{}`) as default values — **Why:** `def` runs **once** at import/load time, binding that single object to `func.__defaults__`; every call omitting the arg mutates the *same* shared object.
+* $\color{#1B5E20}\blacktriangleright$ **Keyword-Only (`*`) & Positional-Only (`/`) Enforcement:**
+  * $\color{#0288D1}\bullet$ **Positional-Only (`/`):** Arguments before `/` cannot be called by keyword name.
+  * $\color{#0288D1}\bullet$ **Keyword-Only (`*`):** Arguments after `*` cannot be called positionally; **must** pass `name=val`.
   ```python
-  # ❌ def add(x, store=[]): store.append(x); return store  # add(1)->[1], add(2)->[1, 2]!
-  def add(x, store: list | None = None) -> list:
-      if store is None: store = []         # fresh list created per call
-      store.append(x); return store
+  def configure_model(provider: str, /, model: str, *, temperature: float = 0.7):
+      # provider is positional-only; temperature is keyword-only
+      pass
+  configure_model("openai", "gpt-4o", temperature=0.2) # Valid
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **3-Zone Parameters (`/` Positional-Only & `*` Keyword-Only):** Params before `/` must be positional (lets library authors rename safely); between `/` and `*` are standard; after `*` must be passed by keyword (prevents flag/hyperparameter swaps).
+* $\color{#00897B}\blacktriangleright$ **Unpacking at Call Time (`*` and `**`):**
+  * $\color{#0288D1}\bullet$ `*list` unpacks elements as positional arguments.
+  * $\color{#0288D1}\bullet$ `**dict` unpacks key-value pairs as keyword arguments.
   ```python
-  def embed(text: str, /, model: str = "e3", *, norm: bool = True): ...
-  embed("hello", "e3-lg", norm=False)      # valid
-  # embed(text="hello")                    # TypeError (violates positional-only '/')
-  # embed("hello", "e3", True)             # TypeError (violates keyword-only '*')
+  params = {"model": "gpt-4o", "temperature": 0.5}
+  configure_model("openai", **params)
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **`*args`, `**kwargs` & Strict Parameter Order:** `*args` packs excess positional args into an immutable **`tuple`** (`()` if empty); `**kwargs` packs excess keyword args into a **`dict`** (`{}` if empty).
-  * $\color{#0288D1}\bullet$ **Strict Definition Order:** `pos_req` $\to$ `pos_default` $\to$ `*args` $\to$ `kw_only` $\to$ `**kwargs`.
-  * $\color{#0288D1}\bullet$ **Rules:** `**kwargs` must be **last**; any param after `*args` is automatically keyword-only; max one `*args` and one `**kwargs`.
-  ```python
-  def pipe(stage, timeout=60, *steps, verbose=False, **meta): ...
-  pipe("Ingest", 120, "clean", "tok", verbose=True, env="prod")
-  # Universal wrapper / forwarding pattern:
-  def wrap(fn, *args, **kwargs): return fn(*args, **kwargs)
-  ```
-
-* $\color{#00897B}\blacktriangleright$ **Call-Site Argument Unpacking (`*` / `**`):** Explodes an iterable into positional args (`*list`) and a dict into keyword args (`**dict`). Positional `*` unpacking must precede keyword `**` unpacking (`SyntaxError` otherwise).
-  ```python
-  def api(prompt, model, temp): return f"{model}@{temp}:{prompt}"
-  api(*["Hi"], **{"model": "gpt-4o", "temp": 0.2})  # 'gpt-4o@0.2:Hi'
-  ```
-
-* $\color{#BF360C}\blacktriangleright$ **Type Annotations & Docstrings:** Syntax is `param: Type = default` (annotation **before** `=`) and `-> ReturnType` (`None`, `list[str]`, `str | None`).
-  * $\color{#0288D1}\bullet$ **Runtime Rule:** Python does **not** enforce type hints at runtime (`add("a", "b")` still runs). They power IDEs, `mypy`, Pydantic, and LLM tool-calling JSON schema generation via `__annotations__` + docstrings.
-  ```python
-  def find_tool(name: str, limit: int = 5) -> str | None:
-      """Look up a registered tool by name."""
-      return {"search": "WebSearch"}.get(name)
-  ```
-
-* $\color{#4A148C}\blacktriangleright$ **Scoping (LEGB), `global`, `nonlocal` & `UnboundLocalError`:** Lookup order is **L**ocal $\to$ **E**nclosing $\to$ **G**lobal $\to$ **B**uilt-in $\to$ `NameError`.
-  * $\color{#0288D1}\bullet$ **Why `UnboundLocalError` happens:** Python compiles the entire function body first; any assignment (`x += 1`) marks `x` as **local** for the whole function, crashing when reading `x` before local assignment.
-  * $\color{#0288D1}\bullet$ `global x` binds to module scope (can also create a new global — anti-pattern due to hidden side effects/order dependency). `nonlocal x` binds to the nearest enclosing non-global function scope (closures).
-  ```python
-  count = 0
-  def inc_global():
-      global count; count += 1             # without 'global', count += 1 -> UnboundLocalError
-
-  def make_counter():
-      n = 0
-      def inc():
-          nonlocal n; n += 1; return n     # mutates enclosing 'n'
-      return inc
-  ```
-
-* $\color{#1B5E20}\blacktriangleright$ **`lambda` (Anonymous Functions):** Single-expression inline function (`lambda args: expr`, implicitly returned). Use for disposable callbacks (`sorted`, `filter`); never assign to a variable (PEP 8: use `def`).
-  ```python
-  docs = [{"id": "a", "s": 0.7}, {"id": "b", "s": 0.9}]
-  sorted(docs, key=lambda d: d["s"], reverse=True)  # [{'id': 'b', 's': 0.9}, ...]
-  ```
+* $\color{#BF360C}\blacktriangleright$ **Lambda Functions & Scope:**
+  * $\color{#0288D1}\bullet$ **Syntax:** `lambda args: single_expression` (anonymous inline function).
+  * $\color{#0288D1}\bullet$ **Best Used For:** Short sorting key extractors: `sorted(docs, key=lambda d: d["score"])`.
 
 ---
 
@@ -515,55 +478,47 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## ⚡ $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{08 — Comprehensions and Generators}}$
 
-* $\color{#0288D1}\blacktriangleright$ **List Comprehensions — Anatomy, Speed & Execution Order:** `[expr for x in seq if cond]` runs faster than `for` + `.append()` because CPython uses optimized `LIST_APPEND` bytecode. `expr` can call any method, built-in, or function.
-  * $\color{#0288D1}\bullet$ **Execution Order:** (1) `for` pulls item $\to$ (2) `if` filters (if `False`, `expr` never runs) $\to$ (3) `expr` evaluates and appends.
+* $\color{#0288D1}\blacktriangleright$ **List Comprehensions — Anatomy & Performance:**
+  * $\color{#0288D1}\bullet$ **Syntax:** `[expr for x in iterable if condition]`
+  * $\color{#0288D1}\bullet$ **Speed:** Significantly faster than manual `for` loops + `.append()` due to dedicated `LIST_APPEND` bytecode in CPython.
+  * $\color{#0288D1}\bullet$ **Execution Pipeline:** `for` pulls item $\to$ `if` filters (if `False`, skipped) $\to$ `expr` evaluates and appends.
   ```python
   scores = [45, 82, 91]
-  passing = [s + 5 for s in scores if s >= 60]             # [87, 96] (45 dropped before s+5)
+  passing = [s + 5 for s in scores if s >= 60]             # [87, 96]
   clean = [p.strip().upper() for p in ["  hi ", " "] if p.strip()]  # ['HI']
   ```
 
-* $\color{#00897B}\blacktriangleright$ **The Two Faces of `if` (Filter vs. Ternary Transform):**
-  * $\color{#0288D1}\bullet$ **Trailing `if` (Filter):** Drops items (changes length). Adding `else` here raises `SyntaxError`.
-  * $\color{#0288D1}\bullet$ **Leading `x if c else y` (Transform):** Preserves length; **must** include `else`. Both can be combined.
+* $\color{#00897B}\blacktriangleright$ **The Two Faces of `if` (Filter vs. Transform):**
+  * $\color{#0288D1}\bullet$ **Trailing `if` (Filter):** Selects which items are kept; alters output list length.
+  * $\color{#0288D1}\bullet$ **Leading `x if c else y` (Transform):** Replaces values; preserves output list length.
   ```python
-  nums = [-2, 5, 0]
-  [n for n in nums if n > 0]                               # [5] (filtered; length changed)
-  [n if n > 0 else 0 for n in nums]                        # [0, 5, 0] (ReLU transform; same length)
-  # [n if n > 0 for n in nums]                             # SyntaxError: expected 'else'
-  [r.upper() if r != "guest" else "ANON" for r in ["admin", "", "guest"] if r]  # ['ADMIN', 'ANON']
+  # Leading ternary (transform every item):
+  labels = ["Pass" if s >= 60 else "Fail" for s in [55, 75]] # ['Fail', 'Pass']
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Nested Comprehensions (Flattening):** Multiple `for` clauses execute **left-to-right** (outer loop first, inner loop second). Avoid >2 nested loops or side effects — use a plain `for` loop for readability.
+* $\color{#BF360C}\blacktriangleright$ **Dictionary & Set Comprehensions:**
+  * $\color{#0288D1}\bullet$ **Dict Comprehension:** `{k_expr: v_expr for x in iterable if cond}`
+  * $\color{#0288D1}\bullet$ **Set Comprehension:** `{expr for x in iterable if cond}` (automatically deduplicates).
   ```python
-  matrix = [["a", "b"], ["c"]]
-  flat = [x for row in matrix for x in row]                # ['a', 'b', 'c']
+  doc_lengths = {d["id"]: len(d["text"]) for d in docs if d.get("text")}
+  unique_domains = {email.split("@")[1] for email in email_list}
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Dict & Set Comprehensions:** Same syntax with `{}` — eager ($O(N)$ RAM). Dicts are ideal for $O(1)$ lookup indexes; sets auto-deduplicate.
+* $\color{#4A148C}\blacktriangleright$ **Generator Expressions (`(expr for x in seq)`):**
+  * $\color{#0288D1}\bullet$ **Lazy Evaluation:** Produces items one at a time on demand; requires **$O(1)$ memory**.
+  * $\color{#2E7D32}\bullet$ **Immediate Reduction:** Feed generator expressions directly into built-ins like `sum()`, `any()`, `all()`, `max()`.
   ```python
-  prices = {"apple": 3, "pear": 5}
-  doubled = {k: v * 2 for k, v in prices.items()}          # {'apple': 6, 'pear': 10}
-  lengths = {len(w) for w in ["hi", "hey", "yo"]}          # {2, 3}
+  total_tokens = sum(len(doc["text"]) for doc in huge_dataset) # Streams in O(1) RAM!
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Generator Expressions (`(...)`) — Lazy $O(1)$ Memory:** Parentheses create a lazy generator that computes **nothing upfront**, yielding one item at a time via `next()` or `for` ($O(1)$ RAM vs $O(N)$ for `[...]`).
-  * $\color{#0288D1}\bullet$ **Exhaustion Trap:** Generators are **single-use** — they don't store past values. Iterating a second time yields `[]`. They also don't support indexing (`gen[0]`) or `len()`.
+* $\color{#1B5E20}\blacktriangleright$ **Generator Functions (`yield`):**
+  * $\color{#0288D1}\bullet$ Any function containing `yield` returns a generator iterator object.
+  * $\color{#0288D1}\bullet$ When paused at `yield`, state and local variables are preserved on the heap.
+  * $\color{#0288D1}\bullet$ **Exhaustion:** Once a generator finishes, it raises `StopIteration`. It cannot be rewound; create a fresh generator to re-iterate.
   ```python
-  gen = (n * n for n in range(1, 5))                       # nothing computed yet
-  next(gen), next(gen)                                     # 1, 4
-  list(gen), list(gen)                                     # [9, 16], [] (exhausted on 2nd pass!)
-  total = sum(n * n for n in range(1_000_000_000))         # constant O(1) memory; [...] would OOM
-  ```
-
-* $\color{#0288D1}\blacktriangleright$ **Generator Functions (`yield`) & Iterators:** Using `yield` instead of `return` turns a function into a generator — it hands out a value and **pauses** its local state until the next `next()` call (which `for` invokes automatically until `StopIteration`). *(Reference: generators also support coroutine methods `.send()`, `.throw()`, `.close()`.)*
-  ```python
-  def count_up(limit):
-      n = 1
-      while n <= limit:
-          yield n                                          # pauses here, resumes next call
-          n += 1
-  list(count_up(3))                                        # [1, 2, 3]
+  def stream_batches(data: list, batch_size: int):
+      for i in range(0, len(data), batch_size):
+          yield data[i:i + batch_size]  # Pauses execution and yields chunk
   ```
 
 ---
@@ -572,8 +527,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🎨 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{09 — Decorators and Closures}}$
 
-* $\color{#0288D1}\blacktriangleright$ **First-Class Functions:** Functions are ordinary objects — store them in variables, pass them as arguments, or return them.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** `yell = shout` stores the function object; `yell = shout()` *calls* it immediately and stores its return value.
+* $\color{#0288D1}\blacktriangleright$ **First-Class Functions:**
+  * $\color{#0288D1}\bullet$ **Core Concept:** Functions are ordinary first-class objects in Python — you can assign them to variables, store them in lists/dicts, pass them as arguments, or return them from other functions.
+  * $\color{#D32F2F}\bullet$ **Call vs. Reference Trap:** `yell = shout` assigns a reference to the function object; `yell = shout()` executes the function immediately and assigns its return value.
   ```python
   def shout(t): return t.upper()
   yell = shout                             # reference, no ()
@@ -581,7 +537,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   apply(yell, "hi")                        # 'HI'
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Closures:** An inner function that remembers variables from its enclosing outer function even after the outer function's stack frame exits (retained in heap cells via `fn.__closure__`).
+* $\color{#00897B}\blacktriangleright$ **Closures & State Retention:**
+  * $\color{#0288D1}\bullet$ **Definition:** An inner function that retains access to variables from its enclosing lexical scope even after the outer function's execution frame has exited.
+  * $\color{#0288D1}\bullet$ **Heap Retention:** The closed-over variables are stored in heap memory cells and can be inspected via `fn.__closure__`.
   ```python
   def make_mult(factor):
       def mult(x): return x * factor       # closes over 'factor'
@@ -590,7 +548,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   double(10), triple(10)                   # 20, 30
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Mutating Enclosing State (`nonlocal`):** Reading enclosing variables is automatic; **rebinding/mutating** them (`+=`) requires `nonlocal` — **Why:** without it, Python treats the assignment as a new local variable and raises `UnboundLocalError`.
+* $\color{#BF360C}\blacktriangleright$ **Mutating Enclosing State (`nonlocal`):**
+  * $\color{#0288D1}\bullet$ **Read Access:** Reading enclosing outer variables from an inner function is automatic.
+  * $\color{#D32F2F}\bullet$ **Rebinding Trap (`nonlocal`):** Reassigning or mutating enclosing variables (`+=`, `=`) without `nonlocal` causes Python to treat the variable as local, triggering `UnboundLocalError`.
+  * $\color{#2E7D32}\bullet$ **Fix:** Declare `nonlocal var_name` at the start of the inner function to rebind the variable in the outer scope.
   ```python
   def make_counter():
       calls = 0
@@ -600,10 +561,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   c = make_counter(); c(), c()             # 1, 2
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Decorators (`@name`) & Execution Timing:** A decorator takes a function and returns a new wrapped function. `@logged` above `def add(...)` is exact syntax sugar for `add = logged(add)`.
-  * $\color{#0288D1}\bullet$ **Timing Rule:** The outer decorator runs **once** (at definition time); the inner `wrapper` runs on **every call**. Put per-call logic inside `wrapper`.
-  * $\color{#0288D1}\bullet$ **Signature Forwarding:** Always accept `*args, **kwargs` in `wrapper` and forward to `func(*args, **kwargs)` so the decorator works on any function.
-  * $\color{#0288D1}\bullet$ **Metadata Preservation (`@functools.wraps`):** Mandatory — without it, `add.__name__` becomes `'wrapper'` and `__doc__` is lost (breaks FastAPI routes, debuggers, and LLM `@tool` schema extraction).
+* $\color{#4A148C}\blacktriangleright$ **Decorators (`@name`) & Execution Timing:**
+  * $\color{#0288D1}\bullet$ **Syntax Sugar:** A decorator is a callable that takes a function and returns a new wrapped function. `@logged` above `def add(...)` is syntax sugar for `add = logged(add)`.
+  * $\color{#0288D1}\bullet$ **Execution Timing Rule:** The outer decorator function runs **once** at definition/import time; the inner `wrapper` executes on **every single call**. Put per-invocation logic inside `wrapper`.
+  * $\color{#0288D1}\bullet$ **Signature Forwarding:** Always accept `*args, **kwargs` in `wrapper` and forward them with `func(*args, **kwargs)` to make the decorator universal.
+  * $\color{#D32F2F}\bullet$ **Metadata Loss Trap (`@functools.wraps`):** Without `@functools.wraps(func)`, `add.__name__` becomes `'wrapper'` and docstrings are wiped. This breaks FastAPI routes, debuggers, and LLM `@tool` schema extractors.
   ```python
   import functools
   def logged(func):
@@ -619,8 +581,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   ```
 
 * $\color{#1B5E20}\blacktriangleright$ **Parametrized Decorators & Caching:**
-  * $\color{#0288D1}\bullet$ **Configurable Decorators (`@retry(max_retries=3)`):** 3-layer factory (outer takes config $\to$ returns decorator $\to$ returns wrapper).
-  * $\color{#0288D1}\bullet$ **Memoization:** `@functools.lru_cache(maxsize=128)` caches deterministic function outputs in memory. *(Reference: class-based decorators implement `__call__`.)*
+  * $\color{#0288D1}\bullet$ **3-Layer Decorator Factory:** When a decorator takes arguments (`@repeat(3)`), use a 3-tier factory: (1) outer function takes config $\to$ (2) middle function takes target function $\to$ (3) inner `wrapper` runs per call.
+  * $\color{#0288D1}\bullet$ **Memoization (`@functools.lru_cache`):** Built-in decorator that caches deterministic function outputs in memory based on arguments (`maxsize=128`).
+  * $\color{#0288D1}\bullet$ **Class-Based Decorators:** Classes implementing `__call__` can also serve as stateful decorators.
   ```python
   def repeat(n: int):                      # 1. Config factory
       def decorator(func):                 # 2. Decorator
@@ -641,8 +604,12 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🛡️ $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{10 — Error Handling}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Exception Hierarchy & Bare `except:` Trap:** All exceptions inherit from `BaseException`. `SystemExit` and `KeyboardInterrupt` (`Ctrl+C`) sit directly under `BaseException`; application errors sit under `Exception` (`ValueError`, `TypeError`, `LookupError` $\to$ `KeyError`/`IndexError`, `OSError` $\to$ `FileNotFoundError`/`TimeoutError`).
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Never write bare `except:` (or catch `BaseException`) — **Why:** it intercepts `Ctrl+C` and `sys.exit()`, making runaway scripts unkillable. Never swallow errors silently (`except Exception: pass`). Keep `try` blocks narrow so you know which line failed.
+* $\color{#0288D1}\blacktriangleright$ **Exception Hierarchy & Traps:**
+  * $\color{#0288D1}\bullet$ **Root Class:** All exceptions inherit from `BaseException`.
+  * $\color{#0288D1}\bullet$ **System vs. Application Exceptions:** `SystemExit`, `KeyboardInterrupt` (`Ctrl+C`), and `GeneratorExit` inherit directly from `BaseException`. Normal application exceptions inherit from `Exception` (`ValueError`, `TypeError`, `LookupError` $\to$ `KeyError`/`IndexError`, `OSError` $\to$ `FileNotFoundError`/`TimeoutError`).
+  * $\color{#D32F2F}\bullet$ **Bare `except:` Trap:** Never write bare `except:` or catch `BaseException` — it intercepts `Ctrl+C` and `sys.exit()`, making runaway scripts unkillable.
+  * $\color{#D32F2F}\bullet$ **Silent Pass Trap:** Never write `except Exception: pass` — swallowing errors hides critical bugs and corrupts program state silently.
+  * $\color{#2E7D32}\bullet$ **Narrow Scope:** Keep `try` blocks as narrow as possible (1–2 lines) so you know exactly which line raised the exception.
   ```python
   try:
       val = int("abc")
@@ -650,9 +617,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
       print(f"Bad input: {err}")
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Complete 4-Part Structure (`try / except / else / finally`):**
-  * $\color{#0288D1}\bullet$ `else` runs **only if `try` raised zero exceptions** — **Why:** keeps follow-up logic out of `try` so its bugs aren't accidentally caught by `except`.
-  * $\color{#0288D1}\bullet$ `finally` **always runs** (success, caught error, uncaught error, and **immediately before `return`**) — mandatory for guaranteed cleanup.
+* $\color{#00897B}\blacktriangleright$ **The 4-Part Structure (`try / except / else / finally`):**
+  * $\color{#0288D1}\bullet$ **`try`:** Wraps the guarded operation that might raise an error.
+  * $\color{#0288D1}\bullet$ **`except`:** Executes only if a matching exception is raised in `try`.
+  * $\color{#0288D1}\bullet$ **`else`:** Executes **only if `try` completed with zero exceptions**. Keeps follow-up code out of `try` so bugs in post-processing aren't caught by `except`.
+  * $\color{#0288D1}\bullet$ **`finally`:** **Always executes** under all circumstances — success, handled error, unhandled error, and **immediately before any `return` statement**. Essential for guaranteed resource cleanup.
   ```python
   def parse(raw: str) -> dict:
       try:
@@ -665,7 +634,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
           print("Audit logged")              # ALWAYS runs BEFORE return hands control back
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Raising & Re-raising (`raise`):** Raise built-ins deliberately to enforce invariants. A bare `raise` inside `except` re-raises the active exception upward after logging/auditing.
+* $\color{#BF360C}\blacktriangleright$ **Raising & Re-raising (`raise`):**
+  * $\color{#0288D1}\bullet$ **Explicit Invariant Enforcement:** Raise standard built-in exceptions (`ValueError`, `TypeError`) deliberately when preconditions fail.
+  * $\color{#0288D1}\bullet$ **Re-raising:** A bare `raise` inside an `except` block re-raises the active exception upward after logging or intermediate handling, preserving the original traceback.
   ```python
   def set_temp(t: float) -> float:
       if not (0.0 <= t <= 2.0):
@@ -678,7 +649,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
       raise                                  # propagates original ValueError + traceback
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Exception Chaining (`raise ... from err`):** Wraps low-level library errors in a high-level domain exception while preserving the original root cause in the traceback.
+* $\color{#4A148C}\blacktriangleright$ **Exception Chaining (`raise ... from err`):**
+  * $\color{#0288D1}\bullet$ **Wrapping Low-Level Errors:** Translate low-level library errors (e.g., `json.JSONDecodeError`) into domain exceptions (`ConfigError`) while preserving the root cause in the traceback (`The above exception was the direct cause...`).
+  * $\color{#0288D1}\bullet$ **Suppressing Context:** Use `raise NewError() from None` if you intentionally want to hide internal implementation details and raw stack traces from callers.
   ```python
   class ConfigError(Exception): pass
   try:
@@ -687,7 +660,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
       raise ConfigError("Invalid agent config") from err  # chains original traceback
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Custom Exceptions & Domain Hierarchies:** Subclass `Exception` (never `BaseException`). Call `super().__init__(message)` when adding custom metadata attributes. Define a base domain exception so callers can catch broadly (`AgentError`) or narrowly (`RateLimitError`).
+* $\color{#1B5E20}\blacktriangleright$ **Custom Exceptions & Domain Hierarchies:**
+  * $\color{#0288D1}\bullet$ **Inherit from `Exception`:** Always subclass `Exception` (never `BaseException`).
+  * $\color{#0288D1}\bullet$ **Custom Attributes:** Call `super().__init__(message)` and attach structured error fields (e.g., `retry_after`, `status_code`) for automated retry logic.
+  * $\color{#0288D1}\bullet$ **Hierarchical Catching:** Define a base exception (`AgentError`) so consumers can catch all module errors broadly, or target specific subclasses (`RateLimitError`) narrowly.
   ```python
   class AgentError(Exception): pass
   class RateLimitError(AgentError):
@@ -700,10 +676,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   except AgentError as e:     print(f"Generic agent fallback: {e}")
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **EAFP vs. LBYL (and `assert`):**
-  * $\color{#0288D1}\bullet$ **EAFP** (*Easier to Ask Forgiveness than Permission*): attempt the op and catch failure — idiomatic in Python, faster when failures are rare, avoids TOCTOU race conditions (e.g., checking file existence before `open()`).
-  * $\color{#0288D1}\bullet$ **LBYL** (*Look Before You Leap*): check preconditions with `if` — prefer only when failure is common (50%+).
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Never use `assert` for business/validation logic — Python `-O` mode strips all `assert` statements.
+* $\color{#0288D1}\blacktriangleright$ **EAFP vs. LBYL & `assert` in Production:**
+  * $\color{#0288D1}\bullet$ **EAFP (*Easier to Ask Forgiveness than Permission*):** Execute the operation directly and catch failures. Idiomatic in Python, faster when errors are rare, and immune to TOCTOU race conditions (e.g., file deleted between check and open).
+  * $\color{#0288D1}\bullet$ **LBYL (*Look Before You Leap*):** Check conditions with `if` beforehand. Prefer only when failure is the expected or high-frequency path (50%+).
+  * $\color{#D32F2F}\bullet$ **Production `assert` Trap:** Never use `assert` for business validation or security checks — running Python in optimized mode (`python -O`) completely strips all `assert` statements.
   ```python
   # EAFP (idiomatic):                       # LBYL:
   try: val = cache["key"]                   # val = cache["key"] if "key" in cache else None
@@ -717,26 +693,36 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 ## 📦 $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{11 — Modules, Packages and Files}}$
 
 * $\color{#0288D1}\blacktriangleright$ **Module vs. Package vs. Library:**
-  * $\color{#0288D1}\bullet$ **Module:** Single `.py` file (name = filename without `.py`).
-  * $\color{#0288D1}\bullet$ **Package:** Folder of modules + `__init__.py` under one namespace.
-  * $\color{#0288D1}\bullet$ **Library:** Umbrella distribution of packages/modules installed via `pip` into `site-packages`.
+  * $\color{#0288D1}\bullet$ **Module:** A single `.py` source file (name = filename without `.py`).
+  * $\color{#0288D1}\bullet$ **Package:** A directory containing Python modules and an `__init__.py` file under a unified namespace.
+  * $\color{#0288D1}\bullet$ **Library:** An umbrella distribution of one or more packages installed via `pip` into `.venv/Lib/site-packages`.
 
-* $\color{#00897B}\blacktriangleright$ **Import Variations, Collisions & Shadowing:**
-  * $\color{#0288D1}\bullet$ `import mod` (safest; preserves namespace), `from mod import fn` (concise), `as` (community aliases like `np`, or disambiguating collisions).
-  * $\color{#0288D1}\bullet$ **Avoid `from mod import *`:** Pollutes namespace, causes silent overwrites, breaks linters/IDE tracing (only acceptable in root `__init__.py` gated by `__all__`).
-  * $\color{#0288D1}\bullet$ **Local Shadowing Trap:** Never name a local variable or function after an imported symbol (`date = "2026-09-14"` overwrites `from datetime import date`).
+* $\color{#00897B}\blacktriangleright$ **Import Variations & Namespace Hygiene:**
+  * $\color{#0288D1}\bullet$ **`import mod`:** Safest pattern; accesses members via `mod.func()`, preventing name collisions.
+  * $\color{#0288D1}\bullet$ **`from mod import fn`:** Direct access; concise for frequently used functions.
+  * $\color{#0288D1}\bullet$ **`as alias`:** Disambiguates naming conflicts or adopts established community aliases (e.g., `import numpy as np`).
+  * $\color{#D32F2F}\bullet$ **Wildcard Import Trap (`from mod import *`):** Pollutes global namespace, risks silent variable overwriting, and breaks IDE autocompletion and static analysis. Acceptable only in root `__init__.py` gated by `__all__`.
+  * $\color{#D32F2F}\bullet$ **Local Shadowing Trap:** Never name local variables after imported modules or functions (`date = "2026-09-14"` shadows `from datetime import date`).
   ```python
   import json, yaml                                      # keeps prefixes -> zero collision
   from json import loads as json_loads                   # alias to disambiguate
   from PIL import Image as PILImage
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Module Search Path (`sys.path`) & Self-Shadowing Bug:** On `import foo`, Python checks: `sys.modules` cache $\to$ (1) Current script directory $\to$ (2) Standard library $\to$ (3) `.venv/site-packages` $\to$ `ModuleNotFoundError`.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Because current directory is searched **first**, naming a local file `random.py`, `json.py`, or `openai.py` blocks the real library (`AttributeError: partially initialized module`).
+* $\color{#BF360C}\blacktriangleright$ **Module Search Path (`sys.path`) & Self-Shadowing:**
+  * $\color{#0288D1}\bullet$ **Search Order on `import foo`:**
+    1. `sys.modules` memory cache (already-imported modules).
+    2. Current script's directory (or current working directory).
+    3. Standard Library directories.
+    4. `.venv/site-packages` third-party packages.
+    5. Raises `ModuleNotFoundError` if unresolved.
+  * $\color{#D32F2F}\bullet$ **Self-Shadowing Trap:** Because the current script directory is searched first, naming a local file `random.py`, `json.py`, or `openai.py` shadows the real library, causing `AttributeError: partially initialized module`.
 
 * $\color{#4A148C}\blacktriangleright$ **Packages & `__init__.py` Lifecycle:**
-  * $\color{#0288D1}\bullet$ **Submodule Trap:** `import pkg` executes `pkg/__init__.py` only — it does **not** auto-load submodules (`pkg.planner` raises `AttributeError` unless re-exported in `__init__.py` like `requests` does, or explicitly imported via `import pkg.planner` / `from pkg import planner, memory`).
-  * $\color{#0288D1}\bullet$ **Lifecycle:** `__init__.py` runs **once per process** on the first import of *any* part of the package (cached in `sys.modules`). Use it for `__version__`, startup checks (`sys.version_info`), `logging.NullHandler()`, public API re-exports, and `__all__`. **Never** run heavy I/O, DB connects, or model downloads inside `__init__.py`.
+  * $\color{#0288D1}\bullet$ **Submodule Access:** `import pkg` executes `pkg/__init__.py` only — it does **not** auto-import submodules (`pkg.planner` raises `AttributeError` unless explicitly imported or re-exported inside `__init__.py`).
+  * $\color{#0288D1}\bullet$ **Lifecycle:** `__init__.py` executes **once per process** upon the first import of any part of the package (cached in `sys.modules`).
+  * $\color{#0288D1}\bullet$ **Appropriate Uses:** Define `__version__`, configure logging handlers (`logging.NullHandler()`), define `__all__`, and expose a clean public API façade via relative re-exports (`from .planner import AgentPlanner`).
+  * $\color{#D32F2F}\bullet$ **Heavy Logic Trap:** Never perform slow network calls, heavy database connections, or large model downloads inside `__init__.py`.
   ```python
   # my_pkg/__init__.py
   __version__ = "1.2.0"
@@ -744,10 +730,16 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   __all__ = ["__version__", "AgentPlanner"]
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Absolute vs. Relative Imports:** Inside a package, prefer absolute (`from my_pkg.memory import VectorMemory`) or use relative dots (`.` = same folder, `..` = parent).
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Running a file with relative imports via `python my_pkg/planner.py` raises `ImportError: attempted relative import with no known parent package`. Always run as a module from project root: `python -m my_pkg.planner`.
+* $\color{#1B5E20}\blacktriangleright$ **Absolute vs. Relative Imports:**
+  * $\color{#0288D1}\bullet$ **Absolute Imports:** `from my_pkg.memory import VectorMemory` — unambiguous and readable from anywhere in the codebase.
+  * $\color{#0288D1}\bullet$ **Relative Imports:** Use leading dots (`.` = current folder, `..` = parent folder) for tight coupling within packages.
+  * $\color{#D32F2F}\bullet$ **Standalone Execution Trap:** Running a file containing relative imports directly with `python my_pkg/planner.py` crashes with `ImportError: attempted relative import with no known parent package`. Run as a module from project root: `python -m my_pkg.planner`.
 
-* $\color{#0288D1}\blacktriangleright$ **Standard Library Essentials:** Use `pathlib.Path` (replaces legacy `os.path`), `os.environ.get()` for secrets, and UTC `datetime`. *(Avoid `sys.path.append` hacks and insecure `pickle` on untrusted data.)*
+* $\color{#0288D1}\blacktriangleright$ **Standard Library Essentials (`pathlib`, `os.environ`, `datetime`):**
+  * $\color{#0288D1}\bullet$ **`pathlib.Path`:** Modern object-oriented path handling replacing legacy `os.path`. Use `/` operator for cross-platform Windows/Linux path concatenation.
+  * $\color{#0288D1}\bullet$ **`os.environ.get()`:** Safe retrieval of environment secrets without crashing on missing keys.
+  * $\color{#0288D1}\bullet$ **`datetime.now(timezone.utc)`:** Always use timezone-aware UTC timestamps for logs, metrics, and database storage.
+  * $\color{#D32F2F}\bullet$ **Security Warning:** Avoid insecure `pickle` serialization on untrusted data; never use `sys.path.append()` hacks.
   ```python
   import os
   from pathlib import Path
@@ -760,13 +752,18 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   ```
 
 * $\color{#00897B}\blacktriangleright$ **File I/O & The `with` Context Manager Protocol:**
-  * $\color{#0288D1}\bullet$ Modes: `'w'` (overwrite/create), `'a'` (append), `'r'` (read). Stream large files line-by-line (`for line in f:`) for $O(1)$ RAM.
-  * $\color{#0288D1}\bullet$ **Encoding Trap:** Always pass `encoding="utf-8"` — **Why:** Windows defaults to `cp1252`, crashing with `UnicodeDecodeError` or corrupting emojis/Unicode.
-  * $\color{#0288D1}\bullet$ **Under the Hood:** `with` calls `__enter__()` (binds return value to `as` var) and deterministically calls `__exit__(exc_type, exc_val, exc_tb)` (closes file even on crash/return; returning `False` propagates exceptions).
-  * $\color{#0288D1}\bullet$ **Why Not Rely on GC (`__del__`)?** (1) Non-deterministic timing (tracebacks/cycles keep handles open), (2) OS descriptor exhaustion (`OSError: Too many open files`), (3) Data loss from unflushed write buffers on crash/SIGTERM.
+  * $\color{#0288D1}\bullet$ **Access Modes:** `'w'` (create/overwrite), `'a'` (append), `'r'` (read).
+  * $\color{#0288D1}\bullet$ **Streaming Large Files:** Stream line-by-line (`for line in f:`) for constant $O(1)$ memory consumption.
+  * $\color{#D32F2F}\bullet$ **Windows Encoding Trap:** Always pass `encoding="utf-8"`. Windows defaults to `cp1252`, causing `UnicodeDecodeError` or corrupting Unicode characters.
+  * $\color{#0288D1}\bullet$ **Context Manager Protocol:** `with` invokes `__enter__()` (binds return value to `as` variable) and guarantees `__exit__(exc_type, exc_val, exc_tb)` execution (closes file descriptor even on exceptions). Returning `False` propagates exceptions.
+  * $\color{#D32F2F}\bullet$ **Why Not Rely on GC (`__del__`):**
+    1. **Non-deterministic Timing:** Cycles and tracebacks keep file handles open indefinitely.
+    2. **OS Resource Exhaustion:** Triggers `OSError: [Errno 24] Too many open files`.
+    3. **Data Loss:** Unflushed OS write buffers are lost if the process crashes or receives SIGTERM.
   ```python
   with open("log.txt", "w", encoding="utf-8") as f:
-      f.write("Step 1\n")
+      f.write("Step 1
+")
 
   with open("log.txt", "r", encoding="utf-8") as f:
       for i, line in enumerate(f, 1): print(i, line.strip())  # O(1) streaming read
@@ -780,7 +777,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
           return False                                        # do not suppress exceptions
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **JSON Serialization (`json`):** Mnemonic: **`s`** = **S**tring (`dumps`/`loads`); no **`s`** = **File** (`dump`/`load`).
+* $\color{#BF360C}\blacktriangleright$ **JSON Serialization (`json`):**
+  * $\color{#0288D1}\bullet$ **Memory Mnemonic:** **`s`** = **S**tring (`json.dumps()` / `json.loads()`).
+  * $\color{#0288D1}\bullet$ **File Mnemonic:** No **`s`** = **File stream** (`json.dump()` / `json.load()`).
   ```python
   import json
   s = json.dumps({"model": "gpt-4o"}, indent=2)               # Python obj -> JSON str
@@ -789,8 +788,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   with open("state.json", "r", encoding="utf-8") as f: loaded = json.load(f)
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **The `if __name__ == "__main__":` Execution Guard:** When a file is run directly (`python app.py`), Python sets `__name__ = "__main__"`. When imported, `__name__` is the module's name (`"app"` or `"pkg.app"`).
-  * $\color{#0288D1}\bullet$ **Why:** `import` executes top-level code top-to-bottom — without the guard, importing a helper runs scripts/DB calls immediately. Also mandatory for `multiprocessing` (`spawn` mode on Windows/macOS) to prevent infinite fork-bombs.
+* $\color{#4A148C}\blacktriangleright$ **The `if __name__ == "__main__":` Execution Guard:**
+  * $\color{#0288D1}\bullet$ **Variable Value:** When executed directly (`python app.py`), Python sets `__name__ = "__main__"`. When imported as a module, `__name__` equals the module name (`"app"` or `"pkg.app"`).
+  * $\color{#0288D1}\bullet$ **Purpose:** Prevents script entrypoints, CLI commands, and database migrations from executing accidentally when another module imports a helper function.
+  * $\color{#0288D1}\bullet$ **Multiprocessing Requirement:** Mandatory on Windows and macOS (`spawn` mode) to prevent infinite recursive process-forking loops.
   ```python
   def main(): print("Running CLI...")
   if __name__ == "__main__":
@@ -803,7 +804,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🧱 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{12.1 — Classes and Object Lifecycle}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Classes, Instances & `self`:** A `class` bundles state (attributes) and behavior (methods). Python automatically passes the current instance as the first argument to instance methods — `self` is **not** a reserved keyword, just a mandatory PEP 8 convention.
+* $\color{#0288D1}\blacktriangleright$ **Classes, Instances & `self`:**
+  * $\color{#0288D1}\bullet$ **Core Model:** A `class` bundles shared behavior (methods) and state (attributes). An instance is a distinct object allocated in heap memory.
+  * $\color{#0288D1}\bullet$ **The `self` Parameter:** Python automatically passes the active instance as the first argument to instance methods. `self` is not a language keyword, but a mandatory PEP 8 convention.
   ```python
   class Dog:
       def __init__(self, name: str):
@@ -815,9 +818,15 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   rex.bark()                                 # 'Rex says woof!'
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Two-Phase Creation (`__new__` vs. `__init__`):** Instantiating `Cls(*args)` executes two methods in sequence:
-  1. **`__new__(cls, ...)` (Allocator):** Runs **1st**, receives the class `cls`, allocates raw heap memory via `super().__new__(cls)`, and **must return an instance**.
-  2. **`__init__(self, ...)` (Initializer):** Runs **2nd** automatically, receives the new instance `self`, attaches data, and **must return `None`** (returning `self` raises `TypeError`). Omitting `__init__` falls back to `object`'s parameterless default.
+* $\color{#00897B}\blacktriangleright$ **Two-Phase Creation (`__new__` vs. `__init__`):**
+  * $\color{#0288D1}\bullet$ **Phase 1 — `__new__(cls, ...)` (Allocator):**
+    * Runs **first**; receives the class object `cls`.
+    * Allocates raw memory on the heap via `super().__new__(cls)`.
+    * **Must return an instance** of the class.
+  * $\color{#0288D1}\bullet$ **Phase 2 — `__init__(self, ...)` (Initializer):**
+    * Runs **second** automatically when `__new__` returns an instance.
+    * Receives the allocated instance `self` and populates attributes.
+    * **Must return `None`** (returning `self` or anything else raises `TypeError`).
   ```python
   class Lifecycle:
       def __new__(cls, name):
@@ -830,10 +839,14 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   obj = Lifecycle("Rex")                     # prints [__new__] then [__init__]
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **`super().__new__(cls)` & The Single-Argument Trap:** Every Python 3 class implicitly inherits from `object`, so `super().__new__(cls)` delegates to C-level `object.__new__(cls)`.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** If your class defines `__init__`, passing extra args to `super().__new__(cls, arg)` raises `TypeError: object.__new__() takes exactly one argument`. Always pass **only `cls`**.
+* $\color{#BF360C}\blacktriangleright$ **`super().__new__(cls)` & The Single-Argument Rule:**
+  * $\color{#0288D1}\bullet$ **Delegation to `object`:** All Python classes inherit from `object`. `super().__new__(cls)` delegates allocation to C-level `object.__new__(cls)`.
+  * $\color{#D32F2F}\bullet$ **Single-Argument Trap:** When a class defines `__init__`, passing extra arguments into `super().__new__(cls, *args)` raises `TypeError: object.__new__() takes exactly one argument (the type to instantiate)`. Always pass **only `cls`**.
 
-* $\color{#4A148C}\blacktriangleright$ **Signature Matching Rule:** Python forwards the exact same arguments to both `__new__` and `__init__`. Mismatched signatures crash with `TypeError` — either mirror the exact parameter list or absorb everything in `__new__` with `*args, **kwargs`.
+* $\color{#4A148C}\blacktriangleright$ **Signature Matching Rule:**
+  * $\color{#0288D1}\bullet$ **Argument Forwarding:** Python forwards the exact same constructor arguments to both `__new__` and `__init__`.
+  * $\color{#D32F2F}\bullet$ **Mismatch Trap:** Mismatched signatures raise `TypeError`.
+  * $\color{#2E7D32}\bullet$ **Universal Safe Pattern:** Absorb arbitrary arguments in `__new__` using `*args, **kwargs` while forwarding only `cls` to `super().__new__(cls)`.
   ```python
   class Safe:
       def __new__(cls, *args, **kwargs):     # absorbs any signature safely
@@ -842,8 +855,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
           self.a, self.b = a, b
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Pattern A — Singleton via `__new__` (and the Re-Init Gotcha):** Store the single instance in a class attribute (`_instance = None`).
-  * $\color{#D32F2F}\blacktriangleright$ **Gotcha:** Python **always** calls `__init__` after `__new__`, even when `__new__` returns the cached instance. Without an `_initialized` guard flag, subsequent calls silently overwrite the singleton's state.
+* $\color{#1B5E20}\blacktriangleright$ **Pattern A — Singleton via `__new__`:**
+  * $\color{#0288D1}\bullet$ **Mechanism:** Cache the single instance in a private class attribute (`_instance = None`) and return it on subsequent calls.
+  * $\color{#D32F2F}\bullet$ **Re-Initialization Gotcha:** Python **always** executes `__init__` on the returned instance, even on repeat calls.
+  * $\color{#2E7D32}\bullet$ **Guard Flag Solution:** Protect instance attributes with `if not hasattr(self, "_initialized"):` to prevent state overwrite.
   ```python
   class DatabaseConnection:
       _instance = None
@@ -861,8 +876,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   c1 is c2, c2.db_url                        # True, 'postgres://prod' (protected)
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **Pattern B — Polymorphic Factory via `__new__` (Language Spec 3.3.1):** A base class `__new__` can inspect arguments and allocate a subclass transparently. Guard with `if cls is Base:` so direct subclass calls allocate normally.
-  * $\color{#0288D1}\bullet$ **Why subclass `__init__` runs automatically:** After `__new__` returns, Python checks `isinstance(instance, Base)`. Because `Motorbike` inherits `Vehicle` (`True`), Python auto-calls `Motorbike.__init__`. If the returned object did *not* inherit from `Vehicle`, `__init__` would be skipped.
+* $\color{#0288D1}\blacktriangleright$ **Pattern B — Polymorphic Factory via `__new__`:**
+  * $\color{#0288D1}\bullet$ **Dynamic Subclass Dispatch:** A base class `__new__` can inspect arguments and return an instance of a specialized subclass.
+  * $\color{#0288D1}\bullet$ **Guard Condition:** Guard with `if cls is Vehicle:` so that direct subclass instantiations allocate normally without recursion.
+  * $\color{#0288D1}\bullet$ **Automatic Subclass `__init__`:** Python checks `isinstance(instance, cls)`. Since `Motorbike` inherits from `Vehicle`, Python automatically calls `Motorbike.__init__`.
   ```python
   class Vehicle:
       def __new__(cls, wheels: int, brand: str):
@@ -880,7 +897,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   v = Vehicle(2, "Ducati")                   # type(v).__name__ -> 'Motorbike', v.brand -> 'Ducati'
   ```
 
-* $\color{#00897B}\blacktriangleright$ **What Belongs in `__init__` (Architect's Rule):** Keep `__init__` lightweight and deterministic (validate args, store config, cheap derived fields). **Avoid** heavy I/O, network/DB sockets, or model downloads inside `__init__` — **Why:** breaks unit testing and fails construction on transient network errors. Decouple into explicit `.connect()` methods or `@classmethod` factories (`.from_pretrained()`).
+* $\color{#00897B}\blacktriangleright$ **Architect's Rule: What Belongs in `__init__`:**
+  * $\color{#2E7D32}\bullet$ **What Belongs:** Fast, deterministic initialization (validating arguments, storing parameters, initializing internal collections, computing cheap derived fields).
+  * $\color{#D32F2F}\bullet$ **What to Avoid:** Expensive I/O, network socket creation, database connections, or multi-gigabyte ML model loading.
+  * $\color{#0288D1}\bullet$ **Why:** Heavy I/O in `__init__` makes unit testing difficult, prevents offline mocking, and fails object creation entirely during transient network drops.
+  * $\color{#2E7D32}\bullet$ **Architectural Solution:** Decouple into explicit lifecycle methods (`.connect()`, `.start()`) or classmethod factories (`.from_pretrained()`, `.from_env()`).
   ```python
   class EmbeddingService:
       def __init__(self, model: str, api_key: str):
@@ -899,8 +920,8 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 ## 🧬 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{12.2 — Attributes and Inheritance}}$
 
 * $\color{#0288D1}\blacktriangleright$ **Class vs. Instance Attributes:**
-  * $\color{#0288D1}\bullet$ **Class attribute:** Defined on the class body outside `__init__`; shared by all instances (accessed via `Dog.species` or `rex.species`, which falls back to the class). Use only for immutable constants, config defaults, or intentional class counters.
-  * $\color{#0288D1}\bullet$ **Instance attribute:** Defined on `self` inside `__init__`; unique to that object.
+  * $\color{#0288D1}\bullet$ **Class Attribute:** Defined directly inside the class body; shared by all instances in memory (accessed via `Dog.species` or `rex.species`). Use for immutable constants, config defaults, and class-level counters.
+  * $\color{#0288D1}\bullet$ **Instance Attribute:** Attached to `self` inside `__init__`; unique to that specific instance.
   ```python
   class Dog:
       species = "Canis familiaris"       # class attr (shared immutable constant)
@@ -911,7 +932,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   Dog.species, rex.species, rex.name, fido.name  # 'Canis...', 'Canis...', 'Rex', 'Fido'
   ```
 
-* $\color{#00897B}\blacktriangleright$ **The Mutable Class Attribute Trap:** Placing a mutable container (`[]`, `{}`) on the class body binds *all* instances to the **exact same object in memory** — mutating via one instance silently corrupts every other instance. Always initialize per-instance containers inside `__init__`.
+* $\color{#00897B}\blacktriangleright$ **The Mutable Class Attribute Trap:**
+  * $\color{#D32F2F}\bullet$ **The Trap:** Defining mutable collections (`list`, `dict`, `set`) at the class level shares **one single object across all instances in RAM**. Appending via one instance silently pollutes every other instance.
+  * $\color{#2E7D32}\bullet$ **The Fix:** Always initialize mutable containers inside `__init__` as instance attributes.
   ```python
   class BadDog:
       tricks = []                        # ❌ ONE shared list in RAM for all instances!
@@ -926,7 +949,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   d.tricks, c.tricks is d.tricks         # [], False (isolated)
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Inheritance & Polymorphism:** `class Child(Parent):` inherits all parent attributes and methods. **Polymorphism** means calling the same method across different subclasses triggers each type's own implementation without `if isinstance(...)` checks.
+* $\color{#BF360C}\blacktriangleright$ **Inheritance & Polymorphism:**
+  * $\color{#0288D1}\bullet$ **Inheritance:** `class Child(Parent):` derives all methods and attributes from the parent class.
+  * $\color{#0288D1}\bullet$ **Polymorphism:** Calling the same method signature across different subclasses executes each subclass's specific implementation without explicit `isinstance` branches.
   ```python
   class Animal:
       def __init__(self, name): self.name = name
@@ -941,7 +966,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   [a.speak() for a in [Cat("Min"), Dog("Rex")]]          # ['Min says meow', 'Rex says woof']
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Why `super().__init__()` is Mandatory in Subclasses:** Defining `__init__` in a subclass **completely replaces** the parent's `__init__` — it does *not* auto-run. Omitting `super().__init__(...)` leaves parent attributes uninitialized (`AttributeError`).
+* $\color{#4A148C}\blacktriangleright$ **Mandatory `super().__init__()` in Subclasses:**
+  * $\color{#D32F2F}\bullet$ **No Automatic Chaining:** Defining `__init__` in a subclass completely overrides the parent's `__init__`. Python does *not* chain parent constructors automatically.
+  * $\color{#D32F2F}\bullet$ **Consequence:** Omitting `super().__init__(...)` leaves parent attributes uninitialized, triggering runtime `AttributeError`.
   ```python
   class Dog(Animal):
       def __init__(self, name, breed):
@@ -952,9 +979,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   d.name, d.breed                        # 'Rex', 'Lab'
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Override Strategies — Pure (Replace) vs. Augmented (Extend):**
-  * $\color{#0288D1}\bullet$ **Pure override:** Don't call `super()` — discards parent logic entirely (e.g., `Cat.speak()` above).
-  * $\color{#0288D1}\bullet$ **Augmented override:** Call `super().method(...)` inside any overridden method to preserve parent behavior while wrapping it with pre-checks and post-enrichment.
+* $\color{#1B5E20}\blacktriangleright$ **Override Strategies — Pure vs. Augmented:**
+  * $\color{#0288D1}\bullet$ **Pure Override (Replace):** Do not call `super()`; completely discards and replaces parent logic (e.g., `Cat.speak()`).
+  * $\color{#0288D1}\bullet$ **Augmented Override (Extend):** Call `super().method(...)` to preserve parent logic while adding pre-checks and post-processing enrichment.
   ```python
   class BaseAgent:
       def execute(self, task: str) -> dict:
@@ -970,10 +997,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   GuardrailedAgent().execute("Analyze")  # {'status': 'success', 'task': 'Analyze', 'safety_checked': True}
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **`super()` Syntax, `@typing.override`, Mixins & MRO:**
-  * $\color{#0288D1}\bullet$ Always use Python 3's zero-arg `super().method(...)` (auto-resolves class/instance; legacy Python 2 used `super(CurrentClass, self).method(...)`).
-  * $\color{#0288D1}\bullet$ Python needs no runtime `override` keyword; Python 3.12+ adds `@typing.override` as a static type-checker hint to catch misspelled method names (e.g., `speek` vs `speak`).
-  * $\color{#0288D1}\bullet$ Prefer single inheritance + small orthogonal mixins (`class LoggingMixin:`); inspect multiple-inheritance lookup order via `ClassName.__mro__` (C3 linearization) if needed.
+* $\color{#0288D1}\blacktriangleright$ **`super()` Syntax, `@override`, Mixins & MRO:**
+  * $\color{#0288D1}\bullet$ **Zero-Argument `super()`:** In Python 3, always use `super().method()` without passing class or self.
+  * $\color{#0288D1}\bullet$ **`@typing.override` (Python 3.12+):** Decorator that alerts static type checkers if an overridden method does not exist on the parent (catches typos like `speek` vs `speak`).
+  * $\color{#0288D1}\bullet$ **Mixins & MRO:** Prefer single inheritance combined with small orthogonal mixin classes (`LoggingMixin`). Inspect multiple-inheritance resolution order via `ClassName.__mro__` (C3 linearization algorithm).
   ```python
   from typing import override
   class SafeCat(Animal):
@@ -987,12 +1014,13 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🔮 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{12.3 — Dunder Methods}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Dunder Hooks:** Special `__double_underscores__` methods that Python invokes automatically when you use built-in syntax (`print`, `==`, `+`, `len()`, `with`, `obj()`).
+* $\color{#0288D1}\blacktriangleright$ **Dunder Hooks:**
+  * $\color{#0288D1}\bullet$ **Definition:** Special `__double_underscore__` methods that Python triggers automatically when applying built-in operations (`print`, `==`, `+`, `len()`, `with`, `obj()`).
 
-* $\color{#00897B}\blacktriangleright$ **`__str__` vs. `__repr__` & The Fallback Chain:**
-  * $\color{#0288D1}\bullet$ **`__str__` (End-user):** Human-friendly output; triggered by `print(obj)`, `str(obj)`, `f"{obj}"`, `format(obj)`.
-  * $\color{#0288D1}\bullet$ **`__repr__` (Developer):** Unambiguous, recreatable string (use `!r`); triggered by REPL/debugger, `repr(obj)`, `f"{obj!r}"`, and **always for items inside containers** (`print([obj])`).
-  * $\color{#2E7D32}\bullet$ **Golden Rule:** Always implement `__repr__` first. **Why:** `print(obj)` falls back `__str__` $\to$ `__repr__` $\to$ `<Obj at 0x...>`, whereas containers (`print([obj])`) call `__repr__` directly and ignore `__str__`.
+* $\color{#00897B}\blacktriangleright$ **`__str__` vs. `__repr__` & Fallback Chain:**
+  * $\color{#0288D1}\bullet$ **`__str__` (End-User):** Human-readable, friendly string representation. Triggered by `print(obj)`, `str(obj)`, `f"{obj}"`, and `format(obj)`.
+  * $\color{#0288D1}\bullet$ **`__repr__` (Developer):** Unambiguous, technical representation (ideally valid Python code using `!r`). Triggered by the REPL, debuggers, `repr(obj)`, `f"{obj!r}"`, and **always for items inside collections** (`print([obj])`).
+  * $\color{#2E7D32}\bullet$ **Golden Rule:** Always implement `__repr__` first. If `__str__` is absent, Python automatically falls back to `__repr__`. But containers (`print([obj])`) call `__repr__` directly and ignore `__str__`.
   ```python
   class ModelConfig:
       def __init__(self, name, temp): self.name, self.temp = name, temp
@@ -1005,13 +1033,16 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   print([cfg]) # [ModelConfig(name='gpt-4o', temp=0.7)]        (containers ALWAYS use __repr__!)
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **`self.__dict__` Under the Hood:** Standard Python instances store all their instance attributes in a hidden dictionary `self.__dict__` (`self.name = "Ada"` literally executes `self.__dict__["name"] = "Ada"`).
+* $\color{#BF360C}\blacktriangleright$ **`self.__dict__` Under the Hood:**
+  * $\color{#0288D1}\bullet$ **Internal Storage:** Standard Python instances store their dynamic attributes in a hidden dictionary accessible via `self.__dict__`. Setting `self.name = "Ada"` writes directly to `self.__dict__["name"]`.
   ```python
   cfg.__dict__                           # {'name': 'gpt-4o', 'temp': 0.7}
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Value Equality (`__eq__`) & `NotImplemented`:** Without `__eq__`, `==` defaults to memory identity (`is`), so two distinct objects with identical fields evaluate to `False`. Compare either selectively via tuple or globally via `self.__dict__ == other.__dict__`.
-  * $\color{#0288D1}\bullet$ **Why return `NotImplemented` (not `False`) on type mismatch:** Tells Python *"ask the other operand's `__eq__`"* before defaulting to `False`, enabling symmetric comparisons (`1 == MyObj`).
+* $\color{#4A148C}\blacktriangleright$ **Value Equality (`__eq__`) & `NotImplemented`:**
+  * $\color{#0288D1}\bullet$ **Default Behavior:** Without `__eq__`, `==` compares memory addresses (equivalent to `is`), causing two independent instances with identical fields to evaluate to `False`.
+  * $\color{#0288D1}\bullet$ **Comparing State:** Compare specific attributes as a tuple `(self.a, self.b) == (other.a, other.b)` or across all fields via `self.__dict__ == other.__dict__`.
+  * $\color{#0288D1}\bullet$ **Returning `NotImplemented`:** Return `NotImplemented` (not `False`) when `other` is not an instance of the class. This instructs Python to ask the other operand's `__eq__` method, enabling symmetric comparisons (`1 == MyNum`).
   ```python
   class User:
       def __init__(self, name, role): self.name, self.role = name, role
@@ -1023,8 +1054,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   User("Ada", "Admin") == "Ada"                 # False (NotImplemented -> fallback -> False)
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **The Nested Equality Trap:** When an object holds nested custom objects (`Customer.address` $\to$ `Address`), `self.__dict__ == other.__dict__` delegates `==` recursively.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** If the inner class (`Address`) does **not** define `__eq__`, Python falls back to identity (`addr1 is addr2` $\to$ `False`) even when field values match! Every nested custom class must define `__eq__` (or use `@dataclass`).
+* $\color{#1B5E20}\blacktriangleright$ **The Nested Equality Trap:**
+  * $\color{#D32F2F}\bullet$ **The Trap:** When an object contains nested custom objects (`Customer.address` $\to$ `Address`), `self.__dict__ == other.__dict__` delegates `==` recursively to each field.
+  * $\color{#D32F2F}\bullet$ **Identity Fallback:** If the nested class (`Address`) lacks `__eq__`, Python falls back to identity (`is`), causing outer equality to fail even when all inner attributes match.
+  * $\color{#2E7D32}\bullet$ **The Fix:** Ensure every custom class placed inside another object implements `__eq__` (or is decorated with `@dataclass`).
   ```python
   class Address:
       def __init__(self, city): self.city = city
@@ -1039,9 +1072,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   Customer("Ada", Address("NYC")) == Customer("Ada", Address("NYC"))  # True (recursive)
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **Operator & Protocol Dunders (`__add__`, `__call__`, `__len__`, etc.):**
-  * $\color{#00C853}\bullet$ **Core AI Dunders:** `__call__(self, *args)` makes instances callable like functions (`model(x)` in PyTorch / LangChain `Runnable`); `__enter__`/`__exit__` power `with obj:`.
-  * $\color{#0288D1}\bullet$ **Container & Arithmetic:** `__len__` (`len(a)`), `__getitem__`/`__iter__`, `__add__` (`a + b` — should return a **new** instance and raise `TypeError` on invalid types), `__sub__` (`a - b`). *(Reference-only: `__hash__`, `__lt__`, `__gt__`, `__mul__`, `__matmul__`, `__getattr__` vs `__getattribute__`.)*
+* $\color{#0288D1}\blacktriangleright$ **Operator & Protocol Dunders:**
+  * $\color{#00C853}\bullet$ **Callable Objects (`__call__`):** Implementing `__call__(self, *args)` makes an instance callable like a standard function (`model(x)` in PyTorch, LangChain `Runnable`).
+  * $\color{#00C853}\bullet$ **Context Management:** `__enter__` and `__exit__` enable `with obj:` syntax.
+  * $\color{#0288D1}\bullet$ **Container Protocol:** `__len__` (`len(a)`), `__getitem__` (`a[k]`), and `__iter__` (`for item in a:`).
+  * $\color{#0288D1}\bullet$ **Arithmetic Operators:** `__add__` (`a + b`), `__sub__` (`a - b`). Must return a **new instance** and return `NotImplemented` or raise `TypeError` for unsupported operand types.
   ```python
   class Money:
       def __init__(self, amt): self.amt = amt
@@ -1060,10 +1095,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🔒 $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{12.4 — Access Control and Properties}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Access Control Levels (Attributes & Methods):** Python has no `public`/`protected`/`private` keywords — it relies on underscore conventions and name mangling:
-  * $\color{#0288D1}\bullet$ **Public (`name`):** Open API; accessible everywhere.
-  * $\color{#0288D1}\bullet$ **Protected (`_name`):** Single underscore — internal by convention ("consenting adults"; Python does *not* block access); intended for use/overriding by subclasses.
-  * $\color{#0288D1}\bullet$ **Private (`__name`):** Double underscore — triggers **name mangling** to `_ClassName__name`, blocking direct access from outside and from subclasses (`AttributeError`).
+* $\color{#0288D1}\blacktriangleright$ **Access Control Levels (Attributes & Methods):**
+  * $\color{#0288D1}\bullet$ **No Hard Keywords:** Python lacks `public`, `protected`, and `private` keywords; access control relies on naming conventions and name mangling.
+  * $\color{#0288D1}\bullet$ **Public (`name`):** Part of the official API; accessible everywhere.
+  * $\color{#0288D1}\bullet$ **Protected (`_name`):** Single leading underscore; internal by convention ("consenting adults" model — Python does not enforce restrictions). Intended for use and extension by subclasses.
+  * $\color{#0288D1}\bullet$ **Private (`__name`):** Double leading underscore; activates **name mangling** to `_ClassName__name`, preventing accidental direct access or collisions from outside or subclasses.
   ```python
   class BankVault:
       def __init__(self, pin):
@@ -1078,10 +1114,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   # v.__pin / v.__verify("9876")             # AttributeError (name-mangled!)
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Name Mangling Internals, Subclass Visibility & Bypass:**
-  * $\color{#0288D1}\bullet$ **Why it exists:** Prevents a subclass from accidentally overriding or colliding with a parent's internal attribute/method (e.g., parent's `unlock()` stays bound to `_BankVault__verify`).
-  * $\color{#0288D1}\bullet$ **Subclass rule:** A child class inherits `_protected` directly, but accessing `self.__private` in `Child` looks up `_Child__private` (`AttributeError`). Explicit bypass syntax is `obj._ClassName__member` (or `self._Parent__member`).
-  * $\color{#0288D1}\bullet$ **Architect's choice:** Subclass-extensible internal $\to$ `_member`; lock against subclass collision $\to$ `__member`.
+* $\color{#00897B}\blacktriangleright$ **Name Mangling Internals & Subclass Rules:**
+  * $\color{#0288D1}\bullet$ **Purpose:** Prevents subclasses from accidentally colliding with or overriding internal base class methods and attributes.
+  * $\color{#0288D1}\bullet$ **Subclass Behavior:** A subclass inherits `_protected` directly. Accessing `self.__private` in `Child` searches for `_Child__private` and raises `AttributeError`.
+  * $\color{#0288D1}\bullet$ **Bypass Syntax:** Python does not provide true cryptographic privacy; attributes can still be accessed via explicit mangled syntax `obj._ClassName__member`.
+  * $\color{#2E7D32}\bullet$ **Architectural Rule:** Use `_member` for internal items intended to be accessible to subclasses; use `__member` only to safeguard against naming collisions in deep inheritance trees.
   ```python
   class Parent:
       def __init__(self): self._prot = "ok"; self.__priv = "locked"
@@ -1094,8 +1131,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   Child().inspect()                          # ('ok', 'locked')
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **`@property` (Getter, Setter, Deleter):** Exposes methods as clean attribute syntax (`acc.balance`, `acc.balance = 250`, `del acc.balance`) instead of Java-style `get_balance()`/`set_balance()`, using a private backing variable (`self._balance`).
-  * $\color{#0288D1}\bullet$ **Infinite Recursion Trap:** Inside `@balance.setter`, you **must** write `self._balance = val`. Writing `self.balance = val` recursively calls the setter itself $\to$ `RecursionError: maximum recursion depth exceeded`.
+* $\color{#BF360C}\blacktriangleright$ **`@property` (Getter, Setter, Deleter):**
+  * $\color{#0288D1}\bullet$ **Idiomatic Python:** Exposes methods through clean attribute syntax (`acc.balance`, `acc.balance = 250`, `del acc.balance`) without Java-style `get_balance()` / `set_balance()`.
+  * $\color{#0288D1}\bullet$ **Backing Variable:** Back the property with a protected variable (conventionally `self._balance`).
+  * $\color{#D32F2F}\bullet$ **Infinite Recursion Trap:** Inside `@balance.setter`, you **must** assign to the backing variable `self._balance = val`. Assigning to `self.balance = val` recursively invokes the setter until crashing with `RecursionError`.
   ```python
   class BankAccount:
       def __init__(self, bal=0):
@@ -1119,7 +1158,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   del acc.balance                            # invokes deleter
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Read-Only Computed Properties:** Define `@property` **without** a `.setter` to compute values on the fly and block assignment (`AttributeError`).
+* $\color{#4A148C}\blacktriangleright$ **Read-Only Computed Properties:**
+  * $\color{#0288D1}\bullet$ **Definition:** Define `@property` **without** a matching `.setter`.
+  * $\color{#0288D1}\bullet$ **Behavior:** Computes values on demand. Attempting to assign `obj.prop = val` raises `AttributeError: property 'prop' of 'Class' object has no setter`.
   ```python
   class Circle:
       def __init__(self, r): self.r = r
@@ -1136,10 +1177,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🏷️ $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{12.5 — Method Types: Instance, classmethod, staticmethod}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Constructor Overloading (The Python Way):** Python does **not** support multiple `__init__` definitions — the second silently overwrites the first.
-  * $\color{#2E7D32}\bullet$ **Fix A (Optional params):** Use default arguments in a single `__init__` (with `None` sentinel for mutables).
-  * $\color{#2E7D32}\bullet$ **Fix B (Different input formats):** Use `@classmethod` **alternative constructors** (`from_string`, `from_dict`, `from_env`, `from_pretrained`).
-  * $\color{#0288D1}\bullet$ **Why `cls(...)` instead of `User(...)`:** If a subclass `AdminUser(User)` inherits `from_string`, `cls(...)` instantiates an `AdminUser`, not a base `User`.
+* $\color{#0288D1}\blacktriangleright$ **Constructor Overloading (The Python Way):**
+  * $\color{#D32F2F}\bullet$ **No Multiple `__init__`:** Python does **not** support method overloading by parameter signature — defining `__init__` twice silently overwrites the first definition.
+  * $\color{#2E7D32}\bullet$ **Pattern A (Optional Arguments):** Use default arguments and `None` sentinels inside a single `__init__`.
+  * $\color{#2E7D32}\bullet$ **Pattern B (Alternative Constructors):** Use `@classmethod` factories (`from_string`, `from_dict`, `from_json`, `from_pretrained`).
+  * $\color{#0288D1}\bullet$ **Subclass Type Preservation:** Using `cls(...)` instead of `ClassName(...)` inside alternative constructors ensures subclasses instantiate the derived type.
   ```python
   class User:
       def __init__(self, name: str, age: int = 0):
@@ -1156,9 +1198,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   ```
 
 * $\color{#00897B}\blacktriangleright$ **The Three Method Types:**
-  * $\color{#0288D1}\bullet$ **Instance Method (`def f(self, ...)`):** Receives `self`; reads/mutates instance state; must be called on an instance (`obj.f()`).
-  * $\color{#0288D1}\bullet$ **`@classmethod` (`def f(cls, ...)`):** Receives `cls` (the class); callable without an instance (`Cls.f()`); used for alternative constructors and modifying class-level state.
-  * $\color{#0288D1}\bullet$ **`@staticmethod` (`def f(...)`):** Receives **neither `self` nor `cls`**; pure utility function namespaced inside the class; callable on class or instance.
+  * $\color{#0288D1}\bullet$ **Instance Method (`def f(self, ...)`):** Receives the instance `self`. Reads and mutates instance state; must be invoked on an instance (`obj.f()`).
+  * $\color{#0288D1}\bullet$ **Class Method (`@classmethod` `def f(cls, ...)`):** Receives the class object `cls`. Callable directly from class or instance (`Cls.f()`); used for factory constructors and class-level state.
+  * $\color{#0288D1}\bullet$ **Static Method (`@staticmethod` `def f(...)`):** Receives **neither `self` nor `cls`**. Operates as a pure utility function logically grouped inside the class namespace.
   ```python
   class TextProcessor:
       default_enc = "utf-8"                           # class attribute
@@ -1181,7 +1223,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   TextProcessor().process(" AI ")                     # b'AI'
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Subclass Polymorphism (`@classmethod` vs. `@staticmethod`):** `@classmethod` accesses class variables via `cls.var`, which dynamically resolves to the calling subclass. A `@staticmethod` must hardcode `Base.var`, breaking subclass overrides.
+* $\color{#BF360C}\blacktriangleright$ **Subclass Polymorphism (`@classmethod` vs. `@staticmethod`):**
+  * $\color{#0288D1}\bullet$ **Dynamic Resolution:** `@classmethod` accesses class variables via `cls.var`, resolving dynamically to the calling subclass.
+  * $\color{#D32F2F}\bullet$ **Hardcoding Limitation:** `@staticmethod` cannot access subclass overrides dynamically and must hardcode `Base.var`.
   ```python
   class Base:
       enc = "utf-8"
@@ -1194,9 +1238,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   Child.get_cls(), Child.get_static()                 # 'utf-16', 'utf-8'
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Memory, GC & Design Nuances:**
-  * $\color{#0288D1}\bullet$ **Runtime internals:** Both are bound once at **module import time** (independent of instance count) and hold **no reference to `self`**, so they never prevent instance garbage collection or cause reference cycles. `@staticmethod` returns the raw function object (no bound-method wrapper); `@classmethod` returns a lightweight bound method tied to `cls`.
-  * $\color{#0288D1}\bullet$ **`@staticmethod` vs. Module-Level Function:** Keep as `@staticmethod` when the helper is conceptually tied to the class domain (`TextProcessor.clean(...)`); move to a module-level `def` when it is generic and shared across unrelated classes.
+* $\color{#4A148C}\blacktriangleright$ **Memory, Garbage Collection & Design Guidelines:**
+  * $\color{#0288D1}\bullet$ **Binding Lifecycle:** Both `@classmethod` and `@staticmethod` are bound once at module import time. They hold no reference to `self`, preventing memory leaks and reference cycles.
+  * $\color{#0288D1}\bullet$ **Implementation Detail:** `@staticmethod` returns a raw function object; `@classmethod` returns a lightweight bound-method wrapper tied to `cls`.
+  * $\color{#2E7D32}\bullet$ **Design Rule:** Keep helpers as `@staticmethod` when conceptually linked to the class domain; move to module-level functions when shared across multiple unrelated modules.
 
 ---
 
@@ -1204,7 +1249,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 💎 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{12.6 — Advanced Types: Dataclasses, Enums, ABCs and Protocols}}$
 
-* $\color{#0288D1}\blacktriangleright$ **`@dataclass`:** Auto-generates `__init__`, `__repr__`, and value-based `__eq__` from field annotations, removing boilerplate for data-carrier classes. Does **not** validate types at runtime (use Pydantic `BaseModel` for runtime validation; `NamedTuple` or `__slots__` for specialized lightweight containers).
+* $\color{#0288D1}\blacktriangleright$ **Dataclasses (`@dataclass`):**
+  * $\color{#0288D1}\bullet$ **Boilerplate Reduction:** Automatically generates `__init__`, `__repr__`, and value-based `__eq__` from annotated type fields.
+  * $\color{#D32F2F}\bullet$ **No Runtime Validation:** Type annotations in `@dataclass` are informational hints — Python does **not** validate types at runtime (`Point("a", "b")` succeeds). Use Pydantic `BaseModel` when runtime validation is required.
+  * $\color{#0288D1}\bullet$ **Alternatives:** Use `NamedTuple` for immutable tuple-like containers or `__slots__` for maximum RAM optimization.
   ```python
   from dataclasses import dataclass
 
@@ -1217,9 +1265,13 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   repr(p), p == Point(1, 2)                # 'Point(x=1, y=2)', True
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Enumerations (`Enum`, `IntEnum`, `StrEnum`, `auto`):** Immutable, singleton named constants that eliminate typo-prone raw strings/ints.
-  * $\color{#D32F2F}\blacktriangleright$ **Variants:** `Enum` (strict; **Trap:** `Status.READY == 1` is `False` — must compare `.value`), `IntEnum` (subclasses `int`; supports `== 3` and `<`/`>` ordering), `StrEnum` (Python 3.11+; subclasses `str`; supports `== "gpt-4o"`, ideal for JSON/APIs), `auto()` (assigns sequential ints `1, 2, ...`).
-  * $\color{#0288D1}\bullet$ **Access, Lookup & Comparison:** Use `.name` / `.value`, `Role("admin")` (lookup by value; `ValueError` if invalid), `Role["ADMIN"]` (lookup by name), and `for m in Role:`. Prefer identity `is` / `is not` (fastest singleton check) or `match/case`.
+* $\color{#00897B}\blacktriangleright$ **Enumerations (`Enum`, `IntEnum`, `StrEnum`, `auto`):**
+  * $\color{#0288D1}\bullet$ **Purpose:** Immutable singleton named constants that eliminate hardcoded "magic strings" and "magic numbers".
+  * $\color{#0288D1}\bullet$ **`Enum`:** Strict enumeration. **Trap:** `Status.READY == 1` is `False`; must compare identity (`s is Status.READY`) or value (`s.value == 1`).
+  * $\color{#0288D1}\bullet$ **`IntEnum`:** Subclasses `int`. Supports direct comparison (`Priority.HIGH == 3`) and ordering operators (`<`, `>`).
+  * $\color{#0288D1}\bullet$ **`StrEnum` (Python 3.11+):** Subclasses `str`. Supports string equality (`Tier.PRO == "gpt-4o"`), making it ideal for JSON schemas and API parameters.
+  * $\color{#0288D1}\bullet$ **`auto()`:** Automatically assigns sequential integer values (`1, 2, ...`).
+  * $\color{#0288D1}\bullet$ **Lookup Patterns:** Lookup by value `Role("admin")` (raises `ValueError` on invalid values), lookup by name `Role["ADMIN"]`, and iterate over all members `for m in Role:`.
   ```python
   from enum import Enum, IntEnum, StrEnum, auto
 
@@ -1231,8 +1283,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   t is Tier.PRO, t == "gpt-4o", t.name, t.value           # True, True, 'PRO', 'gpt-4o'
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Abstract Base Classes (`ABC` & `@abstractmethod`):** Nominal (inheritance-based) contract enforced at **runtime**. Instantiating the `ABC` directly or any subclass missing *any* `@abstractmethod` raises `TypeError`. Can include concrete helpers, `__init__`, and even baseline code inside an `@abstractmethod` (subclasses must still override, but can call `super().run()`). Use `...` (modern) or `pass` as empty body.
-  * $\color{#0288D1}\bullet$ **Decorator Stacking Trap:** `@abstractmethod` **must** be the **innermost (bottom)** decorator under `@property` or `@classmethod` — **Why:** Python evaluates decorators bottom-to-top, so `@property`/`@classmethod` must wrap a callable already marked abstract.
+* $\color{#BF360C}\blacktriangleright$ **Abstract Base Classes (`ABC` & `@abstractmethod`):**
+  * $\color{#0288D1}\bullet$ **Nominal Typing Contract:** Inheritance-based contract enforced at **runtime**. Instantiating an `ABC` directly or instantiating a subclass missing any `@abstractmethod` raises `TypeError`.
+  * $\color{#0288D1}\bullet$ **Shared Baseline Logic:** Can provide concrete methods, `__init__`, and default implementations inside `@abstractmethod` (subclasses must override, but can call `super().generate(prompt)`).
+  * $\color{#0288D1}\bullet$ **Empty Bodies:** Use modern `...` (Ellipsis) or `pass` for empty abstract signatures.
+  * $\color{#D32F2F}\bullet$ **Decorator Stacking Order Trap:** `@abstractmethod` **must be the innermost (bottom) decorator** when stacked under `@property` or `@classmethod`. Python evaluates decorators bottom-to-top; `@property` must wrap a callable already marked abstract.
   ```python
   from abc import ABC, abstractmethod
 
@@ -1256,8 +1311,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   OpenAI().generate("Hi")                  # prints '[BASE LOG]', returns 'Response: Hi'
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Protocols (`typing.Protocol` & `@runtime_checkable`):** Structural subtyping ("static duck typing") — any class exposing the required methods, typed attributes, or `@property` satisfies the contract with **zero inheritance / zero coupling** (works with third-party classes untouched). Checked statically by `mypy`/`pyright`/IDEs; uses `...` (Ellipsis) for method bodies.
-  * $\color{#0288D1}\bullet$ **`@runtime_checkable` Gotcha:** Enables `isinstance(obj, Proto)` at runtime, **but only checks attribute name existence — not callability or parameter signatures** (`embed = "string"` still passes `isinstance`!).
+* $\color{#4A148C}\blacktriangleright$ **Protocols (`typing.Protocol` & `@runtime_checkable`):**
+  * $\color{#0288D1}\bullet$ **Structural Subtyping ("Duck Typing"):** Any class exposing the required methods, properties, or attributes satisfies the protocol with **zero inheritance and zero coupling**. Works seamlessly with third-party libraries.
+  * $\color{#0288D1}\bullet$ **Static Verification:** Enforced by static type checkers (`mypy`, `pyright`, IDEs); uses `...` for method signatures.
+  * $\color{#D32F2F}\bullet$ **`@runtime_checkable` Gotcha:** Enables `isinstance(obj, Proto)` at runtime, **but only checks that attribute names exist — not signatures or callability** (`embed = "string"` passes `isinstance(obj, Embedder)`).
   ```python
   from typing import Protocol, runtime_checkable
 
@@ -1273,7 +1330,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   isinstance(Broken(), Embedder)           # True! (Gotcha: only checks attribute name exists)
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **`ABC` vs. `Protocol` Decision Rule:** Use **`ABC`** for *internal frameworks* you control that share base state/helpers (`__init__`, `super()`) or need immediate runtime instantiation checks. Use **`Protocol`** for *function parameters / public APIs* so any third-party or mock object with the right shape qualifies without inheritance or adapters.
+* $\color{#1B5E20}\blacktriangleright$ **Decision Architecture: `ABC` vs. `Protocol`:**
+  * $\color{#0288D1}\bullet$ **When to Choose `ABC`:** Internal frameworks you own and control that share common state, base implementations, `__init__`, or need rigid runtime instantiation enforcement.
+  * $\color{#0288D1}\bullet$ **When to Choose `Protocol`:** Public APIs, plugin architectures, function argument type annotations, and test mocking where third-party classes must qualify without forced inheritance.
 
 ---
 
@@ -1281,24 +1340,30 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🧰 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{13 — Built-in Functions in Depth}}$
 
-* $\color{#0288D1}\blacktriangleright$ **`isinstance(obj, classinfo)` vs. `type(obj) is Class`:** `isinstance` walks the entire inheritance tree (polymorphic) and accepts tuples `(int, float)`, unions `int | float` (3.10+), and `@runtime_checkable` Protocols. `type(obj) is ExactClass` ignores ancestors.
-  * $\color{#0288D1}\bullet$ **`bool` is an `int` Trap:** Because `bool` subclasses `int`, `isinstance(True, int)` is `True`! For strict int validation (e.g., JSON retry counts), guard with `not isinstance(v, bool)`.
+* $\color{#0288D1}\blacktriangleright$ **`isinstance(obj, classinfo)` vs. `type(obj) is Class`:**
+  * $\color{#0288D1}\bullet$ **`isinstance`:** Walks the entire inheritance tree (polymorphic); accepts tuples `(int, float)`, union types `int | float` (Python 3.10+), and `@runtime_checkable` Protocols.
+  * $\color{#0288D1}\bullet$ **`type(obj) is Class`:** Strict identity check; ignores parent classes completely.
+  * $\color{#D32F2F}\bullet$ **`bool` Subclasses `int` Trap:** `isinstance(True, int)` evaluates to `True`! For strict integer validation (e.g., JSON schema counters), guard with `not isinstance(v, bool)`.
   ```python
   isinstance(True, int)                                    # True! (bool subclasses int)
   isinstance(True, int) and not isinstance(True, bool)     # False (safe strict int check)
   isinstance(3.14, int | float)                            # True (3.10+ union syntax)
   ```
 
-* $\color{#00897B}\blacktriangleright$ **`callable(obj)`:** Returns `True` if `obj()` can be invoked — functions, built-ins, lambdas, **classes themselves** (calling invokes `__init__`), and instances defining `__call__`. Returns `False` for `str`, `int`, `dict`, `None`.
-  * $\color{#0288D1}\bullet$ **Edge Case:** To verify an already-instantiated callable (not a class blueprint), check `callable(obj) and not isinstance(obj, type)`. Use `inspect.signature(obj)` to inspect parameter signatures.
+* $\color{#00897B}\blacktriangleright$ **`callable(obj)`:**
+  * $\color{#0288D1}\bullet$ **Definition:** Returns `True` if `obj()` can be invoked — functions, built-ins, lambdas, class blueprints (invoking runs `__init__`), and instances implementing `__call__`. Returns `False` for `str`, `int`, `dict`, `None`.
+  * $\color{#0288D1}\bullet$ **Instance Callable Check:** To verify an instantiated object (not a class definition), check `callable(obj) and not isinstance(obj, type)`.
+  * $\color{#0288D1}\bullet$ **Signature Inspection:** Use `inspect.signature(obj)` to dynamically inspect argument names and type annotations.
   ```python
   class Tool:
       def __call__(self, q): return f"Search: {q}"
   callable(Tool), callable(Tool()), callable("v1.0")       # True, True, False
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **`globals()` and `locals()`:** Return dictionaries of the current module-level and function-level namespaces. At script root, `globals() is locals()` is `True`.
-  * $\color{#0288D1}\bullet$ **Read-Only `locals()` Trap:** Mutating `globals()["x"] = 1` updates the live module variable (prod anti-pattern; use explicit config/classes). Inside a function, `locals()` is a **read-only snapshot** — **Why:** CPython compiles locals into fast C-array slots (`FAST_LOCALS`), so `locals()["x"] = 99` is silently discarded.
+* $\color{#BF360C}\blacktriangleright$ **`globals()` and `locals()`:**
+  * $\color{#0288D1}\bullet$ **Namespace Dictionaries:** Return live dictionaries representing global and local variable namespaces. At module root, `globals() is locals()` is `True`.
+  * $\color{#D32F2F}\bullet$ **Read-Only `locals()` Trap:** Inside a function, `locals()` returns a **read-only snapshot**. Mutating `locals()["x"] = 99` is silently discarded because CPython compiles local variables into fast C-array slots (`FAST_LOCALS`).
+  * $\color{#0288D1}\bullet$ **Production Rule:** Avoid mutating `globals()["x"] = 1`; use explicit configuration dictionaries or classes instead.
   ```python
   def demo():
       x = 10; locals()["x"] = 99
@@ -1306,21 +1371,29 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   demo()
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **`range(start, stop, step)`:** Lazy, immutable, **reusable** sequence storing only `(start, stop, step)` in ~48 bytes ($O(1)$ RAM regardless of size); supports indexing, slicing, and $O(1)$ `x in r`. `stop` is excluded.
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** With a negative `step`, `start` must be `> stop`, else it yields empty `[]`. Wrapping in `list()` materializes all items into RAM. For reverse iteration over collections, prefer `reversed(seq)`.
+* $\color{#4A148C}\blacktriangleright$ **`range(start, stop, step)`:**
+  * $\color{#0288D1}\bullet$ **Lazy & Reusable:** Immutable sequence storing only `(start, stop, step)` in ~48 bytes ($O(1)$ memory). Supports indexing, slicing, and $O(1)$ membership checks (`x in r`). The `stop` boundary is excluded.
+  * $\color{#D32F2F}\bullet$ **Negative Step Trap:** With a negative `step`, `start` must be strictly greater than `stop` (`range(5, 0, -1)`), otherwise it produces an empty sequence `[]`.
+  * $\color{#0288D1}\bullet$ **Reverse Iteration:** Use `reversed(seq)` to iterate backwards over sequences without materializing lists into memory.
   ```python
   list(range(5, 0, -2)), list(range(1, 5, -1))             # [5, 3, 1], [] (directional mismatch)
   # Batch striding: for i in range(0, len(tokens), 32): batch = tokens[i : i + 32]
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **`enumerate(iterable, start=0)`:** Lazy, single-use iterator yielding `(index, item)` pairs — replaces manual counters and `range(len(seq))`. Use `start=1` for human rankings/RAG citations. Exhausts after one pass (wrap in `list()` to reuse).
+* $\color{#1B5E20}\blacktriangleright$ **`enumerate(iterable, start=0)`:**
+  * $\color{#0288D1}\bullet$ **Index Tracking:** Lazy, single-use iterator yielding `(index, item)` pairs. Replaces manual counter increments and anti-pattern `range(len(seq))`.
+  * $\color{#0288D1}\bullet$ **1-Based Indexing:** Use `start=1` for human rankings, numbered CLI outputs, and RAG search citation references.
+  * $\color{#0288D1}\bullet$ **Exhaustion:** Exhausts after one pass; wrap in `list()` to persist.
   ```python
   list(enumerate(["DocA", "DocB"], start=1))               # [(1, 'DocA'), (2, 'DocB')]
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **`zip(*iterables, strict=False)`:** Lazy iterator pairing $N$ iterables into $N$-item tuples in lockstep. Unzip with `zip(*pairs)`.
-  * $\color{#0288D1}\bullet$ **Silent Truncation Trap:** Default `zip()` silently drops trailing items when lengths differ! Always pass `strict=True` (3.10+) in data/eval pipelines to raise `ValueError` on mismatch. Use `itertools.zip_longest(..., fillvalue=...)` if you intentionally want padding.
-  * $\color{#0288D1}\bullet$ **`dict(zip(...))` Trap:** Only works for **2** iterables; 3+ raises `ValueError`.
+* $\color{#0288D1}\blacktriangleright$ **`zip(*iterables, strict=False)`:**
+  * $\color{#0288D1}\bullet$ **Lockstep Pairing:** Lazy iterator pairing elements from $N$ iterables into $N$-item tuples. Reverse/unzip using `zip(*pairs)`.
+  * $\color{#D32F2F}\bullet$ **Silent Truncation Trap:** By default, `zip()` silently drops trailing elements when input iterables have unequal lengths.
+  * $\color{#2E7D32}\bullet$ **Strict Mode (`strict=True`):** In Python 3.10+, always pass `strict=True` in data and eval pipelines to raise `ValueError` on mismatched lengths.
+  * $\color{#0288D1}\bullet$ **Padding Alternative:** Use `itertools.zip_longest(..., fillvalue=...)` when you intentionally want to fill missing slots.
+  * $\color{#D32F2F}\bullet$ **Dict Conversion Limitation:** `dict(zip(keys, vals))` only works for **2** iterables; passing 3+ raises `ValueError`.
   ```python
   prompts, ans = ["Q1", "Q2", "Q3"], ["A1", "A2"]
   list(zip(prompts, ans))                                  # [('Q1','A1'), ('Q2','A2')] (Q3 lost!)
@@ -1328,50 +1401,62 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   qs, as_ = zip(*[("q1", "a1"), ("q2", "a2")])             # unzip -> ('q1','q2'), ('a1','a2')
   ```
 
-* $\color{#00897B}\blacktriangleright$ **`all(iterable)` and `any(iterable)`:** C-level **short-circuiting** predicates: `all()` stops on the first falsy item (`False`); `any()` stops on the first truthy item (`True`). Use `sum(1 for x in seq if cond)` to count matches.
-  * $\color{#0288D1}\bullet$ **Generator Rule:** Pass a generator `all(check(x) for x in seq)`, **not** a list comprehension `all([check(x) for x in seq])` — **Why:** `[...]` eagerly evaluates every item first, defeating short-circuiting.
-  * $\color{#0288D1}\bullet$ **Vacuous Truth Trap:** `all([])` is **`True`** (found no falsy item) and `any([])` is `False`. Guard empty batches: `if items and all(...):`.
+* $\color{#00897B}\blacktriangleright$ **`all(iterable)` and `any(iterable)`:**
+  * $\color{#0288D1}\bullet$ **C-Speed Short-Circuiting:** `all()` aborts immediately on the first falsy element (`False`); `any()` aborts immediately on the first truthy element (`True`).
+  * $\color{#0288D1}\bullet$ **Generator Argument Rule:** Always pass generator expressions `all(check(x) for x in seq)`, **never** list comprehensions `all([check(x) for x in seq])` — list brackets evaluate every element upfront, defeating short-circuiting.
+  * $\color{#D32F2F}\bullet$ **Vacuous Truth Trap:** `all([])` returns **`True`** (no falsy item was found) and `any([])` returns `False`. Guard empty batches with `if items and all(...):`.
+  * $\color{#0288D1}\bullet$ **Counting Predicates:** Use `sum(1 for x in seq if cond)` to count how many items satisfy a condition.
   ```python
   all([]), any([])                                         # True (vacuous truth!), False
   items = [0.8, 0.9]
   bool(items and all(s > 0.7 for s in items))              # True (safe + short-circuits)
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **`map(func, *iterables)` and `filter(func, iterable)`:** C-level, **single-use lazy iterators** (exhaust after 1 pass).
-  * $\color{#0288D1}\bullet$ **When to use vs. Comprehension:** Use `map(fn, seq)` for an *existing* named function (`map(float, strs)`); use comprehensions for inline math/expressions (avoid `map(lambda ...)`). Use **`filter(None, seq)`** as the fastest C-speed way to strip all falsy items (`""`, `None`, `0`, `False`).
+* $\color{#BF360C}\blacktriangleright$ **`map(func, *iterables)` and `filter(func, iterable)`:**
+  * $\color{#0288D1}\bullet$ **Lazy Iterators:** Single-use C-level iterators that transform or filter elements on demand.
+  * $\color{#0288D1}\bullet$ **When to Use:** Use `map(fn, seq)` when passing an existing named function (e.g., `map(float, strs)`). For inline math or custom expressions, prefer list/generator comprehensions over `map(lambda ...)` for readability.
+  * $\color{#2E7D32}\bullet$ **Fastest Falsy Filter (`filter(None, seq)`):** The fastest C-speed idiom to remove all empty strings, `None`, `0`, and `False` values from a collection.
   ```python
   list(map(float, ["1.5", "2.8"]))                         # [1.5, 2.8]
   list(filter(None, ["Doc1", "", None, "Doc2"]))           # ['Doc1', 'Doc2']
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **`sorted(iterable, key=None, reverse=False)`:** Returns a **new** list from *any* iterable using C-level stable $O(n \log n)$ Timsort/Powersort (preserves relative order on ties; leaves original untouched, unlike `list.sort()` which mutates in-place and returns `None`).
-  * $\color{#D32F2F}\blacktriangleright$ **Multi-Criteria Tie-Breaking:** Return a tuple from `key=` and negate **numbers** to mix descending/ascending order. **Trap:** Unary `-` fails on strings (`TypeError`).
+* $\color{#4A148C}\blacktriangleright$ **`sorted(iterable, key=None, reverse=False)`:**
+  * $\color{#0288D1}\bullet$ **Stable Sorting:** Returns a **new** list from any iterable using C-level stable $O(n \log n)$ Timsort/Powersort (leaves the original untouched; unlike `list.sort()` which mutates in-place and returns `None`).
+  * $\color{#0288D1}\bullet$ **Compound Multi-Criteria Sorting:** Return a tuple from `key=` (e.g., `key=lambda c: (-c["score"], c["tokens"])`) to sort by primary and tie-breaker attributes.
+  * $\color{#D32F2F}\bullet$ **Negation Trap:** Unary negation `-` works only on numeric types; attempting `-c["name"]` on strings raises `TypeError`.
   ```python
   chunks = [{"s": 0.9, "tok": 500}, {"s": 0.9, "tok": 120}]
   sorted(chunks, key=lambda c: (-c["s"], c["tok"]))        # [{'s':0.9,'tok':120}, {'s':0.9,'tok':500}]
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **`round(number, ndigits=None)`:** Returns `int` if `ndigits` omitted; negative `ndigits` rounds to tens/hundreds/thousands (`round(148620, -3) -> 149000`).
-  * $\color{#0288D1}\bullet$ **Banker's Rounding (Half-to-Even):** Ties round to the nearest *even* digit to avoid upward statistical drift (`round(2.5) -> 2`, `round(3.5) -> 4`).
-  * $\color{#0288D1}\bullet$ **Binary Float Trap:** `round(2.675, 2)` yields `2.67` (stored as `2.674999...`). For exact financial/billing math, use `decimal.Decimal` with `ROUND_HALF_UP`; for strict direction, use `math.floor`/`math.ceil`.
+* $\color{#1B5E20}\blacktriangleright$ **`round(number, ndigits=None)`:**
+  * $\color{#0288D1}\bullet$ **Precision:** Returns `int` when `ndigits` is omitted. Negative `ndigits` rounds to tens, hundreds, or thousands (`round(148620, -3) -> 149000`).
+  * $\color{#0288D1}\bullet$ **Banker's Rounding (Half-to-Even):** Exact half-way ties round to the nearest *even* digit to eliminate cumulative statistical bias (`round(2.5) -> 2`, `round(3.5) -> 4`).
+  * $\color{#D32F2F}\bullet$ **Binary Float Precision Trap:** `round(2.675, 2)` evaluates to `2.67` because binary floats represent `2.675` as `2.6749999...`.
+  * $\color{#2E7D32}\bullet$ **Exact Arithmetic:** For financial and billing calculations, use `decimal.Decimal` with `ROUND_HALF_UP`. For directional rounding, use `math.floor` or `math.ceil`.
   ```python
   from decimal import Decimal, ROUND_HALF_UP
   round(2.5), round(3.5), round(2.675, 2)                  # 2, 4, 2.67
   Decimal("2.675").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)  # Decimal('2.68')
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **`print(*objects, sep=' ', end='\n', file=None, flush=False)`:** Standard output is RAM-buffered until `\n`, buffer full, or exit.
-  * $\color{#0288D1}\bullet$ **AI Streaming Trap:** When streaming LLM tokens with `end=""` (no newline), default `flush=False` freezes the terminal and dumps everything at the end. Always pass `flush=True`. *(In prod services, use `logging`/`structlog`, not `print`.)*
+* $\color{#0288D1}\blacktriangleright$ **`print(*objects, sep=' ', end='\n', file=None, flush=False)`:**
+  * $\color{#0288D1}\bullet$ **Buffering Behavior:** Standard output is buffered in RAM until a newline `\n` is encountered, the buffer fills, or the process terminates.
+  * $\color{#D32F2F}\bullet$ **AI Token Streaming Trap:** When streaming LLM tokens incrementally with `end=""`, default `flush=False` causes terminal output to stall until the complete response finishes.
+  * $\color{#2E7D32}\bullet$ **Streaming Fix:** Always pass `flush=True` (`print(tok, end="", flush=True)`) to force immediate rendering.
+  * $\color{#0288D1}\bullet$ **Production Standard:** Replace `print` with structured logging (`logging` / `structlog`) in production services.
   ```python
   for tok in ["AI ", "streams ", "live."]:
       print(tok, end="", flush=True)                       # renders immediately token-by-token
   ```
 
 * $\color{#00897B}\blacktriangleright$ **`eval()`, `exec()`, and `ast.literal_eval()`:**
-  * $\color{#0288D1}\bullet$ `eval(expr, globals, locals)`: evaluates a **single expression** and returns its value (`SyntaxError` on statements like `x = 10`).
-  * $\color{#0288D1}\bullet$ `exec(code, globals, locals)`: executes **multi-line statements/scripts** and returns `None`.
-  * $\color{#0288D1}\bullet$ **RCE Security Danger & Safe Parsing:** Never pass untrusted/LLM strings to `eval()` or `exec()` (prompt injection $\to$ OS shell execution). Use **`ast.literal_eval()`** to safely parse stringified Python literals (`dict`, `list`, `tuple`, `str`, `int`, `bool`, `None`); it blocks all code execution with `ValueError`.
-  * $\color{#0288D1}\bullet$ **Sandboxing Gotcha:** Passing `globals={}` is **unsafe** because Python auto-reinjects `__builtins__` (must pass `{"__builtins__": None}` or a strict whitelist). Even then, Python cannot be safely sandboxed at the language level — production code interpreters isolate in Docker / gVisor microVMs / WebAssembly (Pyodide).
+  * $\color{#0288D1}\bullet$ **`eval(expr)`:** Evaluates a single Python expression and returns its computed value. Raises `SyntaxError` on statements (`x = 10`).
+  * $\color{#0288D1}\bullet$ **`exec(code)`:** Executes multi-line statements and scripts; always returns `None`.
+  * $\color{#D32F2F}\bullet$ **Critical RCE Security Vulnerability:** Never pass untrusted user input or unvetted LLM outputs to `eval()` or `exec()` (prompt injection can execute arbitrary OS shell commands).
+  * $\color{#2E7D32}\bullet$ **Safe Literal Parsing (`ast.literal_eval`):** Safely parses stringified Python literals (`dict`, `list`, `tuple`, `str`, `int`, `bool`, `None`). Blocks all code execution and function calls with `ValueError`.
+  * $\color{#D32F2F}\bullet$ **Sandboxing Gotcha:** Passing `globals={}` is unsafe because Python automatically injects `__builtins__`. Even with restricted built-ins, Python cannot be safely sandboxed at the bytecode level. Production code runners isolate untrusted scripts inside Docker containers, gVisor microVMs, or WebAssembly (Pyodide).
   ```python
   import ast
   ast.literal_eval("{'model': 'gpt-4o', 'temp': 0.7}")     # {'model': 'gpt-4o', 'temp': 0.7} (safe)
@@ -1386,14 +1471,20 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🚀 $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{14 — Advanced Python}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Walrus Operator (`:=`, Python 3.8+):** Assigns a variable *inside* an expression and returns it simultaneously — eliminates `while True` + `break` stream boilerplate and avoids recomputing expensive calls in comprehensions.
-  * $\color{#0288D1}\bullet$ **Precedence Trap:** `:=` has low precedence — always wrap in parentheses `(x := expr)`.
+* $\color{#0288D1}\blacktriangleright$ **Walrus Operator (`:=`, Python 3.8+):**
+  * $\color{#0288D1}\bullet$ **Assignment in Expressions:** Assigns a variable inside an expression and returns its value simultaneously. Eliminates `while True` + `break` boilerplate in streaming loops.
+  * $\color{#0288D1}\bullet$ **Comprehension Performance:** Avoids recomputing expensive function calls inside comprehension filter guards.
+  * $\color{#D32F2F}\bullet$ **Precedence Trap:** `:=` has very low precedence — always wrap expressions in parentheses `(x := expr)`.
   ```python
   while (tok := stream.read_token()): process(tok)        # read, bind, and check in 1 line
   hits = [round(s, 2) for d in docs if (s := sim(d)) > 0.8]  # computes sim(d) ONCE, not twice
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Generator Delegation (`yield from`) & `itertools`:** `yield from sub_gen()` delegates directly to an inner generator at C-speed (no nested `for` loop). Combine with `itertools` for zero-copy streaming, plus `collections.defaultdict` / `Counter` for grouping and frequency counts.
+* $\color{#00897B}\blacktriangleright$ **Generator Delegation (`yield from`) & `itertools`:**
+  * $\color{#0288D1}\bullet$ **`yield from`:** Delegates generation directly to an inner iterable or sub-generator at C-speed, eliminating nested `for item in gen: yield item` loops.
+  * $\color{#0288D1}\bullet$ **`itertools.batched(seq, n)` (Python 3.12+):** Batches data into fixed-size tuples without slicing copies.
+  * $\color{#0288D1}\bullet$ **`itertools.chain(*iterables)`:** Lazily chains multiple iterables sequentially with zero memory copying.
+  * $\color{#0288D1}\bullet$ **`itertools.islice(iter, stop)`:** Lazily slices an iterator or infinite stream without loading items into memory.
   ```python
   from itertools import batched, chain, islice
   def corpus(): yield from pdf_stream(); yield from slack_stream()
@@ -1403,9 +1494,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   ```
 
 * $\color{#BF360C}\blacktriangleright$ **Memory Optimization (`__slots__`, `del`, `weakref`):**
-  * $\color{#0288D1}\bullet$ **`__slots__`:** Prevents per-instance dynamic `__dict__` allocation (~150B $\to$ ~48B fixed C-struct; cuts RAM by 60–70% for 10k+ objects), but blocks adding ad-hoc attributes (`AttributeError`).
-  * $\color{#0288D1}\bullet$ **`del x`:** Does **not** immediately free memory — only removes the name binding and decrements refcount by 1 (memory frees only when refcount hits 0; also deletes dict keys/list items).
-  * $\color{#0288D1}\bullet$ **`weakref.WeakValueDictionary()`:** Holds cache values weakly — automatically evicts entries when the app drops strong references (prevents OOM cache leaks).
+  * $\color{#0288D1}\bullet$ **`__slots__`:** Replaces the per-instance dynamic dictionary `__dict__` (~150 bytes) with a fixed C-struct array (~48 bytes). Reduces RAM consumption by 60–70% for millions of objects. Blocks assigning undeclared dynamic attributes (`AttributeError`).
+  * $\color{#0288D1}\bullet$ **`del x` Semantics:** Does **not** immediately free memory — it only deletes the variable name and decrements the target object's reference count. Memory is freed only when the reference count drops to zero.
+  * $\color{#0288D1}\bullet$ **`weakref.WeakValueDictionary`:** Holds weak references to cached values. Automatically evicts dictionary entries as soon as the rest of the application releases all strong references, preventing cache memory leaks.
   ```python
   import weakref
   class Chunk:
@@ -1421,8 +1512,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   ```
 
 * $\color{#4A148C}\blacktriangleright$ **Timing & Profiling (`perf_counter`, `timeit`, `cProfile`):**
-  * $\color{#0288D1}\bullet$ Always benchmark with `time.perf_counter()` (monotonic nanosecond clock; never drifts backwards on NTP sync/DST like `time.time()`).
-  * $\color{#0288D1}\bullet$ Use `timeit.timeit()` for micro-benchmarks (averages out OS noise) and `cProfile` + `pstats` for macro-profiling CPU bottlenecks.
+  * $\color{#0288D1}\bullet$ **`time.perf_counter()`:** Monotonic nanosecond-resolution clock. Never steps backward during NTP time syncs or daylight saving adjustments (unlike `time.time()`).
+  * $\color{#0288D1}\bullet$ **`timeit.timeit()`:** Designed for micro-benchmarks; runs snippets thousands of times to average out OS scheduling noise.
+  * $\color{#0288D1}\bullet$ **`cProfile` & `pstats`:** Deterministic macro-profiler for identifying CPU bottlenecks across function call graphs.
   ```python
   import time, timeit, cProfile, pstats
   t0 = time.perf_counter(); work(); ms = (time.perf_counter() - t0) * 1000
@@ -1431,8 +1523,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   pstats.Stats(prof).sort_stats("cumulative").print_stats(3)
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Memoization (`@lru_cache`) & Parametrized `@retry`:** `@functools.lru_cache(maxsize=N)` caches deterministic return values with LRU eviction (inspect via `.cache_info()`).
-  * $\color{#0288D1}\bullet$ **Hashability Trap:** All arguments to an `@lru_cache` function must be hashable — passing a `list` or `dict` raises `TypeError: unhashable type` (pass `tuple` instead).
+* $\color{#1B5E20}\blacktriangleright$ **Memoization (`@lru_cache`) & Parametrized `@retry`:**
+  * $\color{#0288D1}\bullet$ **`@functools.lru_cache(maxsize=N)`:** Caches deterministic function results in memory with Least-Recently-Used eviction. Inspect stats via `.cache_info()`.
+  * $\color{#D32F2F}\bullet$ **Hashability Requirement Trap:** All arguments passed to an `@lru_cache` function must be hashable. Passing mutable `list` or `dict` raises `TypeError: unhashable type` (pass `tuple` or frozen structures instead).
+  * $\color{#0288D1}\bullet$ **Parametrized Retry Decorator:** 3-layer closure pattern that intercepts network exceptions, waits exponentially or fixed delay, and retries up to $N$ attempts.
   ```python
   from functools import lru_cache, wraps
   @lru_cache(maxsize=512)
@@ -1452,7 +1546,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
       return dec
   ```
 
-* $\color{#0288D1}\blacktriangleright$ **Advanced Context Managers (`contextlib`):** `@contextmanager` turns a single-`yield` generator into a `with`-compatible manager (wrap `yield` in `try ... finally` for guaranteed teardown). `ExitStack` dynamically manages an arbitrary number of context managers.
+* $\color{#0288D1}\blacktriangleright$ **Advanced Context Managers (`contextlib`):**
+  * $\color{#0288D1}\bullet$ **`@contextmanager`:** Converts a generator containing a single `yield` into a `with`-compatible context manager. Code before `yield` acts as `__enter__`; code after `yield` acts as `__exit__`. Wrap `yield` in `try ... finally` for guaranteed teardown.
+  * $\color{#0288D1}\bullet$ **`contextlib.ExitStack`:** Dynamically opens and manages a variable list of context managers, ensuring all are closed cleanly regardless of exceptions.
   ```python
   from contextlib import contextmanager, ExitStack
   @contextmanager
@@ -1465,7 +1561,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
       files = [stack.enter_context(open(p)) for p in paths]  # all auto-closed on exit
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Structural Pattern Matching (`match / case`, Python 3.10+):** Destructures nested mappings, sequences, types, and conditional guards (`if`) in one step (`case _:` = wildcard).
+* $\color{#00897B}\blacktriangleright$ **Structural Pattern Matching (`match / case`, Python 3.10+):**
+  * $\color{#0288D1}\bullet$ **Pattern Matching Syntax:** Destructures dictionaries, tuples, lists, and class instances in a single declarative block.
+  * $\color{#0288D1}\bullet$ **Wildcards & Guards:** `case _:` matches any unhandled pattern; `if condition:` adds boolean guards to pattern matching branches.
   ```python
   match payload:
       case {"action": "search", "query": str(q)}:         run_search(q)
@@ -1474,17 +1572,19 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
       case _:                                             handle_unknown(payload)
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Assertions (`assert`) & The `-O` Production Trap:** `assert cond, "msg"` verifies internal developer invariants (e.g., tensor shapes).
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Running `python -O script.py` **completely strips all `assert` statements** at compile time! Never use `assert` for auth, billing, or user/API input validation — always use explicit `if` + `raise`.
+* $\color{#BF360C}\blacktriangleright$ **Assertions (`assert`) & The `-O` Production Trap:**
+  * $\color{#0288D1}\bullet$ **Developer Invariants:** `assert condition, "message"` verifies internal state invariants and debugging assumptions.
+  * $\color{#D32F2F}\bullet$ **Production Optimization Trap:** Running Python with the `-O` optimization flag (`python -O app.py`) completely removes all `assert` statements at compile time.
+  * $\color{#2E7D32}\bullet$ **Production Rule:** Never use `assert` for authentication, input sanitization, or business logic. Always use explicit `if condition: raise ValueError(...)`.
   ```python
   assert tensor.shape == (32, 768), "Shape mismatch"      # internal invariant only
   if not api_key: raise ValueError("Missing API key")     # safe even under python -O
   ```
 
 * $\color{#4A148C}\blacktriangleright$ **Dynamic Metaprogramming & Monkey Patching:**
-  * $\color{#0288D1}\bullet$ `__getattr__(self, name)`: fallback hook called **only** when an attribute does *not* exist (transparent proxies).
-  * $\color{#0288D1}\bullet$ `__init_subclass__(cls, **kw)`: runs automatically when any subclass is defined (zero-boilerplate plugin/tool registries).
-  * $\color{#0288D1}\bullet$ **Monkey Patching:** Hot-swapping methods at runtime (`Client.call = mock_call`) for offline unit testing; in formal test suites, always use `unittest.mock.patch` (auto-restores on exit).
+  * $\color{#0288D1}\bullet$ **`__getattr__(self, name)`:** Fallback hook called **only** when an attribute does *not* exist in the object's `__dict__`. Essential for creating dynamic wrappers and API proxies.
+  * $\color{#0288D1}\bullet$ **`__init_subclass__(cls, **kwargs)`:** Hook executed automatically when a subclass is created, enabling zero-boilerplate plugin registries and tool catalogs.
+  * $\color{#0288D1}\bullet$ **Monkey Patching:** Dynamic runtime replacement of class methods (`Client.call = mock_call`) for offline unit testing. In formal test suites, always prefer `unittest.mock.patch` which auto-restores state upon exit.
   ```python
   REGISTRY = {}
   class BaseTool:
@@ -1494,7 +1594,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   class SearchTool(BaseTool, name="web_search"): pass     # auto-registered in REGISTRY!
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Enterprise Domain Exception Hierarchies:** Group domain errors under one base class (`AIPlatformError`) with metadata-carrying subclasses (`RateLimitExceededError`, `ContextWindowOverflowError`) so callers can catch narrowly or fall back broadly.
+* $\color{#1B5E20}\blacktriangleright$ **Enterprise Domain Exception Hierarchies:**
+  * $\color{#0288D1}\bullet$ **Unified Base Domain Exception:** Subclass all domain errors under an overarching base class (`AIPlatformError`) with structured metadata subclasses (`RateLimitExceededError`, `ContextWindowOverflowError`).
+  * $\color{#0288D1}\bullet$ **Granular Control:** Callers can catch specific errors (`except ContextOverflowError:`) or implement safe broad fallbacks (`except AIPlatformError:`).
   ```python
   class AIPlatformError(Exception): pass
   class ContextOverflowError(AIPlatformError):
@@ -1509,22 +1611,51 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🛠️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{15 — Production Python Essentials}}$
 
-* $\color{#0288D1}\blacktriangleright$ **`logging` (Production Replacement for `print`):** Severity levels: `DEBUG < INFO < WARNING < ERROR < CRITICAL`. Create a per-module logger with `logging.getLogger(__name__)` and configure `basicConfig()` once in your entrypoint. Use `logger.exception(...)` inside `except` blocks to auto-attach the full traceback.
-  * $\color{#0288D1}\bullet$ **Performance Tip:** Prefer lazy `%s` placeholders (`logger.debug("tok=%s", n)`) over f-strings — **Why:** Python skips string formatting entirely when that log level is disabled.
+* $\color{#0288D1}\blacktriangleright$ **Structured Logging (`logging`):**
+  * $\color{#0288D1}\bullet$ **Severity Hierarchy:** `DEBUG < INFO < WARNING < ERROR < CRITICAL`.
+  * $\color{#0288D1}\bullet$ **Per-Module Logger:** Create with `logging.getLogger(__name__)` and configure `basicConfig()` once in your entrypoint.
+  * $\color{#0288D1}\bullet$ **Performance Tip (Lazy `%s`):** Prefer `logger.debug("tok=%s", n)` over f-strings — Python skips string interpolation entirely when `DEBUG` is disabled.
+  * $\color{#0288D1}\bullet$ **Automatic Tracebacks:** Use `logger.exception(...)` inside `except` blocks to auto-attach the full traceback (`sys.exc_info()`).
   ```python
   import logging
   logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
   logger = logging.getLogger(__name__)
 
-  logger.info("Loaded model=%s", "gpt-4o")           # formatted only if INFO enabled
-  try: 1 / 0
+  logger.info("Loaded model=%s", "gpt-4o")           # Formatted only if INFO enabled
+  try:
+      1 / 0
   except ZeroDivisionError:
-      logger.exception("Inference failed")           # logs message + full traceback automatically
+      logger.exception("Inference failed")           # Logs message + full traceback automatically
   ```
 
-* $\color{#00897B}\blacktriangleright$ **`collections` (`deque`, `defaultdict`, `Counter`):**
+* $\color{#F57F17}\blacktriangleright$ **Interactive Debugging (`breakpoint()` & `pdb`):**
+  * $\color{#0288D1}\bullet$ **Built-in `breakpoint()` (Python 3.7+):** Drops execution directly into Python's interactive debugger (`pdb`) at that line (replaces legacy `import pdb; pdb.set_trace()`). Lets you inspect/mutate live variables, evaluate expressions, and walk the call stack.
+  * $\color{#0288D1}\bullet$ **Essential `(Pdb)` Commands:**
+    * **`n` (Next):** Execute current line; step **over** function calls.
+    * **`s` (Step):** Step **into** function call on current line.
+    * **`c` (Continue):** Resume execution until the next breakpoint.
+    * **`l` (List):** Display source code around the current line.
+    * **`p expr` / `pp expr`:** Print / pretty-print variable or expression.
+    * **`w` (Where):** Print full call stack trace.
+    * **`u` / `d` (Up / Down):** Move up or down one stack frame.
+    * **`q` (Quit):** Abort program execution immediately.
+  * $\color{#0288D1}\bullet$ **Conditional Breakpoints in Loops:** Pause execution *only* on invalid data or anomalies:
+  ```python
+  def score_chunks(chunks: list[dict]) -> list[float]:
+      for c in chunks:
+          if c["score"] < 0:
+              breakpoint()                   # Pauses ONLY on bad data!
+      return [c["score"] for c in chunks]
+  ```
+  * $\color{#0288D1}\bullet$ **Crash-Time Debugging:** Run `pytest --pdb` (drops into pdb at the exact failing test line) or `python -m pdb script.py`.
+  * $\color{#0288D1}\bullet$ **Environment Control (`PYTHONBREAKPOINT`):** Set `PYTHONBREAKPOINT=0` to disable all `breakpoint()` calls globally without editing code, or set `PYTHONBREAKPOINT=ipdb.set_trace` to swap in a richer debugger.
+  * $\color{#D32F2F}\bullet$ **Production Trap:** Never commit `breakpoint()` to production — in a headless server or Docker container without `stdin`, it hangs the worker indefinitely unless `PYTHONBREAKPOINT=0` is set.
+  * $\color{#2E7D32}\bullet$ **VS Code Alternative:** Click the red gutter dot + press **F5** (Debug) for visual breakpoints, watch variables, and conditional expressions without touching source code.
+
+* $\color{#00897B}\blacktriangleright$ **Specialized Collections (`collections`):**
   * $\color{#0288D1}\bullet$ **`deque(maxlen=N)`:** $O(1)$ `append`/`appendleft`/`pop`/`popleft` (replaces $O(N)$ `list.insert(0)` / `list.pop(0)`). Setting `maxlen` auto-evicts oldest items (ideal for fixed sliding-window chat buffers).
-  * $\color{#D32F2F}\bullet$ **`defaultdict(factory)` Trap:** Auto-creates missing keys using a callable (`list`, `int`, `set`). Merely reading `d["missing"]` *inserts* that key into the dict.
+  * $\color{#0288D1}\bullet$ **`defaultdict(factory)`:** Auto-creates missing keys using a callable (`list`, `int`, `set`). Eliminates defensive `KeyError` checks.
+  * $\color{#D32F2F}\bullet$ **Defaultdict Trap:** Merely reading `d["missing"]` *inserts* that key into the dict. Use `d.get(k)` for read-only inspection.
   * $\color{#0288D1}\bullet$ **`Counter(iterable)`:** Instant frequency table with `.most_common(k)` and dict arithmetic (`+`, `-`).
   ```python
   from collections import Counter, defaultdict, deque
@@ -1534,7 +1665,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   Counter("banana").most_common(2)                        # [('a', 3), ('n', 2)]
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **`pytest` & `unittest.mock.patch` (Testing Without Paid API Calls):** `pytest` auto-discovers `test_*.py` files and `test_*` functions, using plain `assert`, `pytest.raises(Err)`, `@pytest.fixture`, and `@pytest.mark.parametrize`. Use `unittest.mock.patch` (context manager or decorator) instead of manual monkey patching — it **auto-restores** the original object on exit.
+* $\color{#BF360C}\blacktriangleright$ **Hermetic Testing (`pytest` & `unittest.mock.patch`):**
+  * $\color{#0288D1}\bullet$ **Zero-Cost Test Discovery:** `pytest` auto-discovers `test_*.py` files and `test_*` functions, using plain `assert`, `pytest.raises(Err)`, `@pytest.fixture`, and `@pytest.mark.parametrize`.
+  * $\color{#0288D1}\bullet$ **Auto-Restoring Mocks:** Use `unittest.mock.patch` (context manager or decorator) instead of manual monkey patching — it **auto-restores** the original object on exit.
   * $\color{#D32F2F}\bullet$ **Patch Target Trap:** Patch where the symbol is **imported/used** (`"my_app.fetch"`), not where it was originally defined (`"httpx.get"`).
   ```python
   import pytest
@@ -1547,26 +1680,31 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   def test_llm_offline():
       with patch("my_agent.call_openai", return_value="mocked") as mock_fn:
           assert my_agent.run("hi") == "mocked"
-          mock_fn.assert_called_once_with("hi")      # verifies call args; auto-restored on exit
-      with pytest.raises(ValueError): int("bad")     # asserts exception is raised
+          mock_fn.assert_called_once_with("hi")      # Verifies call args; auto-restored on exit
+      with pytest.raises(ValueError): int("bad")     # Asserts exception is raised
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Regular Expressions (`re`):** Always use **raw strings** (`r"..."`) so backslashes aren't consumed by Python escapes. Core ops: `re.search()` (first match $\to$ `Match | None`), `re.findall()` (all matches $\to$ `list`), `re.sub()` (replace/redact), and `re.compile()` (cache patterns reused in loops).
+* $\color{#4A148C}\blacktriangleright$ **Regular Expressions (`re`):**
+  * $\color{#0288D1}\bullet$ **Raw Strings (`r"..."`):** Always use raw strings so backslashes aren't consumed by Python escapes (`\d`, `\b`).
+  * $\color{#0288D1}\bullet$ **Core Operations:** `re.search()` (first match $\to$ `Match | None`), `re.findall()` (all matches $\to$ `list`), `re.sub()` (replace/redact), and `re.compile()` (caches patterns reused in loops).
   * $\color{#D32F2F}\bullet$ **Greedy vs. Lazy Trap:** `.*` is **greedy** (matches to the *last* delimiter across the whole text); `.*?` is **lazy/non-greedy** (stops at the *first* closing delimiter — mandatory for extracting ```` ```json ... ``` ```` blocks).
   ```python
   import re
-  text = "```json\n{\"a\": 1}\n``` and ```json\n{\"b\": 2}\n```"
+  text = '```json\n{\"a\": 1}\n``` and ```json\n{\"b\": 2}\n```'
   re.findall(r"```json\s*(.*?)\s*```", text, re.DOTALL)  # ['{"a": 1}', '{"b": 2}'] (lazy .*? + DOTALL)
   re.sub(r"\b\d{3}-\d{4}\b", "[REDACTED]", "Call 555-0199")  # 'Call [REDACTED]'
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Local Environment Files (`python-dotenv`):** (`pip install python-dotenv`). Loads `KEY=VALUE` pairs from a local `.env` file into `os.environ` at startup (`load_dotenv()`). Always put `.env` in `.gitignore` and commit a blank `.env.example` template.
+* $\color{#1B5E20}\blacktriangleright$ **Configuration & Secrets (`python-dotenv`):**
+  * $\color{#0288D1}\bullet$ **Secret Loading:** Loads `KEY=VALUE` pairs from local `.env` file into `os.environ` at startup via `load_dotenv()`.
+  * $\color{#2E7D32}\bullet$ **Git Hygiene:** Always put `.env` in `.gitignore` and commit a blank `.env.example` template.
+  * $\color{#0288D1}\bullet$ **Fail-Fast Access:** Use `os.environ["KEY"]` so missing secrets raise `KeyError` immediately at startup.
   ```python
   import os
   from dotenv import load_dotenv
 
-  load_dotenv()                                      # reads .env into os.environ (does not overwrite existing vars)
-  api_key = os.environ["OPENAI_API_KEY"]             # fails fast with KeyError if missing
+  load_dotenv()                                      # Reads .env into os.environ
+  api_key = os.environ["OPENAI_API_KEY"]             # Fails fast with KeyError if missing
   ```
 
 ---
@@ -1575,14 +1713,20 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 📐 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{22 — Type Hints and Pydantic}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Static Type Hints & Runtime Non-Enforcement:** Annotate variables (`x: int = 5`), parameters, and returns (`-> str`).
-  * $\color{#0288D1}\bullet$ **Critical Rule:** Plain type hints are **not enforced at runtime** (`age: int = "oops"` still executes). They exist for IDEs, static checkers (`mypy`/`pyright`), and human clarity.
+* $\color{#0288D1}\blacktriangleright$ **Static Type Hints & Runtime Non-Enforcement:**
+  * $\color{#0288D1}\bullet$ **Syntax:** Annotate variables (`x: int = 5`), parameters, and return types (`-> str`).
+  * $\color{#D32F2F}\bullet$ **No Runtime Enforcement:** Standard Python type hints are **never enforced at runtime** (`age: int = "oops"` runs without errors). They serve static checkers (`mypy`, `pyright`), IDE autocompletion, and human documentation.
   ```python
   name: str = "Ada"
   def greet(person: str) -> str: return f"Hello, {person}"
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Collections, Optionals & Typing Utilities (Python 3.10+):** Use lowercase generics (`list[int]`, `dict[str, float]`, `tuple[int, int]`), union pipe `X | None = None` for nullable values, `Literal[...]` to restrict allowed constant values, `Callable[[In], Out]` for function signatures, and `Any` sparingly for unstructured JSON. *(Reference: `TypeVar`, `Generic[T]`, `Protocol`, `TypedDict`.)*
+* $\color{#00897B}\blacktriangleright$ **Collections, Optionals & Typing Utilities (Python 3.10+):**
+  * $\color{#0288D1}\bullet$ **Built-in Generics:** Use standard lowercase collections (`list[int]`, `dict[str, float]`, `tuple[int, int]`) directly without importing `List`, `Dict`, `Tuple` from `typing`.
+  * $\color{#0288D1}\bullet$ **Union Pipe Operator:** Use `X | None = None` for nullable optional values (replaces `Optional[X]`).
+  * $\color{#0288D1}\bullet$ **Literal Types:** Use `Literal["fast", "accurate"]` to restrict parameters to specific allowed constant values.
+  * $\color{#0288D1}\bullet$ **Callable Types:** `Callable[[InType1, InType2], OutType]` specifies function signatures.
+  * $\color{#0288D1}\bullet$ **`Any` Type:** Use sparingly for unstructured raw JSON payloads where structure cannot be guaranteed.
   ```python
   from typing import Any, Callable, Literal
 
@@ -1592,7 +1736,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   embed_fn: Callable[[str], list[float]]                   # function taking str -> list[float]
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Pydantic `BaseModel` — Runtime Validation, Coercion & Constraints:** (`pip install pydantic`). Unlike `@dataclass` (no runtime checks), Pydantic actively **validates** external data at system boundaries (APIs, user input, LLM outputs) and **coerces** compatible types (`"36"` $\to$ `36`). Use `Field(...)` for bounds (`ge`, `le`, `min_length`) and `@field_validator` (paired with `@classmethod`) for custom rules; invalid data raises `ValidationError` pinpointing the exact field.
+* $\color{#BF360C}\blacktriangleright$ **Pydantic `BaseModel` — Runtime Validation & Coercion:**
+  * $\color{#0288D1}\bullet$ **Active Boundary Validation:** Unlike `@dataclass`, Pydantic actively validates external data at system boundaries (REST APIs, user forms, LLM outputs) and coerces compatible types (e.g., string `"36"` $\to$ integer `36`).
+  * $\color{#0288D1}\bullet$ **Field Constraints:** Use `Field(...)` for numeric bounds (`ge`, `le`), string lengths (`min_length`), and pattern regexes.
+  * $\color{#0288D1}\bullet$ **Custom Validators:** Use `@field_validator` paired with `@classmethod` for custom business rules.
+  * $\color{#D32F2F}\bullet$ **Fail-Fast `ValidationError`:** Invalid payloads raise `ValidationError` with structured error locations pinpointing the exact offending field.
   ```python
   from pydantic import BaseModel, Field, field_validator
 
@@ -1612,7 +1760,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   # User(name="  ", age=200)                               # raises ValidationError (both fields!)
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Serialization & Deserialization:** Parse JSON directly at the boundary and dump cleanly back to dicts or JSON strings.
+* $\color{#4A148C}\blacktriangleright$ **Serialization & Deserialization:**
+  * $\color{#0288D1}\bullet$ **JSON Parsing:** `Model.model_validate_json(raw_json)` validates raw JSON strings directly at the boundary.
+  * $\color{#0288D1}\bullet$ **Model Export:** `u.model_dump()` exports to a standard Python dictionary; `u.model_dump_json()` exports to a JSON string.
+  * $\color{#0288D1}\bullet$ **Dict Unpacking:** Rehydrate instances via `Model(**d)`.
   ```python
   u2 = User.model_validate_json('{"name": "Bo", "age": 29}')  # JSON str -> validated User
   d = u2.model_dump()                                         # {'name': 'Bo', 'age': 29, ...}
@@ -1620,7 +1771,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   restored = User(**d)                                        # dict -> validated User
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Environment Secrets & Config (`pydantic-settings`):** (`pip install pydantic-settings`). Subclass `BaseSettings` to automatically load and validate required environment variables (case-insensitive mapping: `openai_api_key` $\leftrightarrow$ `OPENAI_API_KEY`) — never hardcode secrets.
+* $\color{#1B5E20}\blacktriangleright$ **Environment Secrets & Config (`pydantic-settings`):**
+  * $\color{#0288D1}\bullet$ **Automatic Loading:** Subclass `BaseSettings` to auto-load and validate required environment variables at process startup.
+  * $\color{#0288D1}\bullet$ **Case-Insensitive Mapping:** Maps attributes to environment variables case-insensitively (`openai_api_key` $\leftrightarrow$ `OPENAI_API_KEY`).
+  * $\color{#2E7D32}\bullet$ **Security Invariant:** Missing required secrets raise `ValidationError` immediately at launch, preventing silent runtime failures in production.
   ```python
   from pydantic_settings import BaseSettings
 
@@ -1636,14 +1790,20 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🚦 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{23 — Concurrency: Async, Threads and Processes}}$
 
-* $\color{#0288D1}\blacktriangleright$ **The GIL (Global Interpreter Lock):** In standard CPython, only **one thread executes Python bytecode at a time**.
-  * $\color{#0288D1}\bullet$ **Why it matters:** Threads do **not** speed up CPU-bound pure Python math. However, threads *release* the GIL while waiting on network/disk I/O, allowing I/O-bound tasks to overlap.
+* $\color{#0288D1}\blacktriangleright$ **The GIL (Global Interpreter Lock):**
+  * $\color{#0288D1}\bullet$ **Single Thread Bytecode Execution:** In standard CPython, a mutex ensures only **one thread executes Python bytecode at any given moment**.
+  * $\color{#0288D1}\bullet$ **CPU-Bound Limitation:** Multithreading in Python does **not** accelerate pure Python CPU math.
+  * $\color{#2E7D32}\bullet$ **I/O GIL Release:** Threads automatically *release* the GIL while waiting on network sockets, file I/O, or sleeping, allowing I/O-bound operations to overlap.
 
-* $\color{#00897B}\blacktriangleright$ **Async (`asyncio`) — Default for I/O-Bound AI:** Single-threaded cooperative multitasking driven by an **event loop** (`asyncio.run()`). `async def` defines a **coroutine**; `await` suspends it on I/O so other tasks run. Use `asyncio.gather()` to fan out concurrently, `asyncio.create_task()` to schedule background work, `async with` / `async for` for async clients and LLM token streams, and `asyncio.Semaphore(N)` to cap concurrency (prevents HTTP 429 rate limits).
-  * $\color{#0288D1}\bullet$ **3 Critical Traps:**
-    1. Calling `await a(); await b()` runs **sequentially** — use `asyncio.gather(a(), b())` to overlap.
-    2. Calling a blocking sync function (e.g., `time.sleep()`, `requests.get()`) inside `async def` **freezes the entire event loop** (all other coroutines stall).
-    3. Calling `main()` without `asyncio.run(main())` returns an unexecuted coroutine object.
+* $\color{#00897B}\blacktriangleright$ **Async (`asyncio`) — Default for I/O-Bound AI Workloads:**
+  * $\color{#0288D1}\bullet$ **Cooperative Multitasking:** Single-threaded event loop (`asyncio.run()`) where coroutines voluntarily yield control at `await` points during network/disk I/O.
+  * $\color{#0288D1}\bullet$ **Concurrent Fan-Out:** `asyncio.gather(*tasks)` overlaps multiple network requests concurrently.
+  * $\color{#0288D1}\bullet$ **Background Tasks:** `asyncio.create_task()` schedules background coroutines on the running loop.
+  * $\color{#0288D1}\bullet$ **Concurrency Throttle:** Use `asyncio.Semaphore(N)` to cap simultaneous outgoing requests and prevent HTTP 429 rate limits.
+  * $\color{#D32F2F}\bullet$ **3 Critical Async Traps:**
+    1. **Sequential Await Trap:** Calling `await a(); await b()` executes tasks sequentially — use `asyncio.gather(a(), b())` to run them concurrently.
+    2. **Blocking Call Trap:** Calling synchronous blocking functions (`time.sleep()`, `requests.get()`) inside a coroutine freezes the entire thread and stalls all other concurrent tasks.
+    3. **Unexecuted Coroutine Trap:** Invoking `main()` without `asyncio.run(main())` merely instantiates a coroutine object without running it.
   ```python
   import asyncio
 
@@ -1656,13 +1816,14 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   async def main():
       # Overlaps all 3 waits -> finishes in ~2s total (not 6s!)
       res = await asyncio.gather(fetch("A", 2), fetch("B", 2), fetch("C", 2))
-      # async with client as c: ... | async for chunk in stream: ...
       return res
 
   asyncio.run(main())                        # ['A', 'B', 'C'] in ~2.0s
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Threads (`ThreadPoolExecutor`) — For Blocking I/O:** Multiple OS threads sharing process memory (GIL-bound). Use for **I/O-bound** work when the library has **no `async` API** (e.g., `urllib`, legacy sync SQL drivers, blocking disk reads) or to offload blocking calls off the async event loop.
+* $\color{#BF360C}\blacktriangleright$ **Threads (`ThreadPoolExecutor`) — For Legacy Blocking I/O:**
+  * $\color{#0288D1}\bullet$ **Shared Memory Space:** Multiple OS threads sharing process heap memory (GIL-bound).
+  * $\color{#0288D1}\bullet$ **When to Use:** Use for I/O-bound operations when working with third-party libraries that lack `async` APIs (e.g., standard `urllib`, legacy database drivers, blocking file disk reads).
   ```python
   from concurrent.futures import ThreadPoolExecutor
   import urllib.request
@@ -1674,7 +1835,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
       results = list(pool.map(download, ["https://example.com"] * 3))
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Processes (`ProcessPoolExecutor`) — For CPU-Bound Work:** Spawns independent OS processes, each with its **own** Python interpreter, memory space, and GIL — true multi-core CPU parallelism, at the cost of higher RAM/startup overhead. *(Remember `if __name__ == "__main__":` on Windows/macOS.)*
+* $\color{#4A148C}\blacktriangleright$ **Processes (`ProcessPoolExecutor`) — For CPU-Bound Work:**
+  * $\color{#0288D1}\bullet$ **Multi-Core Parallelism:** Spawns independent OS child processes, each with its **own Python interpreter, distinct memory space, and separate GIL**.
+  * $\color{#0288D1}\bullet$ **Cost & Requirement:** Higher memory and process-spawn overhead. Always protect execution with `if __name__ == "__main__":` to prevent fork bombs on Windows/macOS.
   ```python
   from concurrent.futures import ProcessPoolExecutor
 
@@ -1686,10 +1849,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
           results = list(pool.map(heavy, [1_000_000, 1_000_000]))
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Concurrency Decision Rule:**
-  * $\color{#0288D1}\bullet$ **I/O-bound (LLM APIs, DBs, HTTP):** `asyncio` (lightest, AI default) — or `ThreadPoolExecutor` if the library is blocking.
-  * $\color{#0288D1}\bullet$ **CPU-bound pure Python (parsing/tokenizing millions of rows):** `ProcessPoolExecutor`.
-  * $\color{#0288D1}\bullet$ **Heavy array/matrix math (embeddings, tensors):** Delegate to C/CUDA libraries (**NumPy / PyTorch**), which bypass the GIL internally. *(Reference: `asyncio.Queue`, `asyncio.Lock`, raw `threading.Thread`, process IPC pipes.)*
+* $\color{#1B5E20}\blacktriangleright$ **Concurrency Decision Architecture:**
+  * $\color{#0288D1}\bullet$ **I/O-Bound (LLM APIs, Database queries, Microservices):** Default to **`asyncio`** (lightweight, non-blocking). Use `ThreadPoolExecutor` only if third-party libraries are synchronous.
+  * $\color{#0288D1}\bullet$ **CPU-Bound Pure Python (Heavy text parsing, regex extraction across gigabytes):** Use **`ProcessPoolExecutor`** to distribute work across CPU cores.
+  * $\color{#0288D1}\bullet$ **Heavy Numeric/Tensor Math (Embeddings, Matrix Multiplication):** Use **NumPy / PyTorch** — their underlying C/CUDA routines execute outside Python bytecode and bypass the GIL automatically.
 
 ---
 
@@ -1697,8 +1860,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🌐 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{24 — AI Essentials: NumPy and HTTP}}$
 
-* $\color{#0288D1}\blacktriangleright$ **NumPy Basics & Vectorization:** (`pip install numpy`, alias `import numpy as np`). Stores homogeneous numbers in contiguous C memory (`np.ndarray`) and runs math across entire arrays in C/BLAS SIMD (**vectorization**) — 50–100x faster than Python loops. Inspect dimensions via `.shape` and type via `.dtype`. *(Occasional: broadcasting `matrix + bias` without copying, `.reshape(-1, dim)`, `np.zeros()`, `np.ones()`.)*
-  * $\color{#D32F2F}\blacktriangleright$ **Trap:** Never iterate over large numeric arrays in pure Python loops — pointer chasing and dynamic boxing destroy performance.
+* $\color{#0288D1}\blacktriangleright$ **NumPy Basics & Vectorization:**
+  * $\color{#0288D1}\bullet$ **Contiguous C Memory:** Stores homogeneous numbers in contiguous C-arrays (`np.ndarray`), eliminating Python object boxing overhead.
+  * $\color{#0288D1}\bullet$ **SIMD Vectorization:** Executes mathematical operations across entire arrays simultaneously in C/BLAS SIMD instructions — 50–100x faster than standard Python `for` loops.
+  * $\color{#0288D1}\bullet$ **Array Properties:** Inspect dimensions via `.shape` and data type via `.dtype`.
+  * $\color{#D32F2F}\bullet$ **Looping Anti-Pattern:** Never iterate over large numeric arrays in pure Python `for` loops — pointer chasing destroys memory cache locality and tanks performance.
   ```python
   import numpy as np
   a = np.array([1, 2, 3], dtype=np.float32)       # 1-D vector; a.shape -> (3,), a.dtype -> float32
@@ -1707,7 +1873,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   float(np.dot(a, a)), float(a @ a)               # 14.0, 14.0 (vectorized dot product)
   ```
 
-* $\color{#00897B}\blacktriangleright$ **Cosine Similarity, Embeddings & RAG Core:** An **embedding** is a vector capturing text meaning. **Cosine similarity** scores how aligned two vectors are by **direction** in `[-1, 1]` (`+1` = same meaning, `0` = unrelated/orthogonal, `-1` = opposite), ignoring length so short and long texts on the same topic still match. **Vector databases** (pgvector, Pinecone, Qdrant) scale this search to millions of embeddings; **RAG** retrieves top chunks and passes them to an LLM.
+* $\color{#00897B}\blacktriangleright$ **Cosine Similarity, Embeddings & RAG Core:**
+  * $\color{#0288D1}\bullet$ **Embeddings:** Dense numeric vectors representing semantic meaning in high-dimensional space.
+  * $\color{#0288D1}\bullet$ **Cosine Similarity Metric:** Measures angular alignment between two vectors in the range `[-1, 1]` (`+1` = identical meaning, `0` = orthogonal/unrelated, `-1` = diametrically opposed).
+  * $\color{#0288D1}\bullet$ **Length Invariance:** Normalizes by vector magnitude, ensuring short sentences and long paragraphs on the same topic produce high similarity scores.
+  * $\color{#0288D1}\bullet$ **Vector Database & RAG Pipeline:** Vector databases (pgvector, Pinecone, Qdrant) index millions of chunk embeddings; RAG systems retrieve top-$k$ nearest neighbors to inject as context into LLM prompts.
   ```python
   def cosine_sim(u: np.ndarray, v: np.ndarray) -> float:
       return float(np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v)))
@@ -1716,8 +1886,11 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   round(cosine_sim(dog, puppy), 3), round(cosine_sim(dog, mkt), 3)  # 0.985, 0.135
   ```
 
-* $\color{#BF360C}\blacktriangleright$ **Synchronous HTTP (`requests`):** (`pip install requests`). Best for quick blocking scripts/tests. Passing `json={...}` auto-serializes the dict and sets JSON headers.
-  * $\color{#0288D1}\bullet$ **2 Critical HTTP Traps:** (1) Always pass `timeout=...` — without it, a hung server freezes your process forever; (2) Always call `resp.raise_for_status()` before `resp.json()` — otherwise 4xx/5xx error HTML is passed to the JSON parser.
+* $\color{#BF360C}\blacktriangleright$ **Synchronous HTTP (`requests`):**
+  * $\color{#0288D1}\bullet$ **Simple Blocking Requests:** Ideal for quick CLI scripts, offline utilities, and synchronous integration tests.
+  * $\color{#0288D1}\bullet$ **JSON Auto-Handling:** Passing `json={...}` automatically serializes dictionaries and sets the `Content-Type: application/json` header.
+  * $\color{#D32F2F}\bullet$ **Mandatory Timeout Trap:** Always specify an explicit `timeout=...`. Without it, network drops or hung servers freeze your process indefinitely.
+  * $\color{#D32F2F}\bullet$ **Status Validation Trap:** Always invoke `resp.raise_for_status()` before calling `resp.json()`. Otherwise, 4xx/5xx HTML error pages are forwarded to the JSON parser, masking the underlying HTTP failure.
   ```python
   import requests
   r = requests.post(
@@ -1730,7 +1903,10 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   data = r.json()                                 # parses JSON body -> dict
   ```
 
-* $\color{#4A148C}\blacktriangleright$ **Asynchronous HTTP (`httpx`) & Streaming:** (`pip install httpx`). Reuse a single `httpx.AsyncClient(timeout=10.0)` context manager for **connection pooling & TLS session reuse** across concurrent `asyncio.gather()` calls. Use `async with client.stream(...) as resp:` for Server-Sent Events (SSE) token streaming.
+* $\color{#4A148C}\blacktriangleright$ **Asynchronous HTTP (`httpx`) & SSE Streaming:**
+  * $\color{#0288D1}\bullet$ **Connection Pooling:** Reuse a single `httpx.AsyncClient(timeout=10.0)` context manager to maintain open TCP/TLS connections across concurrent coroutines.
+  * $\color{#0288D1}\bullet$ **Concurrent HTTP Fan-Out:** Pass multiple async requests into `asyncio.gather()` to overlap network latency.
+  * $\color{#0288D1}\bullet$ **Server-Sent Events (SSE) Streaming:** Use `async with client.stream(...) as resp:` and `async for chunk in resp.aiter_text():` to stream LLM completion tokens in real-time.
   ```python
   import asyncio, httpx
 
@@ -1745,7 +1921,9 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
   # asyncio.run(main())                                       # 5 calls overlapped
   ```
 
-* $\color{#1B5E20}\blacktriangleright$ **Secrets via Environment Variables:** Never hardcode API keys in source code (leak risk). Load from `os.environ` (or `.env`) and fail fast if absent.
+* $\color{#1B5E20}\blacktriangleright$ **Secrets Management via Environment Variables:**
+  * $\color{#D32F2F}\bullet$ **Zero Hardcoded Secrets:** Never hardcode API keys or credentials directly into source files.
+  * $\color{#0288D1}\bullet$ **Fail-Fast Loading:** Retrieve secrets from `os.environ` (or `.env` via `python-dotenv`) and raise an immediate exception if missing.
   ```python
   import os
   api_key = os.environ.get("OPENAI_API_KEY")
@@ -1759,18 +1937,28 @@ f"{42:5d} | {42:<5}| | {tokens=}"                           # '   42 | 42   | | 
 
 ## 🏆 $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{25 — Milestone: Typed API CLI Tool}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Environment Setup:** Isolate with `venv` and install the 3 production libraries (`httpx` for async HTTP, `pydantic` for boundary validation, `tenacity` for decorator retries), then freeze to `requirements.txt`.
+* $\color{#0288D1}\blacktriangleright$ **Environment Setup & Dependency Isolation:**
+  * $\color{#0288D1}\bullet$ **Virtual Environment:** Always isolate project dependencies inside a local `.venv`.
+  * $\color{#0288D1}\bullet$ **Core Production Stack:** Install `httpx` (async HTTP), `pydantic` (runtime boundary validation), and `tenacity` (resilience and retry decorators), then freeze dependencies to `requirements.txt`.
   ```powershell
   python -m venv .venv; .\.venv\Scripts\Activate.ps1
   pip install httpx pydantic tenacity && pip freeze > requirements.txt
   ```
 
 * $\color{#00897B}\blacktriangleright$ **The 3 Guarded Production Boundaries:**
-  1. **Network Boundary:** `async with httpx.AsyncClient(timeout=10)` prevents dangling sockets/infinite hangs; `resp.raise_for_status()` traps 4xx/5xx errors; `@retry` (`tenacity`) auto-retries transient failures (3 attempts, 1s fixed wait).
-  2. **Data Shape Boundary:** `Todo(**resp.json())` validates JSON against a Pydantic `BaseModel` immediately, raising `ValidationError` on schema drift or bad types (e.g., changing `id: int` to `id: bool`).
-  3. **Orchestration Boundary:** `asyncio.gather(...)` fans out requests concurrently; outer `try/except` chains any unhandled failure into a clean domain exception (`raise TodoError(...) from error`).
+  * $\color{#0288D1}\bullet$ **1. Network Boundary (`httpx` + `@retry`):**
+    * Managed context manager `async with httpx.AsyncClient(timeout=10)` prevents socket leaks and connection hangs.
+    * `resp.raise_for_status()` traps HTTP 4xx/5xx errors immediately.
+    * `@retry` (`tenacity`) automatically retries transient network dropouts (3 attempts with 1s fixed wait).
+  * $\color{#0288D1}\bullet$ **2. Data Shape Boundary (`Pydantic`):**
+    * `Todo(**resp.json())` validates external API payloads against a `BaseModel` schema at the ingestion boundary.
+    * Raises `ValidationError` instantly on API drift, missing keys, or type mismatches.
+  * $\color{#0288D1}\bullet$ **3. Orchestration Boundary (`asyncio.gather` + Chained Exceptions):**
+    * `asyncio.gather(*tasks)` overlaps multiple network requests concurrently.
+    * Outer `try/except` wraps lower-level errors in a domain exception (`raise TodoError(...) from err`), preserving root-cause tracebacks.
 
-* $\color{#BF360C}\blacktriangleright$ **Complete Production CLI Reference (`main.py`):** Combines execution guard (`__name__ == "__main__"`), async fan-out, `@retry`, context managers, custom chained exceptions, Pydantic validation, ternary expressions, and aligned f-string slicing (`[:40]:<40`).
+* $\color{#BF360C}\blacktriangleright$ **Complete Production CLI Reference (`main.py`):**
+  * $\color{#0288D1}\bullet$ Combines the `__name__ == "__main__"` execution guard, async fan-out, automated retries, context managers, custom chained exceptions, Pydantic validation, ternary expressions, and aligned f-string formatting (`[:40]:<40`).
   ```python
   import asyncio, httpx
   from pydantic import BaseModel
