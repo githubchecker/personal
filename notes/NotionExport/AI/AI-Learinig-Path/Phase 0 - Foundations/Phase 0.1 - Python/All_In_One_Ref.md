@@ -122,11 +122,11 @@
 * $\color{#BF360C}\blacktriangleright$ **Float Precision & Comparison:**
   * $\color{#D32F2F}\bullet$ **Binary Rounding Trap:** `0.1 + 0.2 == 0.3` evaluates to `False` (`0.30000000000000004`).
   * $\color{#2E7D32}\bullet$ **Tolerance Comparison:**
-    ```python
-    import math
-    abs(a - b) < 1e-9                               # abs() prevents negative-diff false positives
-    math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) # Preferred stdlib approach
-    ```
+  ```python
+  import math
+  abs(a - b) < 1e-9                               # abs() prevents negative-diff false positives
+  math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) # Preferred stdlib approach
+  ```
 
 * $\color{#4A148C}\blacktriangleright$ **Identity (`is`) vs. Equality (`==`):**
   * $\color{#0288D1}\bullet$ **`==`:** Compares **values** (do these objects hold equivalent data?).
@@ -757,13 +757,12 @@
   * $\color{#D32F2F}\bullet$ **Windows Encoding Trap:** Always pass `encoding="utf-8"`. Windows defaults to `cp1252`, causing `UnicodeDecodeError` or corrupting Unicode characters.
   * $\color{#0288D1}\bullet$ **Context Manager Protocol:** `with` invokes `__enter__()` (binds return value to `as` variable) and guarantees `__exit__(exc_type, exc_val, exc_tb)` execution (closes file descriptor even on exceptions). Returning `False` propagates exceptions.
   * $\color{#D32F2F}\bullet$ **Why Not Rely on GC (`__del__`):**
-    1. **Non-deterministic Timing:** Cycles and tracebacks keep file handles open indefinitely.
-    2. **OS Resource Exhaustion:** Triggers `OSError: [Errno 24] Too many open files`.
-    3. **Data Loss:** Unflushed OS write buffers are lost if the process crashes or receives SIGTERM.
+    * $\color{#0288D1}\bullet$ **Non-deterministic Timing:** Cycles and tracebacks keep file handles open indefinitely.
+    * $\color{#0288D1}\bullet$ **OS Resource Exhaustion:** Triggers `OSError: [Errno 24] Too many open files`.
+    * $\color{#0288D1}\bullet$ **Data Loss:** Unflushed OS write buffers are lost if the process crashes or receives SIGTERM.
   ```python
   with open("log.txt", "w", encoding="utf-8") as f:
-      f.write("Step 1
-")
+      f.write("Step 1\n")
 
   with open("log.txt", "r", encoding="utf-8") as f:
       for i, line in enumerate(f, 1): print(i, line.strip())  # O(1) streaming read
