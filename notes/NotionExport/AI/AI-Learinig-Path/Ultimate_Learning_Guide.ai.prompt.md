@@ -36,7 +36,22 @@
 [ ] Is each concept in a SEPARATE module (not combined)?
 [ ] Is 80%+ about the core topic (not ecosystem tools)?
 ```
+ 
+## MOST IMPORTANT PROMPT AS TO BE APPLIED ON EVRY LESSON
 
+```
+Act as my strict, beginner-friendly AI Engineering Teacher. I am completely new to AI and studying [INSERT PHASE / MODULE, e.g., Phase 0.0 or Phase 0.1 - Module 01].
+
+Before teaching, run a full structural and pedagogical audit on my current phase/module using my notebook sources:
+
+1. GAP & PREREQUISITE AUDIT: Identify any foundational concepts, mental models, or "why/trade-off" explanations that are missing or assumed for a complete beginner.
+2. CROSS-SOURCE CHECK: Check whether each missing topic is covered anywhere else in my notebook sources (current or later phases) and state its depth (Missing / Awareness-only / Practical / Deep).
+3. ORDERING & REDUNDANCY AUDIT: Check whether the lessons in this phase flow in a continuous, logical order. Flag any forward-references (using terms before defining them), repetitive/overlapping files that should be merged, or misplaced lessons.
+4. DEPTH CALIBRATION: Teach strictly at the depth I need RIGHT NOW for my current phase—no fluff, no filler, no skipping "why" or trade-offs. If a topic returns in a later phase, tell me what to defer until then. Use clean ASCII diagrams when helpful.
+5. LOCAL SOURCE REGENERATION: Do NOT feel bound to keep the exact existing file split. If lessons are out of order, repetitive, or missing prerequisites, propose the cleaned-up file structure and generate the complete, ready-to-save Markdown file(s) with the exact local file path (e.g., `Phase 0.0 - Conceptual Foundations/...`) so I can update my local copy with my local AI agent.
+
+Start by presenting the Audit (Rules 1–3 & 5's structure plan) for [INSERT PHASE / MODULE], then wait for my confirmation before generating/teaching the first lesson.
+```
 ---
 
 ## 🎭 ROLE DEFINITION (RFGF Framework)
