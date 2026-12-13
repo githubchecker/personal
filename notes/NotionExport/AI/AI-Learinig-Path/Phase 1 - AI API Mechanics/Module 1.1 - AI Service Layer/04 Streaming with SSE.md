@@ -189,10 +189,10 @@ LLM reply:
   - **🚫 Avoid when → use WebSocket:** the client must also send data *up* mid-response (live voice, interrupts).
   - **⚠️ Gotcha:** one-way and text-only — you can't push input back to the server on the same channel.
 - **WebSocket** — a two-way, always-open channel between client and server.
-  - **Key features:** both directions at once (full duplex); text or binary; stays open.
+  - **Key features:** both directions at once (full duplex *(both sides send at the same time)*); text or binary; stays open.
   - **✅ Use when:** you need *two-way* live data — voice chat, multi-user, a "stop the model" button.
   - **🚫 Avoid when → use SSE:** you only stream the answer down — WebSocket is heavier to run and scale.
-  - **⚠️ Gotcha:** more infrastructure (sticky sessions, its own scaling) and no built-in auto-reconnect.
+  - **⚠️ Gotcha:** more infrastructure (sticky sessions *(pinning a user to the exact same backend server)*, its own scaling) and no built-in auto-reconnect.
 - **Long-polling** — the client keeps asking "any more yet?" with fresh HTTP requests.
   - **Key features:** works on the oldest clients/proxies; needs no special connection.
   - **✅ Use when:** a legacy environment that blocks SSE and WebSocket.

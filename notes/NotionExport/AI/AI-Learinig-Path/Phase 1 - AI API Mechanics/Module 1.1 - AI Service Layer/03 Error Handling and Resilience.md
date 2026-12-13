@@ -25,6 +25,7 @@ call in Module 1.2.
 - **`tenacity`** — a library for declarative retry/backoff policies via a decorator.
 - **Jitter** — added randomness in backoff so many clients don't retry in lockstep.
 - **Circuit breaker** — after repeated failures, stop calling a provider for a cooldown (fail fast).
+- **Idempotent** — an operation safe to repeat multiple times without creating duplicate records or double charges.
 
 ## 🎈 Stage 1 — The Simple Idea (analogy: a good receptionist)
 
@@ -173,7 +174,7 @@ async def unhandled(request: Request, exc: Exception):
                         content={"error": "internal error"})   # generic message for the USER
 ```
 
-Log the stack trace server-side; send the user a generic 500. Leaking tracebacks is an **OWASP**
+Log the stack trace server-side; send the user a generic 500. Leaking tracebacks is an **OWASP** *(the industry-standard web security checklist)*
 information-disclosure risk.
 
 > 🔬 **Under the hood:** when you `raise HTTPException`, FastAPI's built-in error-catching layer (its

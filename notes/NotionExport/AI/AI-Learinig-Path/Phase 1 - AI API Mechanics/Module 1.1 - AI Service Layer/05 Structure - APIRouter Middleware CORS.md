@@ -121,6 +121,25 @@ requests and tally tokens/cost per call**.
   - **🚫 Avoid when → use function/class:** almost always — raw ASGI is verbose and easy to get wrong.
   - **⚠️ Gotcha:** you handle the ASGI `scope`/`receive`/`send` yourself — no FastAPI conveniences.
 
+```python
+# Streaming-safe Raw ASGI Middleware (adds X-Request-ID without buffering SSE!)
+import uuid
+class RequestIDMiddleware:
+    def __init__(self, app): self.app = app
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        req_id = str(uuid.uuid4())[:8]
+        async def send_with_id(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                headers.append((b"x-request-id", req_id.encode()))
+                message["headers"] = headers
+            await send(message)
+        await self.app(scope, receive, send_with_id)
+# Register via: app.add_middleware(RequestIDMiddleware)
+```
+
 ### 2.3 Middleware vs a dependency — which for shared, cross-cutting logic?
 
 Both can run *shared* logic that applies across many routes (so-called *cross-cutting* logic), and

@@ -21,6 +21,8 @@ cloud), you package it — code, Python, and dependencies — into a **Docker co
 
 ## 🎈 Stage 1 — The Simple Idea (analogy: a shipping container)
 
+> **Container vs. Virtual Machine (VM):** A **VM** boots a *whole second operating system* (minutes, gigabytes of RAM). A **Docker container** shares the host OS kernel and starts in **<1 second** using **megabytes** — it's just an isolated process with its own filesystem, not a full OS. That's why containers are fast and lightweight.
+
 Before standardized shipping containers, every cargo was loaded differently and broke in transit.
 A **container** packs your app **with everything it needs** into one sealed box that runs the same
 on any "ship" (host) or "port" (cloud). No more *"works on my machine."*
@@ -54,8 +56,10 @@ COPY ./app /code/app
 CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 ```
 
+- **`PYTHONDONTWRITEBYTECODE=1`** *(skip `.pyc` cache files inside containers)* and **`PYTHONUNBUFFERED=1`** *(print logs immediately instead of buffering)* are commonly set as `ENV` lines in the Dockerfile.
+
 **Which base image? (a real 3-way choice).** A *wheel* is a pre-built Python package; some only ship
-for one flavour of the system's core C library (*glibc* vs *musl*).
+for one flavour of the system's core C library (*glibc* vs *musl* *(two versions of Linux's core C engine; almost all pre-built Python AI wheels target `glibc`)*).
 
 - **`python:3.12-slim`** (glibc-based) — the **right default**.
   - **Key features:** small, but glibc-based so Python/ML wheels install cleanly.
@@ -120,7 +124,7 @@ __pycache__
 
 ```powershell
 docker build -t my-ai-service .
-docker run -p 8000:80 --env-file .env my-ai-service   # pass secrets in, don't bake them in
+docker run -p 8000:80 --env-file .env my-ai-service   # -p 8000:80 means -p host_port:container_port — forwards port 8000 on your laptop straight to port 80 inside the container
 ```
 
 ### 9.5 `docker-compose` — run the service + its deps locally `[awareness]`
@@ -163,7 +167,7 @@ def health():
 > 🔬 **Under the hood:** each Dockerfile instruction creates a cached, read-only **layer**; the image
 > is a stack of those layers, so a rebuild only re-runs layers *after* the first change (that's why
 > `requirements.txt` is copied before the code). A **container** is that image plus a thin writable
-> layer, running your `CMD` as the main process (**PID 1**) in its own isolated space (a *namespace*).
+> layer, running your `CMD` as the main process (**PID 1** *(Process ID 1 — the master process Docker sends shutdown signals to)*) in its own isolated space (a *namespace*). **SIGTERM** *(a polite "finish up and close cleanly" notice)* vs **SIGKILL** *(pulling the power plug)* determine whether your app shuts down gracefully.
 
 ## 🚀 Stage 3 — In Practice / Why It Matters
 

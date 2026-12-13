@@ -94,6 +94,33 @@ async def me(token: str = Depends(oauth2_scheme)):
     return {"user": user}
 ```
 
+**Real runnable JWT verify with PyJWT** (`pip install pyjwt`):
+
+```python
+import jwt, datetime
+
+SECRET = "change-me-in-prod"   # load from settings/env, never hardcode in real code
+
+# ISSUE (sign) a token:
+token = jwt.encode(
+    {"sub": "user-42", "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)},
+    SECRET, algorithm="HS256",
+)
+
+# VERIFY (decode) a token:
+try:
+    payload = jwt.decode(token, SECRET, algorithms=["HS256"])   # checks signature + expiry
+    user = payload["sub"]
+except jwt.ExpiredSignatureError:
+    raise HTTPException(401, "Token expired")
+except jwt.InvalidTokenError:
+    raise HTTPException(401, "Bad token")
+```
+
+A JWT has **3 Base64 parts: `Header.Payload.Signature`** — the header names the algorithm, the payload carries claims (user id, expiry), and the signature proves nobody tampered with it.
+
+> **⚠️ JWTs are SIGNED, NOT ENCRYPTED** — anyone can Base64-decode the payload, so **NEVER store passwords, API keys, or PII inside a JWT!** Only put non-sensitive claims (user id, roles, expiry).
+
 ### 6.3 OAuth2 + JWT — the full user-login flow `[awareness]`
 
 For multi-user products the standard is: user logs in with username/password → server returns a
@@ -126,7 +153,7 @@ awareness for now.
 - **HTTPS only** in production — put **TLS** (the encryption behind HTTPS) in front (proxy/cloud,
   lesson 09) so keys aren't sent as readable text.
 - **Constant-time compare** (`secrets.compare_digest` — it always takes the same time, so it can't
-  leak the secret) for keys; **hash** stored passwords (store a one-way scramble, never the plain text).
+  leak the secret) for keys; **hash** stored passwords (store a one-way scramble *(a one-way scramble you verify, never reversible like encryption)*, never the plain text).
 - Return **`401`** for missing/bad credentials, **`403`** for "valid identity but not permitted."
 
 ### 6.6 Which credential type? — API key vs OAuth2/JWT vs session cookie

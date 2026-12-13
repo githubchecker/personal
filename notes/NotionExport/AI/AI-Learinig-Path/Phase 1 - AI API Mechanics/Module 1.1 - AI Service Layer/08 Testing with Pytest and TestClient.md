@@ -91,7 +91,13 @@ def test_x(monkeypatch):
     monkeypatch.setattr("app.services.call_llm", lambda p: "FAKE")
 
 # 3) respx (mock at the HTTP layer — when you want to test the real client's parsing):
-#    import respx;  respx.post("https://api.openai.com/...").respond(json={...})
+#    import respx;  respx.post("https://api.example.com/v1/chat").respond(json={...})
+# Crisp runnable respx example:
+import respx, httpx
+with respx.mock:
+    respx.post("https://api.example.com/v1/chat").respond(200, json={"reply": "OK"})
+    r = httpx.post("https://api.example.com/v1/chat", json={"message": "hi"})
+    assert r.json() == {"reply": "OK"}
 ```
 
 **Use which** — pick by *how* the LLM client is wired into your code:
@@ -144,7 +150,7 @@ from main import app
 
 @pytest.mark.anyio                          # pip install anyio (or pytest-asyncio)
 async def test_async():
-    transport = ASGITransport(app=app)
+    transport = ASGITransport(app=app)   # ASGITransport(app=app) plugs httpx straight into your FastAPI app in memory without starting a real network server
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
         r = await ac.post("/chat", json={"message": "hi"})
         assert r.status_code == 200
