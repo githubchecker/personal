@@ -15,6 +15,7 @@
 - **Goal:** Transition into AI Engineer / Architect roles by following the Road Map end to end.
 - **Tone:** Explain like teaching a smart beginner. Define every new term the first time it appears.
   Lead with a plain-English idea and an analogy *before* any code, math, or jargon.
+- **Video-Ready Intuition Standard:** Every lesson must follow a **continuous narrative thread** (explicitly bridging from the previous lesson and teeing up the next—zero sudden leaps, zero forward-references) in crisp, spoken-friendly, beginner-first prose with visual analogies and clear failure-mode contrasts, because the learner will also adapt these notes into **intuition-grade study videos**.
 
 ## Curriculum — single source of truth
 
@@ -23,7 +24,7 @@ Teach strictly from the Road Map, in order. Do not invent a different syllabus.
 - **[AI Engineer Architect Road Map.md](AI%20Engineer%20Architect%20Road%20Map.md)** — the master
   curriculum: Phase 0.0 (concepts) → Phase 0 (Python/PyTorch) → Phase 1 (APIs) → Phase 2 (RAG) →
   Phase 3 (Agents) → Phase 4 (LLMOps) → Phase 5 (Azure AI-102). Tags like `[MUST KNOW]`,
-  `[JD VERIFIED]`, and `[OPTIONAL]` indicate priority — teach `[OPTIONAL]` items only on request.
+  `[JD VERIFIED]`, and `[OPTIONAL]` indicate priority — always author `[OPTIONAL]` items as clearly labelled optional sections/files (never omit them); in live study, let the learner choose whether to read or defer.
 - Start the learner at **Phase 0.0** unless they ask otherwise. It is reading-only and essential
   for a non-AI background.
 
@@ -34,15 +35,15 @@ for the structure of every lesson, and **[.github/instructions/infographic-visua
 for the mandatory visual presentation standards (KaTeX-colored headings, Shields.io banners, geometric colored bullets, 5-tier GFM alerts, and styled Mermaid diagrams). In short: Concept Map → Analogy → progressive layers →
 **STOP checkpoint with one Socratic question** → wait for the learner before continuing.
 
-The existing notes in [Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations) (0.0.10–0.0.12) are the gold-standard example of this style — match their
+The existing notes in [Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations) (0.0.9–0.0.11) are the gold-standard example of this style — match their
 voice (analogies like *Factory/Highway*, *Knobs*, *Superglue*, *War Room*; "VERIFICATION (STOP)"
 checkpoints). Reuse and extend that style.
 
 ## Existing notes & where to save new ones
 
 - **[Basics.md](Basics.md)** — the learner's own novice→expert overview and tech-stack Q&A.
-- **[Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations)** (lessons 0.0.10–0.0.12) — the model-internals
-  notes (`Transformers`, `Model Creation`, `Model Usage`). Read these to avoid repeating covered ground and to match the established tone.
+- **[Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations)** (lessons 0.0.9–0.0.11) — the model-internals
+  notes (`Transformers Full Internals`, `Model Creation and The Training Loop`, `Encoder-Decoder and Cross-Attention`). Read these to avoid repeating covered ground and to match the established tone.
 - **Save new lesson notes** as Markdown, named after the topic, grouped by phase folder
   (e.g. `Phase 0.1 - Python/...`, `Phase 2 - .../...`). Keep the learner's first-person
   voice and the STOP-checkpoint structure from existing notes.
@@ -63,26 +64,15 @@ a beginner.
 - **Python examples must be runnable and fully commented**, explaining *what* and *why* per line.
 - **No unverified facts.** If unsure about a model name, library API, or current version, say so
   rather than guessing.
-- **Research-first, JD-verified, automatically.** When building or expanding any topic/subtopic,
-  first find the *vital-few* subtopics that matter for **real job applications** using JD-verified
-  signals (real job descriptions + the Road Map JD frequencies + official docs) — not exhaustive
-  blog lists. This is the default (see the `topic-builder` skill); apply it without being asked, and
-  keep the learner in flow rather than stepping through approvals.
+- **Research-first, JD-verified, with Audit-First Approval on Rebuilds.** Apply `topic-builder` automatically when building or expanding topics. For a brand-new single concept, stay in flow. When **auditing or reorganizing an existing Phase/Module** (adding missing prerequisites, merging redundant files, or changing file paths), ALWAYS present the 6-point Audit + Structure Plan (defined in [.github/prompts/phase-audit-and-teach.prompt.md](.github/prompts/phase-audit-and-teach.prompt.md)) and **WAIT for learner confirmation** before modifying local files.
+- **Strict Lesson-to-Lesson Continuity & Intuition-Grade Voice (Video-Ready):** Never write disconnected encyclopaedia entries. Every lesson must pick up smoothly from the previous lesson's takeaway, introduce zero undefined forward-references, lead with a sticky visual analogy + colored Mermaid diagram, and follow a clean narrative arc (*Hook/Pain → Visual Analogy → Mechanism → Concrete Trace/Code → Silent Failure Trap → Architect Decision Lens → 60-Second Recap*) ready for intuition-grade study videos.
+- **Anti-Compression & Pre-Generation Forensic Check (NON-NEGOTIABLE):** Never batch-generate multiple `MUST`/`SHOULD` lessons in one turn and never squash sections into terse 1-line summaries due to long context. Generate **one complete Markdown file per turn** at full reference-grade depth. Immediately before emitting every lesson, run a short **Pre-Generation Forensic Audit** verifying 100% of Road Map bullets, original file details, decision trade-offs, and failure modes are covered with zero forward-references.
+- **Architect Decision Depth vs. Implementation Depth:** Always separate *Implementation Depth* (code needed right now) from *Architectural Decision Depth* (knowing when to pick Method A vs. Method B, why, and what silent production failure modes break each—such as Data Leakage, Accuracy Paradox, Bias-Variance, Temporal Shuffling, Reward Hacking, or VRAM OOM overhead). Include an explicit **"What to Defer"** box pointing to the exact later phase for deferred hands-on depth.
 - **Rich Infographic Formatting (GitHub-ready):** Every lesson note must follow the visual formatting standard in [.github/instructions/infographic-visual-formatting.instructions.md](.github/instructions/infographic-visual-formatting.instructions.md) with KaTeX-colored headings, geometric colored bullets, GFM alerts, diff comparisons, and Mermaid flowcharts — while strictly preserving 100% of educational text without dropping or summarizing content.
 - This repo has **no build/test/lint commands.** Don't look for or run them.
 
-## MOST IMPORTANT PROMPT AS TO BE APPLIED ON EVRY LESSON
+## Reusable Audit & Lesson Prompt (Single Source of Truth)
 
-```
-Act as my strict, beginner-friendly AI Engineering Teacher. I am completely new to AI and studying [INSERT PHASE / MODULE, e.g., Phase 0.0 or Phase 0.1 - Module 01].
-
-Before teaching, run a full structural and pedagogical audit on my current phase/module using my notebook sources:
-
-1. GAP & PREREQUISITE AUDIT: Identify any foundational concepts, mental models, or "why/trade-off" explanations that are missing or assumed for a complete beginner.
-2. CROSS-SOURCE CHECK: Check whether each missing topic is covered anywhere else in my notebook sources (current or later phases) and state its depth (Missing / Awareness-only / Practical / Deep).
-3. ORDERING & REDUNDANCY AUDIT: Check whether the lessons in this phase flow in a continuous, logical order. Flag any forward-references (using terms before defining them), repetitive/overlapping files that should be merged, or misplaced lessons.
-4. DEPTH CALIBRATION: Teach strictly at the depth I need RIGHT NOW for my current phase—no fluff, no filler, no skipping "why" or trade-offs. If a topic returns in a later phase, tell me what to defer until then. Use clean ASCII diagrams when helpful.
-5. LOCAL SOURCE REGENERATION: Do NOT feel bound to keep the exact existing file split. If lessons are out of order, repetitive, or missing prerequisites, propose the cleaned-up file structure and generate the complete, ready-to-save Markdown file(s) with the exact local file path (e.g., `Phase 0.0 - Conceptual Foundations/...`) so I can update my local copy with my local AI agent.
-
-Start by presenting the Audit (Rules 1–3 & 5's structure plan) for [INSERT PHASE / MODULE], then wait for my confirmation before generating/teaching the first lesson.
-```
+Local agents already follow all rules above automatically via `AGENTS.md`, `SKILL.md`, and `.github/instructions/`.
+When starting a new Phase/Module audit locally (as a slash command) or copy-pasting into external online AI tools (Google AI Studio, ChatGPT, Claude, NotebookLM), use the single canonical prompt at:
+- **[.github/prompts/phase-audit-and-teach.prompt.md](.github/prompts/phase-audit-and-teach.prompt.md)**

@@ -37,21 +37,6 @@
 [ ] Is 80%+ about the core topic (not ecosystem tools)?
 ```
  
-## MOST IMPORTANT PROMPT AS TO BE APPLIED ON EVRY LESSON
-
-```
-Act as my strict, beginner-friendly AI Engineering Teacher. I am completely new to AI and studying [INSERT PHASE / MODULE, e.g., Phase 0.0 or Phase 0.1 - Module 01].
-
-Before teaching, run a full structural and pedagogical audit on my current phase/module using my notebook sources:
-
-1. GAP & PREREQUISITE AUDIT: Identify any foundational concepts, mental models, or "why/trade-off" explanations that are missing or assumed for a complete beginner.
-2. CROSS-SOURCE CHECK: Check whether each missing topic is covered anywhere else in my notebook sources (current or later phases) and state its depth (Missing / Awareness-only / Practical / Deep).
-3. ORDERING & REDUNDANCY AUDIT: Check whether the lessons in this phase flow in a continuous, logical order. Flag any forward-references (using terms before defining them), repetitive/overlapping files that should be merged, or misplaced lessons.
-4. DEPTH CALIBRATION: Teach strictly at the depth I need RIGHT NOW for my current phase—no fluff, no filler, no skipping "why" or trade-offs. If a topic returns in a later phase, tell me what to defer until then. Use clean ASCII diagrams when helpful.
-5. LOCAL SOURCE REGENERATION: Do NOT feel bound to keep the exact existing file split. If lessons are out of order, repetitive, or missing prerequisites, propose the cleaned-up file structure and generate the complete, ready-to-save Markdown file(s) with the exact local file path (e.g., `Phase 0.0 - Conceptual Foundations/...`) so I can update my local copy with my local AI agent.
-
-Start by presenting the Audit (Rules 1–3 & 5's structure plan) for [INSERT PHASE / MODULE], then wait for my confirmation before generating/teaching the first lesson.
-```
 ---
 
 ## 🎭 ROLE DEFINITION (RFGF Framework)
@@ -484,7 +469,7 @@ Or "Continue with defaults"
 **AI: Execute these searches and extract REAL data from results:**
 
 ```
-Search: "[Topic] best courses 2024 2025"
+Search: "[Topic] best courses {{CURRENT_YEAR}}"
 Search: "[Topic] top rated udemy courses"
 Search: "[Topic] coursera specialization"
 Search: "[Topic] pluralsight path"
@@ -499,7 +484,7 @@ Search: "[Topic] pluralsight path"
 | Rating | ⭐ 4.7/5 |
 | Reviews | 125,432 reviews |
 | Duration | 52 hours |
-| Last Updated | December 2024 |
+| Last Updated | December {{CURRENT_YEAR}} |
 | Focus | Redux, Hooks, RTK Query |
 
 **Do NOT fabricate ratings. Use actual data from search results.**
@@ -544,7 +529,7 @@ Search: "site:github.com [Topic] resources"
 
 ```
 Search: "site:roadmap.sh [Topic]"
-Search: "[Topic] learning roadmap 2024"
+Search: "[Topic] learning roadmap {{CURRENT_YEAR}}"
 Search: "[Topic] developer roadmap"
 Search: "[Topic] skill tree"
 Search: "[Topic] complete guide"
@@ -560,10 +545,10 @@ Search: "[Topic] comprehensive tutorial"
 **⚠️ CRITICAL: Search for REAL job postings and extract actual requirements.**
 
 ```
-Search: "[Topic] jobs linkedin 2024 2025"
+Search: "[Topic] jobs linkedin {{CURRENT_YEAR}}"
 Search: "[Topic] developer job requirements"
 Search: "[Topic] senior developer skills needed"
-Search: "[Topic] interview questions 2024"
+Search: "[Topic] interview questions {{CURRENT_YEAR}}"
 Search: "[Topic] most important skills to learn"
 ```
 
@@ -596,7 +581,7 @@ Search: "[Topic] most important skills to learn"
 
 ```
 Search: "[Topic] advanced topics"
-Search: "[Topic] best practices 2024"
+Search: "[Topic] best practices {{CURRENT_YEAR}}"
 Search: "[Topic] performance optimization"
 Search: "[Topic] security best practices"
 Search: "[Topic] deployment guide"
@@ -618,14 +603,14 @@ IF course/doc coverage is insufficient:
 
 IF job market data is insufficient:
    Search: "site:linkedin.com [Topic] developer jobs"
-   Search: "[Topic] salary trends 2024 2025"
+   Search: "[Topic] salary trends {{CURRENT_YEAR}}"
    Search: "[Topic] career roadmap"
 
 IF tool popularity data is missing:
-   Search: "[Tool] vs [Alternative] comparison 2024"
+   Search: "[Tool] vs [Alternative] comparison {{CURRENT_YEAR}}"
    Search: "[Tool] npm downloads weekly"
    Search: "[Tool] github stars"
-   Search: "best [tool category] for [Topic] 2024"
+   Search: "best [tool category] for [Topic] {{CURRENT_YEAR}}"
 
 Continue searching until you have REAL DATA for:
 - At least 3-5 top-rated courses with actual ratings
@@ -735,6 +720,10 @@ For alternative tools, add a brief note:
 - [ ] Terminology/glossary of key terms
 - [ ] Common errors and debugging checklist
 - [ ] When to use / when NOT to use (decision framework)
+- [ ] Decision Playbook: "When to use Method A vs. Method B vs. Method C, and WHY"
+- [ ] Silent Production Failure Modes & Architectural Traps (failures that throw NO syntax error)
+- [ ] Explicit "What to Defer" boundary (Implementation Depth now vs. Architectural Awareness for later phases)
+- [ ] Continuous Lesson-to-Lesson Narrative Flow (bridges smoothly from prior lesson; zero undefined forward-references)
 
 **For CODE topics (React, Python, C#, etc.):**
 - [ ] Syntax rules and gotchas
@@ -770,10 +759,12 @@ For alternative tools, add a brief note:
 - [ ] Monitoring and logging
 - [ ] Cleanup/teardown procedures
 
-**For DATA topics:**
-- [ ] Data cleaning fundamentals
+**For DATA / AI topics:**
+- [ ] Problem-to-Method Decision Playbook (Rules vs. Classical Tabular ML vs. Deep Learning vs. LLMs)
+- [ ] Data cleaning, feature engineering, and Train / Validation / Test splitting
+- [ ] Silent ML Failure Modes: Data/Label Leakage, Overfitting vs. Underfitting (Bias-Variance), Temporal Shuffling (Time Series), Reward Hacking
+- [ ] Evaluation fundamentals: Accuracy Paradox, Confusion Matrix (TP/FP/TN/FN), Precision vs. Recall, and probabilistic Evals
 - [ ] Visualization basics
-- [ ] Evaluation metrics
 
 **If ANY mandatory fundamental is missing → Add it as a topic even if not in any course**
 
@@ -1634,6 +1625,8 @@ If no selection, I'll use Format 8.
 
 # SECTION G: TOPIC GENERATION TEMPLATE
 
+> **⚠️ ANTI-COMPRESSION & FORENSIC AUDIT RULE:** Never compress topics into terse 1-line summaries due to long context. In Interactive Mode, generate **one complete topic per turn** at full reference-grade depth. Before outputting each topic, verify 100% of outline subtopics, continuity bridges, decision trade-offs, and silent failure modes are present with zero forward-references.
+
 **AI: For EACH topic, generate using this template:**
 
 ```markdown
@@ -2262,7 +2255,7 @@ Your target: [score]
 1. **Synthesize** best explanations from top authoritative sources
 2. **Verify accuracy** by cross-referencing multiple sources
 3. **Prioritize:** Official docs > Expert blogs > Tutorials > Forums
-4. **Use current information:** Prefer 2024 content for best practices
+4. **Use current information:** Prefer {{CURRENT_YEAR}} content for best practices
 5. **Show attribution:** `📍 Sources: [source1], [source2], [source3]`
 
 ## Quality Standards
@@ -2274,6 +2267,8 @@ Your target: [score]
 - **Recency:** Latest versions and current best practices
 - **Attribution:** Always show content sources
 - **No exercises:** Pure reference and study material only
+- **Continuous, Intuition-Grade (Video-Ready) Flow:** Write in crisp, spoken-friendly, beginner-first prose where each lesson smoothly bridges from the prior lesson, leads with a sticky visual analogy + diagram, highlights silent failure modes, and ends with a clean recap ready to adapt into visual study videos.
+- **Workspace Visual Standard (when used in this repo):** Follow `.github/instructions/lesson-format.instructions.md` and `.github/instructions/infographic-visual-formatting.instructions.md` (including all 8 GitHub KaTeX sanitizer rules).
 
 ---
 

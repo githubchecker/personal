@@ -49,6 +49,10 @@ learner's own gold-standard notes in [Phase 0.0 deep-dives](../../Phase%200%20-%
    - **When to use / when NOT** + a small **comparison table** of the competing options.
    For `[OPTIONAL]` / awareness topics a concise overview is enough. Match depth to stakes — an
    important topic should read like a **complete, standalone reference** for that topic.
+8. **Continuous Storyline & Intuition-Grade (Video-Ready) Clarity.** Lessons are not isolated encyclopaedia entries—they form one continuous teaching arc that the learner will also adapt into **intuition-grade visual study videos**.
+   - **Strict Continuity:** Open Stage 0 by explicitly picking up the thread from the previous lesson (*"In the previous lesson you saw X, which immediately creates problem Y..."*) and end by teeing up the next lesson. Zero abrupt topic jumps and zero undefined forward-references.
+   - **Video-Script Arc:** Every core idea flows smoothly through: *Hook/Pain → Sticky Visual Analogy → Colored Mermaid Diagram → Step-by-Step Mechanism → Concrete Trace/Code → Silent Failure Trap → Architect Decision Lens → Crisp 60-Second Recap*.
+   - **Spoken-Friendly Rhythm:** Favor short, vivid, direct sentences that sound natural when read aloud on camera—never stiff academic walls of text.
 
 ## The lesson template (one template for every topic)
 
@@ -97,6 +101,7 @@ type — see "Adapting to the topic" below. Keep the order as listed.
 
 ### 🚀 Stage 3 — In Practice / Why It Matters  *(core)*
 - How this is used in real AI systems and where it appears in the Road Map.
+- **Explicit "What to Defer" Card (`> [!NOTE]`):** Name exactly which deeper mechanics or hands-on implementations return in later phases so depth stays sharp right now without leaving loose ends.
 
 ### ⚖️ Variations & When to Use  *(adaptive — only when the topic has a real choice)*
 - **Include only when there are genuine alternatives** a practitioner must pick between (competing
@@ -120,20 +125,21 @@ type — see "Adapting to the topic" below. Keep the order as listed.
 - For **code** topics: a short table of real error messages → cause → fix (include silent gotchas).
 - For **conceptual** topics: rename to **Common Misconceptions** — the wrong mental model → why
   it's wrong → the right one.
+- **Silent Production Failure Modes / Traps (Mandatory):** Always include non-syntax failure modes that throw *no* immediate exception yet silently break production AI systems (e.g., Data/Label Leakage, Accuracy Paradox, Overfitting/Bias-Variance, Temporal Shuffling, Reward Hacking, VRAM 25% buffer OOM, silent `zip()` truncation, or mismatched embedding models).
 
 ### 📌 Quick Reference (cheat-sheet)  *(core)*
 - A 60-second revision card: key syntax/snippets, a decision rule, and the top 2–3 gotchas.
 - For conceptual topics use key facts / a tiny comparison table instead of syntax.
 
 ### 🛑 STOP — Self-Check  *(core)*
-- Exactly **one** short Socratic question that checks the single key idea just taught.
+- **1–2** targeted Socratic / scenario questions (intuition check + real-world trade-off or failure-mode check) on the key idea just taught.
 - In written notes: follow it with a **collapsible answer** (`<details>`), so notes double as
   revision sheets.
 - In live tutoring: **stop and wait** for the learner's answer; confirm or gently correct before
   moving on.
 
 ### Optional add-ons (switch on only when they help)
-- **📊 Diagram** — a small ASCII or Mermaid diagram for spatial ideas (how Python runs, the async
+- **📊 Diagram** — a small styled Mermaid diagram for spatial ideas (how Python runs, the async
   loop, a RAG flow). Don't force one where prose is clearer.
 - **🎯 Interview angle** — a one-line "how this shows up in interviews" note. Use mainly from the
   AI phases onward, given the learner's target roles.
@@ -186,7 +192,7 @@ When authoring or updating notes in this flagship format, follow these specific 
 #### 1. Header & Navigation Breadcrumbs
 Every sub-module or lesson begins with a KaTeX-colored H1, a 4-badge metadata row, and a breadcrumb navigation bar:
 ```markdown
-# $\Huge\color{#0D47A1}{\textsf{01 — How Python Runs and Setup}}
+# $\Huge\color{#0D47A1}{\textsf{01 — How Python Runs and Setup}}$
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Curriculum](https://img.shields.io/badge/Roadmap-Phase%200.1-0288D1?style=for-the-badge&logo=compass&logoColor=white)](README.md)
@@ -223,15 +229,7 @@ Organize as a clean, scannable two-column table:
 #### 5. ⚙️ Stage 2 — How It Actually Works (Deep-Dive Sections)
 Stage 2 is partitioned into focused, numbered technical topics (`### 1. ...`, `### 2. ...`) integrating all of:
 - **Problem-First Contrast:** Demonstrate the failure or pain first in runnable code (e.g., showing a brittle exact-keyword search failing to find a synonym before introducing semantic search).
-- **Visual ASCII Architecture / Dispatch Diagrams:**
-  ```text
-  User Query: "How to fix a leaky pipe?"
-                │
-                ▼
-         Does exact match exist in cache?
-            ├── YES ──> Return cached answer  ✅
-            └── NO  ──> Query Vector DB for closest embedding  🔍
-  ```
+- **Styled Mermaid SVG Architecture / Dispatch Diagrams (Video-Storyboard Ready):** Default to colored Mermaid SVGs per `infographic-visual-formatting.instructions.md` so flows render crisply on GitHub and double as video storyboards; reserve monospace blocks strictly for formulas, directory trees, or tiny inline traces.
 - **"Under the Hood" Disclosures:** Use `#### Under the Hood: [Mechanism]` with a `> [!NOTE]` callout explaining internal mechanics (e.g., HTTP request lifecycle, connection pooling, algorithmic complexity).
 - **Color-Coded / Tagged Call Sites in Code:**
   ```python
@@ -258,6 +256,7 @@ Stage 2 is partitioned into focused, numbered technical topics (`### 1. ...`, `#
 
 #### 6. 🚀 Stage 3 — In Practice / Why It Matters
 A concise bulleted checklist connecting the concept to AI engineering frameworks (e.g., vector database deduplication, PyTorch custom modules, Pydantic parsing).
+- **Explicit "What to Defer" Card (`> [!NOTE]`):** Name exactly which deeper mechanics or hands-on implementations return in later phases so depth stays sharp right now without leaving loose ends.
 
 #### 7. ⚖️ Variations & When to Use (Adaptive)
 A decision table digesting trade-offs across competing methods, tools, or patterns (e.g., `__new__` vs `__init__`, list vs tuple vs array).
@@ -270,12 +269,13 @@ A standard 3-column table:
 | `HTTP 401 Unauthorized` | Missing or invalid API key | Check the `.env` file and ensure `API_KEY` is set correctly |
 | `RateLimitError: 429` | Sent too many requests per minute | Implement exponential backoff or use a batch endpoint |
 ```
+- **Silent Production Failure Modes / Traps (Mandatory):** Always include non-syntax failure modes that throw *no* immediate exception yet silently break production AI systems (e.g., Data/Label Leakage, Accuracy Paradox, Overfitting/Bias-Variance, Temporal Shuffling, Reward Hacking, VRAM 25% buffer OOM, silent `zip()` truncation, or mismatched embedding models).
 
 #### 9. 📌 Quick Reference
 A complete, self-contained, copy-pasteable Python snippet demonstrating all key patterns together, accompanied by bulleted golden rules.
 
 #### 10. 🛑 STOP — Self-Check
-- Exactly **one** concrete Socratic question testing code prediction or bug identification.
+- **1–2** targeted Socratic / scenario questions (intuition check + real-world trade-off or failure-mode check) testing code prediction or bug identification.
 - Wrapped in a `<details><summary>Answer</summary>` collapsible block containing:
   1. The direct answer.
   2. The technical "why" behind the answer.
@@ -309,3 +309,5 @@ When a topic is broad or multi-faceted (e.g., Object-Oriented Programming, Advan
 - Include adaptive/optional sections only when they add value — never pad a lesson to fill the
   template.
 - When saving notes, mirror this structure as Markdown headings so notes double as revision sheets.
+- **Anti-Compression Rule (One Complete File Per Turn):** Never batch-generate multiple `MUST`/`SHOULD` lessons in one turn and never compress sections into single-line shorthand (e.g. `## ⚖️ ... 🐛 ... 📌 ...`). Length follows depth—every `MUST` lesson must read as a complete, intuition-grade standalone reference.
+- **Mandatory Pre-Generation Forensic Audit:** Immediately before writing each lesson, verify against the Road Map and existing notes that 100% of required subtopics, continuity bridges, decision trade-offs, and silent failure modes are present with zero forward-references.

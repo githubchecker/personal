@@ -45,6 +45,8 @@ Every lesson must begin with a standardized 4-badge metadata row followed by the
 ---
 ```
 
+*(For reading-only conceptual lessons such as Phase 0.0, replace the first badge with `[![Track](https://img.shields.io/badge/Mode-Reading%20Only-3776AB?style=for-the-badge&logo=bookstack&logoColor=white)](#)`.)*
+
 ---
 
 ## 🏷️ 2. Section Headings (Infographic Badges & Prominent Chapter Anchors)
@@ -79,6 +81,11 @@ Every major section begins with an executive Shields.io stage badge followed by 
 ![Errors](https://img.shields.io/badge/DEBUGGING-COMMON%20ERRORS%20%26%20FIXES-C2185B?style=for-the-badge&logo=debug&logoColor=white)
 
 ## 🐛 $\Large\color{#880E4F}\blacksquare\space\color{#AD1457}{\textsf{Common Errors and Fixes}}$
+
+*(For conceptual/reading-only lessons, use `Common Misconceptions` instead of `Common Errors`:)*
+![Misconceptions](https://img.shields.io/badge/MYTH%20BUSTERS-COMMON%20MISCONCEPTIONS-C2185B?style=for-the-badge&logo=debug&logoColor=white)
+
+## 🧠 $\Large\color{#880E4F}\blacksquare\space\color{#AD1457}{\textsf{Common Misconceptions}}$
 
 ![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
 
@@ -118,6 +125,7 @@ Use KaTeX math formulas within Markdown headers. Always wrap title text in `\tex
 >    - **In Headings:** Keep code identifiers with underscores OUTSIDE KaTeX using native Markdown backticks (e.g., `#### $\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{Slashing RAM Overhead with}}$ `__slots__``).  
 >    - **In Tables:** Code invocations and signatures should use native Markdown code backticks (e.g., `` `connect_db(...)` `` or `` `def save_checkpoint() -> None:` ``) for clean syntax styling, zero parsing failures, and easy copy-pasting.  
 >    - **In KaTeX Syntax Breakdown Diagrams:** When an identifier in `\texttt{...}` requires an underscore (e.g., `process_embedding` or `max_words`), use `\rule{0.45em}{0.08ex}` (e.g. `\texttt{max\rule{0.45em}{0.08ex}words}`). It renders an exact monospace baseline underscore without using any underscore character, ensuring 100% crash-proof rendering on GitHub.
+>    Even inside display math blocks (`$$...$$`), avoid literal `_` where paired underscores could be misparsed as Markdown italics by GitHub's CommonMark pre-processor—prefer plain words or native Markdown backticks outside math.
 > 5. **KEEP Emojis OUTSIDE math blocks:**  
 >    Unicode emojis do not exist in KaTeX font metrics and cause symbol metric warnings or rendering glitches. Place emojis in standard markdown outside `$...$` (e.g. `## 🎈 $\Large...$`).
 > 6. **Always wrap words in `\textsf{...}`:**  
@@ -190,7 +198,7 @@ Convert generic blockquotes and notes into official GitHub callout cards. GitHub
 ### Yellow / Amber Card — Gotchas & Traps
 ```markdown
 > [!WARNING]
-> ### $\color{#D84315}{\textsf{⚠️ THE POWERSHELL EXECUTION POLICY TRAP}}$
+> ### ⚠️ $\color{#D84315}{\textsf{THE POWERSHELL EXECUTION POLICY TRAP}}$
 > Explains common pitfalls, silent bugs, and operating system permission issues.
 ```
 
@@ -279,7 +287,7 @@ In comprehensive technical lessons, exhaustive lists of methods, variations, and
 Place this card at the transition between Stage 1 (Intuition) and Stage 2 (Exhaustive Mechanics) or within Stage 3:
 ```markdown
 > [!IMPORTANT]
-> ### $\color{#00C853}{\textsf{🔥 The 80/20 Core Rule: What Matters in Production}}$
+> ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
 > * $\color{#00C853}\blacktriangleright$ **Daily Essentials (90% of AI Work):** `split()`, `join()`, `strip()`, `replace()`, f-strings.
 > * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Cases):** `startswith()`, `endswith()`, `encode()`.
 > * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive Lookups):** `center()`, `zfill()`, `isalnum()`, `partition()`.
@@ -324,7 +332,7 @@ When authoring or re-formatting any lesson in this repository:
 1. [ ] **Verify zero text loss:** Do not delete, rephrase, or drop existing paragraphs, code comments, or explanations.
 2. [ ] **Header badges placed:** 4-badge row (Python, Curriculum, Priority, Status) present at the top.
 3. [ ] **Shields.io banners:** Every major section opens with its designated SVG banner.
-4. [ ] **Headings colored:** H1, H2, H3, H4 use KaTeX `\color` with proper geometric anchors and `\&` escaping.
+4. [ ] **Headings colored:** H1, H2, H3, H4 use KaTeX \color with proper geometric anchors, using plain English `and` (NEVER `&` or `\&`), with zero underscores, asterisks, or emojis inside math blocks.
 5. [ ] **Bullets enhanced:** List items use `\color{#HEX}\blacktriangleright` or `\color{#HEX}\bullet`.
 6. [ ] **Alert cards converted:** Generic notes and gotchas converted to official GFM alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
 7. [ ] **ASCII converted to Mermaid:** Text diagrams upgraded to colored Mermaid flowcharts.

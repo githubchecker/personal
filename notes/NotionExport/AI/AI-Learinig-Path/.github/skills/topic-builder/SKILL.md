@@ -1,6 +1,6 @@
 ---
 name: topic-builder
-description: 'Research-first, technology-agnostic workflow that runs AUTOMATICALLY whenever building or expanding any learning topic/subtopic (no manual invocation or multi-step approval). Works for ANY technology or subject. Runs a FRESH scan of current job postings (plus official docs and reputable interview prep) to find the VITAL-FEW subtopics that matter for real-life job applications — NOT exhaustive coverage and NOT random blogs. If a workspace curriculum/Road Map exists it is the base anchor; the skill validates it against live reality, ADDS missing subtopics, and shows the importance weightage of each subtopic (MUST/SHOULD/OPTIONAL + JD frequency). Then it authors non-shallow beginner-first lessons in the workspace lesson format, marking optional/awareness content clearly (never skipped). USE WHEN: adding a topic/phase, deepening shallow coverage, or matching a reference course/JD.'
+description: 'Research-first, technology-agnostic workflow that runs AUTOMATICALLY whenever building or expanding any learning topic/subtopic (auto-runs for new concepts; waits for confirmation before reorganizing existing phases/modules). Works for ANY technology or subject. Runs a FRESH scan of current job postings (plus official docs and reputable interview prep) to find the VITAL-FEW subtopics that matter for real-life job applications — NOT exhaustive coverage and NOT random blogs. If a workspace curriculum/Road Map exists it is the base anchor; the skill validates it against live reality, ADDS missing subtopics, and shows the importance weightage of each subtopic (MUST/SHOULD/OPTIONAL + JD frequency). Then it authors non-shallow beginner-first lessons in the workspace lesson format, marking optional/awareness content clearly (never skipped). USE WHEN: adding a topic/phase, deepening shallow coverage, or matching a reference course/JD.'
 argument-hint: 'topic to research and build (e.g. "Kubernetes networking", "Phase 1 FastAPI", "React hooks")'
 ---
 
@@ -14,7 +14,7 @@ It is **technology- and subject-agnostic**: the identical process works for Fast
 React, Rust, data engineering, security, or anything else. Nothing here is hardcoded to one stack.
 
 > ⚙️ **Automatic by default.** Apply this whenever building or expanding **any** topic/subtopic —
-> no manual invocation, no multi-step approval. Keep it lightweight and stay in flow.
+> (auto-runs for new concepts; waits for confirmation before reorganizing existing phases/modules). Keep it lightweight and stay in flow.
 
 ## When to use
 - Starting a new topic/module/phase, or expanding/deepening an existing one.
@@ -46,6 +46,13 @@ If the workspace has a curriculum/Road Map covering this topic, use it as the **
 placement. If there is none (any topic/technology), derive the structure from the research below.
 Either way, **validate against live reality and augment** — add missing subtopics, drop legacy ones.
 
+### Step 1.5 — Roadmap Bullet-by-Bullet & Compression Audit (when local files exist)
+If local lesson files already exist for this phase/module, audit them line-by-line against the Road Map / curriculum BEFORE authoring:
+- Flag **every missing Road Map bullet** that was silently omitted.
+- Flag **compressed/thin `MUST` or `SHOULD` files** (<100 lines or squashed one-line summary blocks like `## ⚖️ ... 🐛 ... 📌 ...`) for full reference-grade expansion.
+- Flag **forward-references** (undefined terms), broken narrative continuity, and overlapping files that should be merged.
+- Run a **Cross-Source Check** across earlier and later phases in the workspace for every missing gap, stating its depth (Missing / Awareness-only / Practical / Deep) so nothing is duplicated or skipped.
+
 ### Step 2 — Fresh JD scan (PRIMARY signal) — 🔴 always do this
 Run a **live scan of current job postings** for the role/skill. Do **not** rely on stale curriculum
 percentages — re-scan reality every time. Use `fetch_webpage` / web search:
@@ -71,6 +78,8 @@ To sanity-check **sequence/prerequisites** — not for breadth, and never blogs.
 or Core / Niche / Legacy) · **order/prereqs** · **variants** (competing approaches — for each: *when to
 use it*, *when to AVOID it / which sibling instead*, and its *main gotcha*, if the subtopic involves a
 real choice) · **source**.
+- **Silent Failure Modes / Architectural Traps:** Record non-syntax failure modes that ruin production systems (e.g., Data Leakage, Accuracy Paradox, Bias-Variance, Temporal Shuffling, Reward Hacking, VRAM 25% buffer OOM, silent truncation).
+- **Depth Calibration:** Clearly separate **Implementation Depth** (code needed now) from **Architectural Decision Depth** (conceptual "when to use which & why" + explicit **"What to Defer"** phase pointer).
 
 For every **`MUST`/high-JD** subtopic also capture, from the official docs, the **full set of real
 variations** (the complete list a practitioner meets, not only the JD-named ones), and **for each
@@ -91,11 +100,9 @@ now **legacy** (mark optional/awareness).
 
 ---
 
-## Proceed (lightweight — no mandatory approval)
+## Proceed (Auto-Flow for New Concepts · Confirm Before Rebuilds)
 
-State the plan as a short ordered table, then **proceed to author** — stay in flow; do **not** block
-for approval unless the scope is large/ambiguous, the research seriously contradicts the curriculum,
-or the user asked to review first.
+State the plan as a short ordered table, then **proceed to author** for brand-new scoped topics. **HOWEVER, when auditing or restructuring an existing Phase/Module** (renaming, merging, splitting, or deleting local files), ALWAYS present the Audit + proposed local file structure plan and **WAIT for user confirmation** before overwriting files.
 
 ```
 | # | Subtopic | Importance | JD signal (fresh) | Order/Prereq | Source |
@@ -131,6 +138,9 @@ Author the notes in the workspace lesson format
   if none exists).
 - **Save** under the appropriate topic/phase folder, with an index/README that links lessons in order
   and marks the optional ones.
+- **Strict Continuity & Intuition-Grade (Video-Ready) Prose:** Write lessons as one continuous storyline—explicitly bridging from the prior lesson and teeing up the next, with zero forward-references. Lead every concept with a sticky visual analogy + styled Mermaid diagram in crisp, spoken-friendly prose suitable for future intuition-grade study videos.
+- **One Complete File Per Turn + Pre-Generation Forensic Check (Anti-Compression):** Never batch-generate multiple `MUST`/`SHOULD` lessons in one turn. Immediately before writing each file, verify line-by-line against the Road Map, existing local notes, and Decision/Failure-Mode checklist that **zero subtopics or trade-offs were silently dropped** due to long context.
+- **Explicit "What to Defer" Box:** In Stage 3, tell the learner exactly which deeper mechanics return in named later phases so depth stays sharply calibrated.
 
 ## Quality gates (check before finishing)
 - [ ] **Fresh JD scan done** — importance comes from *current* postings, not just stale curriculum data.
@@ -140,6 +150,10 @@ Author the notes in the workspace lesson format
   Features + real Syntax + ✅ use / 🚫 avoid→sibling / ⚠️ gotcha), a runnable commented example, under-the-
   hood, errors table, cheat-sheet. **Reject any MUST lesson that is mostly one-line bullets** — terse
   speed-writing is a failure even if coverage is right. Compare against a top course; if it's thinner, deepen.
+- [ ] **Roadmap 100% Fidelity Gate:** Every Road Map bullet for this module is accounted for (taught, labelled `[OPTIONAL]`, or explicitly deferred to a named later phase)—zero silent drops.
+- [ ] **Continuity & Video-Ready Intuition Gate:** Opens by bridging smoothly from the prior lesson, has zero undefined forward-references, uses sticky visual analogies + styled Mermaid diagrams, and reads cleanly aloud for future study videos.
+- [ ] **Silent Failure Modes & Decision Playbook Gate:** Covers *when to use Method A vs. B and why* plus real non-syntax production failure traps—not just syntax errors.
+- [ ] **GitHub KaTeX Sanitizer Gate:** Zero `&`/`\&`, `_`/`\textunderscore`, raw `*`/`**`, or Unicode emojis inside `$...$`/`$$...$$`; zero math inside `<summary>...</summary>`; every `$` properly closed.
 - [ ] Every `MUST` subtopic maps to a real JD/interview signal (recurring in postings), not blog-hype.
 - [ ] Every `MUST`/`SHOULD` subtopic has a lesson; none silently dropped; optionals labelled.
 - [ ] Lessons in dependency order and not shallow (examples + errors + cheat-sheet + STOP).
