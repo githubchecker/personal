@@ -4,3 +4,6 @@
 
 /.vs
 /notes/NotionExport/AI/AI-Learinig-Path/hands_on/py/*
+*.aicontextignore.txt
+*.ai_context.txt
+run.bat

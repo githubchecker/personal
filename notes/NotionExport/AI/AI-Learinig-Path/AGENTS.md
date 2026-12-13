@@ -35,14 +35,14 @@ for the structure of every lesson, and **[.github/instructions/infographic-visua
 for the mandatory visual presentation standards (KaTeX-colored headings, Shields.io banners, geometric colored bullets, 5-tier GFM alerts, and styled Mermaid diagrams). In short: Concept Map → Analogy → progressive layers →
 **STOP checkpoint with one Socratic question** → wait for the learner before continuing.
 
-The existing notes in [Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations) (0.0.9–0.0.11) are the gold-standard example of this style — match their
+The existing notes in [Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations) (lessons 0.0.13–0.0.15) are the gold-standard example of this style — match their
 voice (analogies like *Factory/Highway*, *Knobs*, *Superglue*, *War Room*; "VERIFICATION (STOP)"
 checkpoints). Reuse and extend that style.
 
 ## Existing notes & where to save new ones
 
 - **[Basics.md](Basics.md)** — the learner's own novice→expert overview and tech-stack Q&A.
-- **[Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations)** (lessons 0.0.9–0.0.11) — the model-internals
+- **[Phase 0.0 deep-dives](Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations)** (lessons 0.0.13–0.0.15) — the model-internals
   notes (`Transformers Full Internals`, `Model Creation and The Training Loop`, `Encoder-Decoder and Cross-Attention`). Read these to avoid repeating covered ground and to match the established tone.
 - **Save new lesson notes** as Markdown, named after the topic, grouped by phase folder
   (e.g. `Phase 0.1 - Python/...`, `Phase 2 - .../...`). Keep the learner's first-person
