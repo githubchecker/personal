@@ -5,7 +5,7 @@
 [![Priority](https://img.shields.io/badge/Priority-MUST%20KNOW%20(82%25%20JD)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/Status-Foundational-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 1** · **Module 1.1** · **Lesson 1 of 11** · [← Prev: Phase 0.3 Milestone](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3%20Milestone%20-%20Document%20Splitter.md) · [Phase 1 Index](../README.md) · [Next: 02 Dependency Injection →](02%20Dependency%20Injection.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 1** · **Module 1.1** · **Lesson 1 of 11** · [← Prev: Phase 0.3 Milestone](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.4%20Milestone%20-%20Document%20Splitter.md) · [Phase 1 Index](../README.md) · [Next: 02 Dependency Injection →](02%20Dependency%20Injection.md)
 
 ---
 
@@ -15,11 +15,11 @@
 
 > [!IMPORTANT]
 > ### $\color{#512DA8}{\textsf{The Problem}}$
-> Across `Phase 0`, your Python scripts and LLM calls ran inside a **local terminal** for one user at a time. To let a web interface, mobile app, or another service call your AI over HTTP, you need a **web framework**. Older synchronous frameworks choke when dozens of users wait 3–5 seconds for an LLM reply at the same time—and hand-writing JSON parsing, type checks, and API docs for every route takes forever. **FastAPI** (named in **~82% of AI job postings**) solves all three straight from Python type hints.
+> In `Phase 0` (`0.3.3` and `0.3 Milestone`), you ran LLM calls and split PDFs inside a **local terminal script** for one person at a time. The moment you try to expose that work to a web UI, mobile app, or another service over HTTP, you need a **web framework**. Older synchronous frameworks choke when dozens of users wait 3–5 seconds for an LLM reply at the same time—and hand-writing JSON parsing, type checks, and API docs for every route takes forever. **FastAPI** (named in **~82% of AI job postings**) solves all three straight from Python type hints.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `Phase 0.1` Lesson 22 (Pydantic `BaseModel`), Lesson 23 (`async def` / `await`), and `Phase 0.3` (token limits & LLM calls).
+> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `Phase 0.1` Lesson 22 (Pydantic `BaseModel`), Lesson 23 (`async def` / `await`), and `Phase 0.3` (token limits, LLM API calls, and the PDF Document Splitter).
 > * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** All of `Module 1.1` (`02 Dependency Injection`, `03 Error Handling`, `04 SSE Streaming`, `09 Docker`, `11 Streaming AI Gateway`) and production RAG/Agent endpoints in `Phases 2–4`.
 > * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** FastAPI (built on **Starlette** for async web speed and **Pydantic** for runtime validation) is the universal AI service layer—mastering `async def` vs. `def` handlers and Pydantic schemas stops the single biggest AI server outage: **blocking the event loop under concurrent user load**.
 
@@ -123,7 +123,7 @@ Before writing our first server, why did FastAPI overtake **Flask** (Python's cl
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.2 Setup, First App and Running (fastapi dev vs. fastapi run)}}$ (`🟢 Core`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.2 Setup, First App and Running}}$ (`fastapi dev` vs. `fastapi run`) (`🟢 Core`)
 
 Install inside your activated `.venv` (`Phase 0.1` Lesson 01):
 ```powershell
@@ -145,7 +145,9 @@ Run it from your terminal using the right CLI mode:
 * **`fastapi dev main.py`** (`🟢 Core — Local Dev`): Auto-reloads the server every time you save a file. Visit `http://127.0.0.1:8000/health` and **`http://127.0.0.1:8000/docs`** (your interactive Swagger playground!). Open `http://127.0.0.1:8000/docs`, click any route → **Try it out** → edit the JSON → **Execute**.
 * **`fastapi run main.py`** (`🟢 Core — Production`): Disables file-watching reload for speed and stability. Use this inside Docker (`09`) and cloud deployments!
 
-> **⚠️ Silent Trap:** Never deploy `fastapi dev` to production! Its auto-reloader wastes CPU scanning files and abruptly drops live user requests if a file timestamp changes.
+> [!WARNING]
+> ### $\color{#D84315}{\textsf{NEVER DEPLOY fastapi dev TO PRODUCTION}}$
+> Its auto-reloader wastes CPU scanning files and abruptly drops live user requests if a file timestamp changes. Always use **`fastapi run`** in containers and servers.
 
 ---
 
@@ -216,7 +218,7 @@ async def chat(req: ChatRequest) -> ChatResponse:
 ```
 
 > [!TIP]
-> ### $\color{#1B5E20}{\textsf{Security Bonus (and Silent Trap!) of response\_model}}$
+> ### $\color{#1B5E20}{\textsf{Security Bonus (and Silent Trap!) of}}$ `response_model`
 > If your handler returns a Python `dict` containing `{"reply": "Hi", "model_used": "gpt-4o", "secret_debug": "sk-123"}`, **`response_model=ChatResponse` automatically strips `"secret_debug"` before sending JSON** so internal fields never leak!  
 > **Watch out for the flip side:** If you add a new field like `"tokens": 42` to your returned `dict` and forget to add `tokens: int` to `ChatResponse`, **`response_model` silently drops `"tokens"` with zero error!**
 
@@ -293,12 +295,13 @@ def create_chat():
 
 ## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
 
-| $\color{#4A148C}\textsf{\textbf{Decision}}$ | $\color{#0D47A1}\textsf{\textbf{Options}}$ | $\color{#1B5E20}\textsf{\textbf{Which to Use and Why}}$ |
-| :--- | :--- | :--- |
-| **Handler Type** | **`async def`** vs. **`def`** | **`async def`** whenever you `await` slow I/O (LLM APIs, DBs); **`def`** for blocking sync libraries or CPU math (runs safely in threadpool). **Never block inside `async def`!** |
-| **HTTP Verb** | `GET` / `POST` / `PUT` / `PATCH` / `DELETE` | **`POST`** to send prompts/actions · **`GET`** to read (`/health`, models, saved chats) · `PUT`/`PATCH`/`DELETE` for managing stored chats. |
-| **Input Location** | `Path` vs. `Query` vs. `Body` | **`Path`** = which resource (`/chats/{id}`) · **`Query`** = optional filters (`?limit=20`) · **`Body` (`BaseModel`)** = structured payloads/prompts. |
-| **CLI Run Mode** | **`fastapi dev`** vs. **`fastapi run`** | **`fastapi dev`** locally while coding (auto-reload) · **`fastapi run`** in Docker and production! |
+| $\color{#4A148C}\textsf{\textbf{Decision}}$ | $\color{#00C853}\textsf{\textbf{Production Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Options}}$ | $\color{#1B5E20}\textsf{\textbf{Which to Use and Why}}$ |
+| :--- | :---: | :--- | :--- |
+| **Handler Type** | `🟢 Core (Daily)` | **`async def`** vs. **`def`** | **`async def`** whenever you `await` slow I/O (LLM APIs, DBs); **`def`** for blocking sync libraries or CPU math (runs safely in threadpool). **Never block inside `async def`!** |
+| **HTTP Verb** | `🟢 Core (Daily)` | `GET` / `POST` / `PUT` / `PATCH` / `DELETE` | **`POST`** to send prompts/actions · **`GET`** to read (`/health`, models, saved chats) · `PUT`/`PATCH`/`DELETE` for managing stored chats. |
+| **Input Location** | `🟢 Core (Daily)` | `Path` vs. `Query` vs. `Body` | **`Path`** = which resource (`/chats/{id}`) · **`Query`** = optional filters (`?limit=20`) · **`Body` (`BaseModel`)** = structured payloads/prompts. |
+| **CLI Run Mode** | `🟢 Core (Daily)` | **`fastapi dev`** vs. **`fastapi run`** | **`fastapi dev`** locally while coding (auto-reload) · **`fastapi run`** in Docker and production! |
+| **Web Framework** | `🟡 Occasional` | **FastAPI** vs. Flask | **FastAPI** for async AI APIs, auto-validation, and auto-docs · Flask only for maintaining legacy sync apps. |
 
 ---
 

@@ -48,25 +48,26 @@ flowchart TD
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Every Piece Has One Job}}$
 > * $\color{#00C853}\blacktriangleright$ **Core Backbone (`Stage A`):** FastAPI + Pydantic validation + `APIKeyHeader` auth + SSE `StreamingResponse`.
-> * $\color{#FFB300}\blacktriangleright$ **Production Hardening (`Stage B`):** `lifespan` client reuse, `slowapi` rate limits, `is_disconnected()` + mid-stream `event: error`, `BackgroundTasks` logging, `TestClient` suite, and `Dockerfile`.
+> * $\color{#FFB300}\blacktriangleright$ **Production Hardening (`Stage B`):** `lifespan` client reuse, `slowapi` rate limits, `is_disconnected()` + mid-stream `event: error`, `BackgroundTasks` logging, `TestClient` suite, and non-root `Dockerfile`.
 
 | $\color{#4A148C}\textsf{\textbf{Lesson}}$ | $\color{#0D47A1}\textsf{\textbf{Component in Gateway}}$ | $\color{#BF360C}\textsf{\textbf{Failure Prevented}}$ |
 | :---: | :--- | :--- |
 | **01 & 02** | `ChatRequest` Pydantic model + `Depends()` | Bad JSON (`422`) & duplicated setup code |
 | **03 & 04** | `StreamingResponse`, `X-Accel-Buffering: no`, `event: error` | Proxy buffering, hanging mid-stream crashes, wasted tokens |
 | **06 & 07** | `APIKeyHeader` (`401`), `lifespan`, `BackgroundTasks` | Unauthenticated abuse, per-request setup lag, slow logging |
-| **08 & 09** | `with TestClient(app)` pytest suite + non-root `Dockerfile` | Broken deploys & `OOMKilled` / `SIGTERM` hangs |
+| **08 & 09** | `with TestClient(app)` pytest suite + non-root `Dockerfile` (`:8000`) | Broken deploys, port-80 permission crashes & `SIGTERM` hangs |
 | **10** | `slowapi` keyed by `x-api-key` | Single caller exhausting rate limits / budget (`429`) |
 
 ```diff
 - ❌ FRAGILE GATEWAY PROTOTYPE:
 - • Builds a new LLM client inside `/chat`, blocks on non-streaming reply, skips auth & rate limits
 - • Calls `getattr(event, "delta", "")` blindly on raw OpenAI events (leaks tool-call JSON!)
+- • Runs non-root container on privileged port 80 (crashes with PermissionError on Linux!)
 
 + ✅ PRODUCTION STREAMING AI GATEWAY:
 + • Authenticates via constant-time `APIKeyHeader(auto_error=False)` + rate-limits per key
 + • Streams SSE cleanly (`is_disconnected()` + `X-Accel-Buffering: no` + `event: error`)
-+ • Logs tokens per user in `BackgroundTasks` inside `finally:` + tested via `with TestClient(app)`!
++ • Logs tokens per user via explicit `StreamingResponse(..., background=bg)` + runs non-root on port 8000!
 ```
 
 ---
@@ -140,7 +141,7 @@ def health():
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage B — Production Gateway, Pytest Suite and Dockerfile}}$
 
-Now upgrade Stage A into **`app/main.py`** with all production layers wired in: **`lifespan`** client setup, **`slowapi`** per-user rate limits, **`is_disconnected()`** cost guard, mid-stream **`event: error`**, **`BackgroundTasks`** usage tracking per user, **`/usage`** reporting, **`test_gateway.py`**, and a non-root **`Dockerfile`**.
+Now upgrade Stage A into **`app/main.py`** with all production layers wired in: **`lifespan`** client setup, **`slowapi`** per-user rate limits, **`is_disconnected()`** cost guard, mid-stream **`event: error`**, explicit **`background=bg`** usage tracking per user, **`/usage`** reporting, **`test_gateway.py`**, and a non-root **`Dockerfile`**.
 
 ### 1. `app/main.py`
 ```python
@@ -221,13 +222,14 @@ async def chat(
             # HTTP 200 OK headers already shipped — notify client via SSE error event!
             yield 'event: error\ndata: {"error": "Upstream provider unavailable"}\n\n'
         finally:
-            # Logs AFTER stream completes/aborts — never slows down live token delivery!
+            # Registers usage logging right as the stream finishes or aborts!
             bg.add_task(record_usage, request.app, user, token_count)
 
     return StreamingResponse(
         event_stream(),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        background=bg,                                       # Explicit wiring: runs bg right after stream ends!
     )
 
 @app.get("/usage")
@@ -273,19 +275,27 @@ def test_streaming_and_usage_tracking():
         assert usage_res.json()["output_tokens"] > 0
 ```
 
-### 3. `Dockerfile` (Non-Root, Layer-Cached, Graceful `SIGTERM`)
+### 3. `Dockerfile` (Non-Root on Unprivileged Port `8000`, Layer-Cached, Graceful `SIGTERM`)
 ```dockerfile
 FROM python:3.12-slim
-ENV PYTHONUNBUFFERED=1 MODEL_NAME="gpt-4o-mini"
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MODEL_NAME="gpt-4o-mini"
 WORKDIR /code
+
+# Copy requirements first so `pip install` stays cached across code edits (09)
 COPY requirements.txt /code/requirements.txt
 RUN pip install --no-cache-dir -r /code/requirements.txt
+
 COPY ./app /code/app
+
+# Drop root privileges — non-root users MUST bind an unprivileged port (>= 1024, e.g. 8000, NOT 80!)
 RUN useradd --create-home appuser && chown -R appuser:appuser /code
 USER appuser
+EXPOSE 8000
+
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health')"
-CMD ["fastapi", "run", "app/main.py", "--port", "80"]
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+
+CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
 ```
 
 ---
@@ -303,14 +313,18 @@ fastapi dev app/main.py
 curl -N -X POST "http://127.0.0.1:8000/chat" `
   -H "X-API-Key: demo-key-alice" -H "Content-Type: application/json" `
   -d '{"message": "Explain SSE streaming"}'
+
+# 3. Build and run the non-root container on port 8000:
+docker build -t ai-gateway .
+docker run -p 8000:8000 ai-gateway
 ```
 
 ### ✅ Success Criteria
 * [ ] `POST /chat` **streams tokens live** (`curl -N`), not one giant blob at the end, and includes `X-Accel-Buffering: no`.
 * [ ] Missing or invalid `X-API-Key` returns **`401 Unauthorized`**; exceeding `20/minute` returns **`429 Too Many Requests`** (independently per API key).
-* [ ] Token usage is recorded per key inside `BackgroundTasks` (`finally:` block) and readable via `GET /usage`.
+* [ ] Token usage is recorded per key inside `BackgroundTasks` (`finally:` block + `background=bg`) and readable via `GET /usage`.
 * [ ] `pytest -q` passes with `with TestClient(app)` triggering `lifespan`.
-* [ ] Builds cleanly with `docker build -t ai-gateway .` and responds `200 OK` on `/health`.
+* [ ] Builds cleanly with `docker build -t ai-gateway .`, runs as non-root `appuser` on port `8000`, and responds `200 OK` on `/health`.
 
 ---
 
@@ -318,16 +332,21 @@ curl -N -X POST "http://127.0.0.1:8000/chat" `
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Architectural Reflection}}$
 
-Why do we schedule token-usage logging via **`BackgroundTasks` inside the `finally:` block** of the SSE generator—rather than logging inside the `async for` loop or waiting before returning `StreamingResponse`? *(Bonus: why did we wrap `TestClient(app)` inside `with` inside `test_gateway.py`?)*
+1. Why do we schedule token-usage logging via **`BackgroundTasks` inside the `finally:` block** of the SSE generator (with `background=bg`)—rather than logging inside the `async for` loop or waiting before returning `StreamingResponse`?
+2. Why did we change our non-root `Dockerfile` from port `80` to **port `8000`** once we added `USER appuser`?
 
 <details>
 <summary><b>🔍 Click to Reveal the Answer</b></summary>
 
 <br/>
 
-### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{Why BackgroundTasks Goes in finally: (and Why with TestClient)}}$
-* $\color{#2E7D32}\bullet$ **Off the critical path:** Usage logging isn't needed by the user! Logging *before* returning delays TTFT, and logging *inside* the `async for` loop stalls between every streamed token. Scheduling `bg.add_task(...)` inside **`finally:`** ensures usage logs **after** the complete stream ends—*and* still accurately records partial tokens even if the stream errors or the user disconnects mid-reply!
-* $\color{#0288D1}\bullet$ **`with TestClient(app)`:** Triggers FastAPI's **`lifespan` startup/shutdown** hooks so `app.state.llm` and `app.state.usage_ledger` are properly initialized before test requests run!
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Why BackgroundTasks Goes in finally: (With Explicit background=bg)}}$
+* $\color{#2E7D32}\bullet$ **Off the critical path:** Usage logging isn't needed by the user! Logging *before* returning delays TTFT, and logging *inside* the `async for` loop stalls between every streamed token. Scheduling `bg.add_task(...)` inside **`finally:`** (and passing `background=bg` to `StreamingResponse`) ensures usage logs **after** the complete stream ends—*and* still accurately records partial tokens even if the stream errors or the user disconnects mid-reply!
+* $\color{#0288D1}\bullet$ **Bonus (`with TestClient(app)`):** Wrapping `TestClient(app)` inside `with` triggers FastAPI's **`lifespan` startup/shutdown** hooks so `app.state.llm` and `app.state.usage_ledger` are properly initialized before test requests run!
+
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why Non-Root Containers Use Port 8000 Instead of Port 80}}$
+* $\color{#D32F2F}\bullet$ On Linux, ports below `1024` (like `80` and `443`) are **privileged ports** restricted to `root`. Switching to non-root `USER appuser` and then binding `--port 80` crashes the container with **`PermissionError: [Errno 13] Permission denied`**!
+* $\color{#2E7D32}\bullet$ Running on an unprivileged port like **`8000`** lets `appuser` bind safely while your cloud load balancer / reverse proxy handles external port `443`/`80` traffic.
 
 </details>
 

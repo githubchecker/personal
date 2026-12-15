@@ -15,15 +15,15 @@
 
 > [!IMPORTANT]
 > ### $\color{#512DA8}{\textsf{The Problem}}$
-> In `0.3.3`, you made your first tiny synchronous LLM call, and in `Module 1.1` you built an async FastAPI streaming gateway powered by a **mock** LLM. Now it's time to swap in real production OpenAI calls! Here is where engineers get tripped up: OpenAI now has **two** overlapping APIs (**Responses API** vs. **Chat Completions**), streaming hides token usage unless you ask for it explicitly, reasoning models (`o3`) reject `temperature`, and synchronous calls freeze your entire FastAPI event loop!
+> In `1.1.11 Milestone`, you built a tested, rate-limited, Dockerized FastAPI Streaming AI Gateway—powered by a **mock** LLM (`MockStreamingLLM`). Now you need to plug in real OpenAI models! Engineers immediately hit five production traps here: OpenAI exposes **two** distinct APIs (**Responses API** vs. **Chat Completions**) with slightly different parameter names (`text_format` vs. `response_format`), synchronous calls freeze your entire FastAPI event loop, streaming drops billing `usage` unless configured properly, reasoning models (`o3`) reject `temperature=0`, and running 50,000 bulk prompts in real time wastes half your budget!
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.1` (Tokenomics), `0.3.3` (basic `messages` + dials), and `Module 1.1` (`async` FastAPI + SSE streaming + `tenacity`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `02 Anthropic SDK`, `03 Azure OpenAI`, `04 LiteLLM Router` (which copies the Chat Completions shape across 100+ providers!), `06 Tool Calling`, and `Module 1.3` Structured Outputs.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** The OpenAI Python SDK appears in **~90% of AI engineer job postings**. Knowing **Responses API vs. Chat Completions**, **`AsyncOpenAI`**, **streaming delta extraction**, and the **50%-cheaper Batch API** is non-negotiable day-one knowledge.
+> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.1` (Tokenomics), `0.3.3` (basic sync OpenAI call), and `Module 1.1` (`async def`, `lifespan`, `tenacity` retries, SSE `StreamingResponse`).
+> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `02 Anthropic Claude SDK`, `03 Azure OpenAI`, `04 LiteLLM Router` (which normalizes 100+ providers to Chat Completions format), `06 Tool Calling`, and `Module 1.3` Structured Outputs.
+> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** The OpenAI Python SDK appears in **~90% of AI engineer job postings**. Mastering **`AsyncOpenAI`**, **Responses API vs. Chat Completions**, **crash-free streaming with exact `usage`**, **`o3` rules**, and the **50%-off Batch API** is core daily skill.
 
-> **Model Currency Note:** Model IDs evolve quickly (`gpt-4.1`, `gpt-4o-mini`, `o3-mini` are solid Road Map examples—always verify current names in OpenAI's live model docs and store your chosen model ID in `.env`!).
+> **Model Currency Note:** Model IDs evolve quickly (`gpt-4.1`, `gpt-4o-mini`, `o3-mini` are solid Road Map examples—always verify live IDs in OpenAI's docs and keep your active model name in `.env`!).
 
 ---
 
@@ -33,15 +33,16 @@
 
 | $\color{#4A148C}\textsf{\textbf{Term}}$ | $\color{#00695C}\textsf{\textbf{One-Line Meaning}}$ |
 | :--- | :--- |
-| $\color{#0D47A1}\mathbf{SDK\space (OpenAI\space Library)}$ | Official Python package (`pip install openai`) wrapping HTTPS requests, JSON conversion, retries, and typed outputs. |
-| $\color{#0D47A1}\mathbf{Responses\space API}$ | OpenAI's primary modern endpoint (`client.responses.create(...)`) featuring `instructions=`, `output_text`, and optional built-in thread state. |
-| $\color{#00695C}\mathbf{Chat\space Completions\space API}$ | OpenAI's classic `messages`-based call (`client.chat.completions.create(...)`)—still supported and copied as the standard across other providers. |
-| **`AsyncOpenAI`** | The async (`await`-able) client built for FastAPI so one worker handles hundreds of slow LLM calls at once. |
-| $\color{#4A148C}\mathbf{previous\space response\space id}$ | A Responses API parameter letting OpenAI remember prior turns server-side without you resending chat history (`store=False` turns retention off!). |
-| **`finish_reason`** | Tells you *why* generation stopped: `"stop"` (finished naturally), `"length"` (hit `max_tokens`—cut off!), or `"tool_calls"`. |
-| $\color{#2E7D32}\mathbf{Batch\space API\space (JSONL)}$ | Uploading a file of one-JSON-per-line (**JSONL**) requests for asynchronous processing within 24 hours at **~50% lower cost**. |
+| **`AsyncOpenAI`** | OpenAI's official **async** Python client (`pip install openai`)—built for `await` inside FastAPI so slow calls never block your event loop. |
+| $\color{#0D47A1}\mathbf{Responses\space API}$ | OpenAI's primary modern endpoint (`client.responses.create`) with `instructions=`, `.output_text`, native multimodal blocks, and optional server state. |
+| $\color{#00695C}\mathbf{Chat\space Completions\space API}$ | OpenAI's classic `messages`-based endpoint (`client.chat.completions.create`)—still supported and copied by Azure, Ollama, vLLM, and LiteLLM. |
+| **`previous_response_id`** | A Responses API parameter letting OpenAI remember earlier turns server-side (`store=False` turns retention off for strict privacy). |
+| **`stream_options`** | Chat Completions flag `{"include_usage": True}` that appends one final usage chunk at the end of a stream for accurate billing. |
+| **`finish_reason`** | Tells you *why* generation stopped: `"stop"` (finished naturally), `"length"` (cut off at token cap!), or `"tool_calls"`. |
+| $\color{#E65100}\mathbf{Reasoning\space Models\space (o3)}$ | OpenAI's deep-thinking models (`o3`, `o3-mini`)—ignore/reject custom `temperature` and bill hidden thinking tokens inside output caps. |
+| $\color{#2E7D32}\mathbf{Batch\space API\space (JSONL)}$ | Uploading a file with one JSON request per line (**JSONL**) for async processing within 24 hours at **~50% lower cost**. |
 
-*(Anything unfamiliar? Check the shared [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain-English%20Glossary.md).)*
+*(Anything unfamiliar? Check the shared [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).)*
 
 ---
 
@@ -49,29 +50,29 @@
 
 ## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea}}$
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Analogy: Two Phone Lines to the Same Expert}}$
+### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Analogy: Two Phone Lines to the Exact Same Expert}}$
 
-Calling an LLM API is like phoning an expert—the SDK simply gives you two different phone lines to reach the exact same OpenAI models:
-* **Responses API (`client.responses.create`):** The newer **smart line**—cleaner inputs (`instructions` + `input`), simplest `.output_text` answer, and an optional built-in notepad (`previous_response_id`).
-* **Chat Completions (`client.chat.completions.create`):** The **universal classic line**—you manage the `messages` transcript yourself, and nearly every other provider (LiteLLM, Ollama, vLLM, Azure) speaks this exact format!
+Swapping `MockStreamingLLM` (`1.1.11`) for OpenAI's real SDK plugs your FastAPI gateway into live GPU clusters—and OpenAI gives you **two phone lines** to reach the exact same models:
+* **Responses API (`client.responses.create`):** The newer **smart line**—cleanest inputs (`instructions` + `input`), direct `.output_text` reply, built-in `usage` on streamed completion, and an optional server-side notepad (`previous_response_id`).
+* **Chat Completions (`client.chat.completions.create`):** The **universal classic line**—you manage the `messages` transcript yourself, and nearly every other provider (Azure OpenAI, Ollama, vLLM, LiteLLM) speaks this exact wire format!
 
 ```mermaid
 flowchart LR
-    APP["🚀 Your Async FastAPI App"] --> PICK{"Which OpenAI Interface?"}
+    GW["🚀 FastAPI Gateway<br/>(Shared AsyncOpenAI in lifespan)"] --> PICK{"Which OpenAI Endpoint?"}
     PICK -->|"OpenAI-Native Apps"| RESP["✨ Responses API<br/>responses.create(instructions, input)<br/>→ resp.output_text"]
-    PICK -->|"Portable / Multi-Provider"| CHAT["🌐 Chat Completions<br/>chat.completions.create(messages)<br/>→ c.choices[0].message.content"]
+    PICK -->|"Portable Across Vendors"| CHAT["🌐 Chat Completions<br/>chat.completions.create(messages)<br/>→ c.choices[0].message.content"]
 
-    style APP fill:#E1F5FE,stroke:#0288D1,color:#01579B
+    style GW fill:#E1F5FE,stroke:#0288D1,color:#01579B
     style PICK fill:#FFF8E1,stroke:#F57F17,color:#E65100
-    style RESP fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
+    style RESP fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
     style CHAT fill:#EDE7F6,stroke:#512DA8,color:#311B92
 ```
 
 > [!IMPORTANT]
 > ### $\color{#512DA8}{\textsf{The "Aha!" Insight}}$
-> Whether you use **Responses** or **Chat Completions**, every SDK call simply **serializes** (turns into JSON) your parameters, handles auth + retries over `httpx`, and hands back clean typed Python objects—so you never dig through raw HTTP JSON by hand!
+> Both endpoints talk to the **exact same models**. Pick **Responses API** for clean OpenAI-native apps; pick **Chat Completions** whenever cross-provider portability (`LiteLLM`, `Ollama`, `Azure`) is your priority!
 
-**The Old / Painful Way (Raw `requests`):** Writing raw `requests.post("https://api.openai.com/v1/responses", headers=..., json=...)` forces you to manually dig into `r.json()["output"][0]["content"][0]["text"]`, hand-code retry backoff loops, and manually parse SSE `data:` chunks!
+**The Old / Painful Way (Raw `requests`):** Posting raw JSON with `requests.post("https://api.openai.com/v1/responses", ...)` forces you to hand-parse nested JSON dictionaries, manage TLS pooling manually, and write raw SSE line parsers from scratch.
 
 ---
 
@@ -81,166 +82,191 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`AsyncOpenAI`** inside FastAPI, knowing **Responses API** vs. **Chat Completions**, streaming text deltas safely, logging **`usage`** tokens (including `stream_options`!), and catching typed **`RateLimitError` / `APITimeoutError`**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Cost & Privacy):** Multimodal **`input_image`** inputs, `store=False` on sensitive Responses API calls, and the **50%-off Batch API** for overnight bulk jobs.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Niche):** `seed` (best-effort reproducibility) and `stop` sequences.
+> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Sharing one **`AsyncOpenAI`** client via `lifespan`, choosing **Responses API vs. Chat Completions**, streaming deltas cleanly **with exact token usage**, setting `store=False` for private prompts, handling **`o3` parameter limits**, and catching typed SDK errors.
+> * $\color{#FFB300}\blacktriangleright$ **Occasional (Cost & Vision):** Sending multimodal **`input_image`** blocks, chaining server-side threads via `previous_response_id`, and saving ~50% on overnight bulk work with the **Batch API**.
+> * $\color{#757575}\blacktriangleright$ **Reference Only (Niche / Legacy):** Sync `OpenAI()` (only for tiny CLI scripts), `seed` (best-effort repeatability), `stop` sequences, and deprecated `functions=` (replaced by `tools=`).
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.1 Setup and Environment Keys}}$ (`🟢 Core`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.1 Setup and Sharing One}}$ `AsyncOpenAI` $\large\color{#BF360C}{\textsf{Client}}$ (`🟢 Core`)
 
+Install inside your activated `.venv` and store `OPENAI_API_KEY=sk-...` in `.env` (`1.1.07`):
 ```powershell
-pip install openai python-dotenv
+pip install openai httpx python-dotenv
 ```
 
-Store `OPENAI_API_KEY=sk-...` inside `.env` (gitignored, loaded via `load_dotenv()` or `BaseSettings` from `Module 1.1` Lesson 07).
+```python
+import httpx
+from dotenv import load_dotenv
+from openai import AsyncOpenAI
+
+load_dotenv()                                   # Reads OPENAI_API_KEY automatically
+
+# Create ONCE inside FastAPI lifespan (1.1.07) — reuses warm TLS sockets across requests!
+# Set max_retries=0 whenever tenacity (1.1.03) or LiteLLM Router (1.2.04) owns retries!
+client = AsyncOpenAI(
+    max_retries=2,                              # Default=2 (3 total tries); set 0 if outer retry exists!
+    timeout=httpx.Timeout(30.0, connect=5.0),   # Explicit connect + read timeouts
+)
+# On FastAPI shutdown: await client.close()
+```
 
 ---
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.2 The Responses API (Primary OpenAI Interface)}}$ (`🟢 Core`)
 
 ```python
-from dotenv import load_dotenv
-from openai import OpenAI
+from pydantic import BaseModel
 
-load_dotenv()
-client = OpenAI()                               # Reads OPENAI_API_KEY automatically
+async def ask_responses(prompt: str) -> tuple[str, int]:
+    resp = await client.responses.create(
+        model="gpt-4.1",                        # Or "gpt-4o-mini" for fast, low-cost tasks
+        instructions="You are a concise AI tutor.",
+        input=prompt,
+        temperature=0.2,                        # 0.0 (repeatable) ... 2.0 (very creative)
+        max_output_tokens=200,                  # Hard output cap (cost & latency brake!)
+        store=False,                            # Privacy: don't retain prompt on OpenAI servers
+    )
+    return resp.output_text, resp.usage.total_tokens
 
-response = client.responses.create(
-    model="gpt-4.1",                            # Or "gpt-4o-mini" for fast/cheap tasks
-    instructions="You are a concise AI tutor.", # Standing system-level guidance
-    input="Explain what an API is in one sentence.",
-    temperature=0.2,                            # 0 = deterministic ... 2.0 = very creative
-    max_output_tokens=200,                      # Cap reply length (cost & latency brake!)
-    store=False,                                # Privacy: don't retain prompt on OpenAI servers
-)
-print(response.output_text)                     # Clean convenience accessor (~90% of uses!)
+# 1. Native Structured Outputs on Responses API (NOTE param name: `text_format=`!)
+class UserProfile(BaseModel):
+    name: str
+    age: int
+
+async def parse_profile_responses(text: str) -> UserProfile:
+    parsed = await client.responses.parse(
+        model="gpt-4o-mini",
+        instructions="Extract the user's name and age.",
+        input=text,
+        text_format=UserProfile,                # ✅ Responses API uses `text_format=` (NOT response_format!)
+        temperature=0,
+        store=False,
+    )
+    return parsed.output_parsed                 # Validated `UserProfile` instance!
+
+# 2. Multimodal Vision Input (image URL or `data:image/png;base64,...`):
+# vision = await client.responses.create(
+#     model="gpt-4.1",
+#     input=[{"role": "user", "content": [
+#         {"type": "input_text",  "text": "What Q3 trend does this chart show?"},
+#         {"type": "input_image", "image_url": "https://example.com/chart.png"},
+#     ]}],
+# )
+
+# 3. Optional Server-Side Thread Memory (requires store=True):
+# turn2 = await client.responses.create(model="gpt-4.1", previous_response_id=resp.id, input="Give an example.")
 ```
-
-* **Three ways to read the result:** `response.output_text` (plain answer string), `response.output` (full structured list of text & tool-call items), and `response.usage` (token counts).
-* **Multimodal (Vision) Input:** Pass a list containing typed `input_text` and `input_image` (image URL or `data:image/jpeg;base64,...` bytes encoded as text) instead of a plain string:
-  ```python
-  vision_resp = client.responses.create(
-      model="gpt-4.1",
-      input=[{"role": "user", "content": [
-          {"type": "input_text",  "text": "What chart trend is shown here?"},
-          {"type": "input_image", "image_url": "https://example.com/chart.png"},
-      ]}],
-  )
-  ```
-* **Built-In Thread Memory (`previous_response_id`):** When `store=True` (default), continue a conversation **without manually resending history** by passing `previous_response_id=response.id`! *(Remember: for strict zero-retention privacy, set `store=False` and manage conversation history in your own database instead!)*
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.3 The Chat Completions API (Portable Industry Format)}}$ (`🟢 Core`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.3 The Chat Completions API (Universal Portable Format)}}$ (`🟢 Core`)
 
-Still fully supported and the **exact format copied by Azure OpenAI, Ollama, vLLM, and LiteLLM**:
+Still fully supported—and the **exact format spoken by Azure OpenAI (`03`), LiteLLM (`04`), Ollama (`05`), and vLLM (`07`)**:
 
 ```python
-completion = client.chat.completions.create(
-    model="gpt-4o-mini",
-    messages=[
-        {"role": "developer", "content": "You are a concise AI tutor."},  # "developer" = modern "system"
-        {"role": "user",      "content": "Explain what an API is in one sentence."},
-    ],
-    temperature=0.2,
-    max_tokens=200,                             # Note name: `max_tokens` (vs. `max_output_tokens`)!
-    stop=["\n\n"],                              # Optional: halt immediately if two newlines appear
-    seed=42,                                    # Best-effort repeatability on identical requests
-)
+async def ask_chat_completions(prompt: str) -> tuple[str, int]:
+    comp = await client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "developer", "content": "You are a concise AI tutor."},  # "developer" = modern "system"
+            {"role": "user",      "content": prompt},
+        ],
+        temperature=0.2,
+        max_tokens=200,                         # NOTE name: `max_tokens` (vs `max_output_tokens`!)
+        seed=42,                                # Best-effort repeatability
+    )
+    choice = comp.choices[0]
+    if choice.finish_reason == "length":        # Catch silent truncation at max_tokens!
+        print("[Warning] Reply truncated at max_tokens!")
+    return choice.message.content or "", comp.usage.total_tokens
 
-msg = completion.choices[0].message
-print("Reply :", msg.content)
-print("Reason:", completion.choices[0].finish_reason)  # "stop" | "length" (cut off!) | "tool_calls"
+# Native Structured Outputs on Chat Completions uses `response_format=`:
+# parsed = await client.chat.completions.parse(model="gpt-4o-mini", messages=[...], response_format=UserProfile)
+# profile = parsed.choices[0].message.parsed
 ```
-
-* **⚠️ Silent Truncation Check:** If `finish_reason == "length"`, the model hit `max_tokens` and chopped off mid-sentence—raise your limit or summarize!
-* **⚠️ Reasoning Model Trap (`o3` / `o3-mini`):** Reasoning models spend hidden internal thinking tokens (`0.0.12`) and **reject `temperature` and `top_p`** with a `400 BadRequestError`—omit sampling dials when calling `o3` models!
-
-#### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Mini-Reference: Responses API vs. Chat Completions}}$
-* **Responses API (`client.responses.create`)**: Use for **new OpenAI-only code** wanting `output_text`, cleaner `instructions=`, multimodal simplicity, or server-side `previous_response_id` state. *(Gotcha: OpenAI-specific—other providers don't support it natively!)*
-* **Chat Completions (`client.chat.completions.create`)**: Use whenever **portability across providers (`LiteLLM`, `Ollama`, `Azure`)** matters or you manage conversation state in your own DB! *(Gotcha: `max_tokens` vs. `max_output_tokens`, and `.choices[0].message.content` nesting.)*
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.4}}$ `AsyncOpenAI` $\large\color{#BF360C}{\textsf{Inside FastAPI}}$ (`🟢 Core`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.4 Streaming Tokens Live and Tracking Exact Usage}}$ (`🟢 Core`)
 
-Never call synchronous `OpenAI()` inside an `async def` FastAPI endpoint (`Module 1.1` Lesson 01—it freezes the entire event loop!). Use **`AsyncOpenAI`** and **`await`**:
+Notice the **two critical streaming differences** between Responses API and Chat Completions so you never crash or miss billing tokens:
 
 ```python
-import asyncio
-from openai import AsyncOpenAI
+# 1. Responses API streaming (NO stream_options needed — usage arrives natively on response.completed!)
+async def stream_responses(prompt: str):
+    stream = await client.responses.create(
+        model="gpt-4o-mini",
+        input=prompt,
+        stream=True,                            # Do NOT pass stream_options= here (Raises TypeError!)
+    )
+    async for event in stream:
+        if event.type == "response.output_text.delta":   # Safely ignores non-text metadata events!
+            yield event.delta
+        elif event.type == "response.completed":
+            usage = event.response.usage                 # Exact input + output + total tokens!
+            print(f"\n[Responses Usage] total={usage.total_tokens}")
 
-async_client = AsyncOpenAI()                    # Share ONE instance via `lifespan` (1.1.07)!
+# 2. Chat Completions streaming (MUST pass stream_options AND guard for empty trailing `chunk.choices`!)
+async def stream_chat_completions(messages: list[dict]):
+    stream = await client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=messages,
+        stream=True,
+        stream_options={"include_usage": True},          # REQUIRED for usage during Chat Completions stream!
+    )
+    async for chunk in stream:
+        # ✅ CRITICAL GUARD: the final usage chunk has `chunk.choices == []` (empty list)!
+        if chunk.choices and chunk.choices[0].delta.content:
+            yield chunk.choices[0].delta.content
+        if chunk.usage:                                  # Arrives on that trailing chunk!
+            print(f"\n[Chat Completions Usage] total={chunk.usage.total_tokens}")
+```
 
-async def ask_concurrent(prompts: list[str]) -> list[str]:
-    tasks = [
-        async_client.responses.create(model="gpt-4o-mini", input=p, max_output_tokens=100)
-        for p in prompts
-    ]
-    responses = await asyncio.gather(*tasks)    # Overlaps all waits concurrently!
-    return [r.output_text for r in responses]
+```diff
+- ❌ TWO CRASHING STREAMING BUGS:
+- # Bug 1: Passing Chat Completions `stream_options` to `responses.create(...)` -> TypeError!
+- # Bug 2: Reading `chunk.choices[0]` unconditionally with `include_usage=True` -> IndexError on final chunk!
+
++ ✅ CRASH-FREE STREAMING + EXACT BILLING:
++ # Responses API:    no stream_options; read `event.response.usage` on `event.type == "response.completed"`
++ # Chat Completions: `stream_options={"include_usage": True}` + guard `if chunk.choices:` before `[0]`!
 ```
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.5 Streaming Deltas (Plugging Into SSE)}}$ (`🟢 Core`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.5 Reasoning Models (o3 and o3-mini) Parameter Rules}}$ (`🟡 Occasional`)
 
-Each API formats streamed events slightly differently—always check the **event type** or guard for `None` before forwarding chunks to FastAPI's `StreamingResponse` (`1.1.04` & `1.1.11`):
+Dedicated reasoning models (`o3`, `o3-mini`) spend hidden thinking tokens before writing visible text (`0.0.12`, `1.3.04`) and reject classic sampling dials:
+* **Omit `temperature` and `top_p`** (passing `temperature=0` raises `400 BadRequestError`!).
+* Use **`max_completion_tokens`** (Chat Completions) or **`max_output_tokens`** (Responses API) with generous headroom (`2048–8192`) so hidden thinking tokens don't starve visible output!
+* Control depth with **`reasoning_effort="low" | "medium" | "high"`** (Chat Completions) or **`reasoning={"effort": "medium"}`** (Responses API).
 
 ```python
-# 1. Responses API streaming (check event.type explicitly!)
-stream = await async_client.responses.create(
-    model="gpt-4o-mini", input="Write a haiku about Python.", stream=True
-)
-async for event in stream:
-    if event.type == "response.output_text.delta":   # Ignores non-text metadata events cleanly!
-        print(event.delta, end="", flush=True)       # In FastAPI: yield f"data: {event.delta}\n\n"
-
-# 2. Chat Completions streaming (also requests final usage count!)
-cc_stream = await async_client.chat.completions.create(
-    model="gpt-4o-mini",
-    messages=[{"role": "user", "content": "Write a haiku about Python."}],
-    stream=True,
-    stream_options={"include_usage": True},          # Without this, usage is None while streaming!
-)
-async for chunk in cc_stream:
-    if chunk.choices and chunk.choices[0].delta.content:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-    if chunk.usage:                                  # Arrives on the final trailing chunk!
-        print(f"\n[Tokens billed: {chunk.usage.total_tokens}]")
+async def ask_reasoning(prompt: str) -> str:
+    comp = await client.chat.completions.create(
+        model="o3-mini",
+        messages=[{"role": "user", "content": prompt}],
+        max_completion_tokens=4096,             # Covers hidden thinking + visible answer!
+        reasoning_effort="medium",              # Omit `temperature`!
+    )
+    return comp.choices[0].message.content or ""
 ```
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.6 Token Usage Tracking (Including Streaming Usage!)}}$ (`🟢 Core`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.6 The Batch API (50 Percent Cost Reduction for Bulk Jobs)}}$ (`🟡 Occasional`)
 
-```python
-# Non-streaming Responses API usage:
-# response.usage.input_tokens, response.usage.output_tokens, response.usage.total_tokens
-
-# Non-streaming Chat Completions usage:
-# completion.usage.prompt_tokens, completion.usage.completion_tokens, completion.usage.total_tokens
-```
-
-> **⚠️ Silent Cost-Blindness Trap:** In Chat Completions with `stream=True`, `chunk.usage` is **`None` on every chunk** unless you explicitly pass **`stream_options={"include_usage": True}`**—leaving your gateway's `/usage` ledger silently logging `0` tokens on streamed requests!
-
----
-
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.7 The Batch API (50 Percent Cost Reduction for Bulk Work)}}$ (`🟡 Occasional`)
-
-Processing **50,000 support tickets or product descriptions overnight**? Don't fire 50,000 real-time calls at full price! OpenAI's **Batch API** executes asynchronous jobs within ~24 hours at a **~50% discount** with separate high rate limits.
-
-Write requests to a **`JSONL` (JSON Lines)** file—plain text with **one complete JSON request per line**:
+Processing 50,000 support tickets or product descriptions overnight? Upload a **JSONL** file (one JSON request per line) to the **Batch API** for ~24-hour asynchronous execution at **~50% lower cost** with separate high rate limits:
 
 ```python
 import json
 from openai import OpenAI
 
-client = OpenAI()
+sync_client = OpenAI()
 
-# 1. Write bulk requests into a .jsonl file (one JSON object per line)
-batch_rows = [
+# 1. Write bulk requests into a .jsonl file (1 complete JSON object per line)
+rows = [
     {
         "custom_id": f"ticket-{i}",
         "method": "POST",
@@ -250,43 +276,43 @@ batch_rows = [
     for i in range(1, 4)
 ]
 with open("bulk_jobs.jsonl", "w", encoding="utf-8") as f:
-    for row in batch_rows:
+    for row in rows:
         f.write(json.dumps(row) + "\n")
 
-# 2. Upload file and launch async 50%-off batch job (poll batch.status later!)
-uploaded = client.files.create(file=open("bulk_jobs.jsonl", "rb"), purpose="batch")
-batch_job = client.batches.create(
+# 2. Upload file and submit 50%-off async batch job (poll batch.status later!)
+with open("bulk_jobs.jsonl", "rb") as f:
+    uploaded = sync_client.files.create(file=f, purpose="batch")
+
+batch = sync_client.batches.create(
     input_file_id=uploaded.id,
     endpoint="/v1/chat/completions",
     completion_window="24h",
 )
-print("Batch ID:", batch_job.id, "| Status:", batch_job.status)
+print("Batch ID:", batch.id, "| Status:", batch.status)
 ```
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.8 Built-In SDK Retries and Typed Errors}}$ (`🟢 Core`)
-
-The OpenAI SDK automatically retries `429`, `5xx`, and timeouts **twice** by default (`max_retries=2`), and raises clean typed exceptions you can catch directly in your FastAPI handlers (`1.1.03`):
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.7 Built-In SDK Retries and Typed Errors}}$ (`🟢 Core`)
 
 ```python
 import openai
 
 try:
-    resp = await async_client.responses.create(model="gpt-4o-mini", input="Hello", timeout=15.0)
-except openai.RateLimitError:            # HTTP 429 — trigger backup provider (Lesson 04!)
+    reply, tokens = await ask_responses("Hello!")
+except openai.RateLimitError:                   # HTTP 429 -> route to backup provider (Lesson 04!)
     pass
-except openai.APITimeoutError:           # Exceeded 15s timeout
+except openai.APITimeoutError:                  # Exceeded httpx timeout -> return clean 504/503 (1.1.03)
     pass
-except openai.AuthenticationError:       # HTTP 401 — wrong/missing OPENAI_API_KEY
+except openai.AuthenticationError:              # HTTP 401 -> bad/missing OPENAI_API_KEY
     pass
-except openai.APIStatusError as err:     # Any other HTTP 4xx/5xx error
-    print("Status:", err.status_code)
+except openai.APIStatusError as err:            # Any other HTTP 4xx/5xx error
+    print("Provider HTTP status:", err.status_code)
 ```
 
 > [!NOTE]
-> ### $\color{#0D47A1}{\textsf{Under the Hood: What the SDK Builds for You}}$
-> Every `.create()` call validates parameters, serializes JSON, attaches your `Bearer` auth header, POSTs over an internal **`httpx`** connection pool (reusing TCP/TLS connections cleanly across calls!), parses the reply into typed **Pydantic objects** (giving you full IDE autocomplete!), and switches seamlessly to an async SSE parser when `stream=True`.
+> ### $\color{#0D47A1}{\textsf{Under the Hood: What the SDK Manages for You}}$
+> Every `.create()` / `.parse()` call validates arguments, serializes JSON, attaches `Authorization: Bearer <key>`, sends requests through an internal pooled **`httpx`** client (reusing warm TCP/TLS connections), deserializes responses into typed **Pydantic models**, and switches cleanly into an async SSE parser when `stream=True`.
 
 ---
 
@@ -294,15 +320,16 @@ except openai.APIStatusError as err:     # Any other HTTP 4xx/5xx error
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Drop-In Upgrade for `1.1.11`:** Replacing `MockStreamingLLM` inside your FastAPI gateway (`lifespan` + `StreamingResponse`) takes 5 lines of `AsyncOpenAI` code—immediately supporting real user traffic concurrently!
-* $\color{#00897B}\bullet$ **Half-Price Nightly Pipelines:** Architects routinely split workloads into **real-time interactive** (`AsyncOpenAI` + streaming) vs. **overnight bulk indexing/evaluation** (`Batch API` at 50% off!).
+* $\color{#0288D1}\bullet$ **Drop-In Upgrade for `1.1.11 Milestone`:** Replace `MockStreamingLLM.stream_reply()` with `stream_responses()` inside `lifespan`—your FastAPI SSE gateway immediately streams real OpenAI tokens with exact per-user billing!
+* $\color{#00897B}\bullet$ **Half-Price Nightly Workloads:** Real teams run interactive user chat via `AsyncOpenAI` + streaming while sending overnight bulk classification/evals through the **Batch API (50% off)**.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Anthropic Claude (`AsyncAnthropic`, Adaptive Thinking & Prompt Caching)** → next lesson (`02 Anthropic Claude SDK`)
-> * $\color{#0288D1}\bullet$ **Enterprise Azure OpenAI (`AsyncAzureOpenAI`, Entra ID & Content Filters)** → `03 Azure OpenAI`
-> * $\color{#0288D1}\bullet$ **Multi-provider failover routers (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
-> * $\color{#0288D1}\bullet$ **Full tool-calling loops (`tools=`) & Structured Pydantic parsing (`.parse()` / `responses.parse()`)** → `06 Tool and Function Calling` & `Module 1.3 (01)`
+> * $\color{#0288D1}\bullet$ **Anthropic Claude (`AsyncAnthropic`, Thinking blocks, Vision & Prompt Caching)** → next lesson (`02 Anthropic Claude SDK`)
+> * $\color{#0288D1}\bullet$ **Azure OpenAI (`AsyncAzureOpenAI`, deployments & Entra ID)** → `03 Azure OpenAI`
+> * $\color{#0288D1}\bullet$ **Multi-provider failover routing (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
+> * $\color{#0288D1}\bullet$ **Full multi-round tool loops & multi-provider `instructor` structured outputs** → `06 Tool Calling` & `Module 1.3 (01)`
+> * $\color{#0288D1}\bullet$ **OpenAI Embeddings API (`embeddings.create`) & Vector Search** → `Phase 2` (`2.1.04`)
 
 ---
 
@@ -310,12 +337,12 @@ except openai.APIStatusError as err:     # Any other HTTP 4xx/5xx error
 
 ## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
 
-| $\color{#4A148C}\textsf{\textbf{Decision}}$ | $\color{#0D47A1}\textsf{\textbf{Options}}$ | $\color{#1B5E20}\textsf{\textbf{Which to Pick and Why}}$ |
-| :--- | :--- | :--- |
-| **Endpoint Family** | **Responses API** vs. **Chat Completions** | **Responses API** for new OpenAI-only apps (`output_text`, server thread state) · **Chat Completions** for cross-provider portability (`LiteLLM`, `Ollama`, `Azure`). |
-| **Client Class** | `OpenAI()` vs. **`AsyncOpenAI()`** | Always **`AsyncOpenAI()`** inside FastAPI (`await`); sync `OpenAI()` only for tiny CLI scripts. |
-| **Delivery Mode** | `stream=False` vs. **`stream=True`** | **`stream=True`** for user-facing chat (low TTFT) · **`stream=False`** for JSON extraction / classification. |
-| **Execution Tier** | **Standard API** vs. **Batch API** | **Standard** for interactive replies · **Batch API** for non-urgent bulk jobs (~24h turnaround, **~50% cheaper!**). |
+| $\color{#4A148C}\textsf{\textbf{Decision}}$ | $\color{#00C853}\textsf{\textbf{Production Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Options}}$ | $\color{#1B5E20}\textsf{\textbf{Which to Pick and Why}}$ |
+| :--- | :---: | :--- | :--- |
+| **API Surface** | `🟢 Core (Daily)` | **Responses API** vs. **Chat Completions** | **Responses API** for new OpenAI-native apps (`.output_text`, `text_format=`, native streaming usage) · **Chat Completions** for cross-provider portability (`LiteLLM`, `Azure`, `Ollama`). |
+| **Client Class** | `🟢 Core (Daily)` | **`AsyncOpenAI`** vs. `OpenAI` | Always **`AsyncOpenAI`** inside FastAPI (`await`); sync `OpenAI` only for short batch/CLI scripts. |
+| **Execution Tier** | `🟡 Occasional` | **Real-Time API** vs. **Batch API** | **Real-Time** for interactive UX · **Batch API (JSONL)** for non-urgent bulk jobs (~24h turnaround, **~50% cheaper**!). |
+| **Retry Owner** | `🟢 Core (Daily)` | SDK `max_retries=2` vs. **`max_retries=0`** | Keep default `2` when calling OpenAI directly; set **`max_retries=0`** whenever `tenacity` or LiteLLM Router owns retries (`1.1.03`)! |
 
 ---
 
@@ -325,11 +352,11 @@ except openai.APIStatusError as err:     # Any other HTTP 4xx/5xx error
 
 | $\color{#C2185B}\textsf{\textbf{What You See / Silent Trap}}$ | $\color{#BF360C}\textsf{\textbf{Root Cause}}$ | $\color{#1B5E20}\textsf{\textbf{Fix}}$ |
 | :--- | :--- | :--- |
-| **Streamed Chat Completions return `usage = None` everywhere!** *(Silent Trap!)* | Forgot **`stream_options={"include_usage": True}`** on `stream=True`. | Pass `stream_options={"include_usage": True}` and read `chunk.usage` on the final chunk! |
-| **`BadRequestError: Unsupported parameter: 'temperature'`** | Passed `temperature` or `top_p` to a reasoning model (`o3` / `o3-mini`). | Omit `temperature` / `top_p` when routing to `o3`-series reasoning models. |
-| **Sensitive user prompts retained on OpenAI servers unexpectedly** *(Privacy Trap!)* | Used Responses API default `store=True` on regulated PII/medical prompts. | Pass **`store=False`** (or use Azure OpenAI / local models) when zero retention is required! |
-| **Streamed Responses API prints raw partial tool JSON or crashes** | Used blind `getattr(event, "delta", "")` without checking event type. | Filter strictly for **`if event.type == "response.output_text.delta":`**. |
-| `RuntimeWarning: coroutine ... was never awaited` | Used `AsyncOpenAI()` without **`await`**. | Always write `await async_client.responses.create(...)`. |
+| **`TypeError: unexpected keyword argument 'response_format'` / `'stream_options'`** | Passed Chat Completions parameters into `client.responses.parse()` or `responses.create()`! | Responses API uses **`text_format=`** and returns `event.response.usage` natively (no `stream_options`!). |
+| **`IndexError: list index out of range` at end of Chat Completions stream** | Accessed `chunk.choices[0]` unconditionally when `include_usage=True` sent a final chunk with `choices == []`! | Guard with **`if chunk.choices and chunk.choices[0].delta.content:`** and check `if chunk.usage:` separately! |
+| **Streamed Chat Completions log `0` tokens everywhere!** *(Silent Trap!)* | Omitted `stream_options={"include_usage": True}` on `stream=True`. | Always pass `stream_options={"include_usage": True}` on Chat Completions streams. |
+| **`400 BadRequestError` on `o3` / `o3-mini`** | Passed `temperature=0` or `max_tokens` to a reasoning model. | Omit `temperature`, use **`max_completion_tokens`** (`>= 2048`) and `reasoning_effort`. |
+| **Sensitive prompts stored on OpenAI servers unexpectedly** *(Privacy Trap!)* | Left Responses API default `store=True` enabled on regulated data. | Pass **`store=False`** (or use Azure OpenAI / Ollama) when zero retention is required! |
 
 ---
 
@@ -338,31 +365,33 @@ except openai.APIStatusError as err:     # Any other HTTP 4xx/5xx error
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 ```python
+import httpx
 from openai import AsyncOpenAI
-client = AsyncOpenAI()                           # Use in FastAPI lifespan!
 
-# 1. Responses API (modern OpenAI primary):
-r = await client.responses.create(
-    model="gpt-4.1", instructions="...", input="...",
-    temperature=0.2, max_output_tokens=300, store=False,
-)
-text, tokens = r.output_text, r.usage.total_tokens
+client = AsyncOpenAI(max_retries=2, timeout=httpx.Timeout(30.0, connect=5.0))
 
-# 2. Chat Completions (universal format) + Streaming with usage:
+# 1. Responses API (OpenAI primary — `.output_text`, `text_format=`, `store=False`):
+r = await client.responses.create(model="gpt-4.1", instructions="...", input="...", max_output_tokens=200, store=False)
+# Parse: await client.responses.parse(model="gpt-4o-mini", input="...", text_format=MyModel)
+# Stream: event.type == "response.output_text.delta" -> event.delta | "response.completed" -> event.response.usage
+
+# 2. Chat Completions (universal portable format):
 stream = await client.chat.completions.create(
     model="gpt-4o-mini",
     messages=[{"role": "developer", "content": "..."}, {"role": "user", "content": "..."}],
     stream=True, stream_options={"include_usage": True},
 )
-# async for chunk in stream: delta = chunk.choices[0].delta.content
+# async for chunk in stream:
+#     if chunk.choices and chunk.choices[0].delta.content: yield chunk.choices[0].delta.content
+#     if chunk.usage: log(chunk.usage.total_tokens)
 ```
 
-* $\color{#2E7D32}\bullet$ **Responses** = `instructions` / `input` / `max_output_tokens` → `.output_text` · **Chat Completions** = `messages` / `max_tokens` → `.choices[0].message.content`.
-* $\color{#2E7D32}\bullet$ **Bulk overnight jobs?** Use **Batch API (`JSONL`)** for **~50% cost savings**!
+* $\color{#2E7D32}\bullet$ **Responses** = `instructions` / `input` / `max_output_tokens` / `text_format` → `.output_text` · **Chat Completions** = `messages` / `max_tokens` / `response_format` → `.choices[0].message.content`.
+* $\color{#2E7D32}\bullet$ **Bulk overnight jobs?** Upload JSONL to **Batch API** for **~50% savings**!
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
-> *"Compare OpenAI's Responses API vs. Chat Completions API—and how do you cut bulk inference cost by 50%?"* → The **Responses API** (`client.responses.create`) is OpenAI's primary interface with cleaner `instructions`/`input`/`.output_text`, built-in multimodal inputs, and optional server-side thread state (`previous_response_id`, or `store=False` for zero retention). **Chat Completions** remains supported and is the portable industry format shared by Azure, Ollama, vLLM, and LiteLLM. For non-urgent bulk workloads, upload a **JSONL** file to the **Batch API** (`client.batches.create`) for ~24h async completion at **~50% lower cost**.
+> *"Compare OpenAI's Responses API vs. Chat Completions API—and how do you safely capture token usage while streaming?"* → **Responses API** is OpenAI's newer primary endpoint with cleaner `instructions`/`input`/`.output_text`, `text_format=` structured parsing, multimodal blocks, and optional server-side `previous_response_id` state (set `store=False` for zero retention). **Chat Completions** remains the portable format shared across Azure, LiteLLM, Ollama, and vLLM. While streaming, Responses emits `event.response.usage` natively on `response.completed`, whereas Chat Completions requires **`stream_options={"include_usage": True}`** and guarding `if chunk.choices:` because the trailing usage chunk has an empty `choices` list.
 
 ---
 
@@ -370,24 +399,24 @@ stream = await client.chat.completions.create(
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
 
-1. **API Shape Check:** In the **Responses API**, where do you put standing system instructions and where do you read the reply text—and what are their equivalents in **Chat Completions**?
-2. **Streaming Usage Trap:** You switch your FastAPI gateway's Chat Completions call to `stream=True`, and suddenly every request records `0` tokens in your billing dashboard! **Which single parameter was missing on `create(...)`, and which chunk holds the usage count?**
+1. **Streaming Crash Spotter:** You enable `stream_options={"include_usage": True}` on `client.chat.completions.create(..., stream=True)`. Your loop writes `delta = chunk.choices[0].delta.content` and crashes on the very last chunk with **`IndexError: list index out of range`**! **Why did it crash, and what 1-line guard fixes it?**
+2. **API Comparison Check:** You migrate a structured extraction call from `client.chat.completions.parse(..., response_format=User)` to `client.responses.parse(...)`, and also route a hard reasoning step to `o3-mini` with `temperature=0`. **What two parameter errors occur immediately?**
 
 <details>
 <summary><b>🔍 Click to Reveal the Answer</b></summary>
 
 <br/>
 
-### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Responses API vs. Chat Completions Equivalents}}$
-* $\color{#2E7D32}\bullet$ **Responses API:** Standing instructions go in top-level **`instructions=`**, and the reply text is directly at **`response.output_text`** (with output limit `max_output_tokens=`).
-* $\color{#0288D1}\bullet$ **Chat Completions:** Standing instructions go inside `messages` with **`"role": "developer"`** (or `"system"`), and the reply text lives at **`completion.choices[0].message.content`** (with output limit `max_tokens=`).
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing the Trailing Usage Chunk IndexError}}$
+* $\color{#D32F2F}\bullet$ When `stream_options={"include_usage": True}` is set, OpenAI sends one extra **trailing chunk** after text finishes carrying `chunk.usage`—and that final chunk has **`chunk.choices == []` (empty list)**, so indexing `chunk.choices[0]` crashes!
+* $\color{#2E7D32}\bullet$ **Fix:** Always guard with **`if chunk.choices and chunk.choices[0].delta.content:`** and read **`if chunk.usage:`** separately!
 
-### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Fixing Zero Token Usage During Streaming}}$
-* $\color{#D32F2F}\bullet$ Missing parameter: **`stream_options={"include_usage": True}`**!
-* $\color{#2E7D32}\bullet$ Without it, Chat Completions streams set `chunk.usage = None` on every single chunk. When enabled, OpenAI sends one final trailing chunk carrying `chunk.usage.total_tokens` so your `BackgroundTasks` logger records exact spend!
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Parameter Fixes for Responses Parse and o3-mini}}$
+* $\color{#0288D1}\bullet$ **`responses.parse`:** Change `response_format=User` to **`text_format=User`** (and read `resp.output_parsed`).
+* $\color{#2E7D32}\bullet$ **`o3-mini`:** Omit `temperature=0` (reasoning models reject custom temperature!), pass generous **`max_completion_tokens`** (e.g., `4096`), and control depth with **`reasoning_effort`**!
 
 ---
 
-🎉 **Lesson Complete!** You now master production **OpenAI** calls—next, let's examine OpenAI's biggest competitor (**Anthropic Claude**), including **Adaptive Thinking**, **Prompt Caching (`1.25×` write vs. `0.1×` read cost trap!)**, and **Base64 Vision**: continue to [02 Anthropic Claude SDK →](02%20Anthropic%20Claude%20SDK.md)
+🎉 **Lesson Complete!** You now master production **OpenAI** calls—next, let's examine OpenAI's biggest competitor (**Anthropic Claude**), including `.stream()`, **Extended/Adaptive Thinking**, **Base64 Vision**, **Tool Use**, and **Prompt Caching**: continue to [02 Anthropic Claude SDK →](02%20Anthropic%20Claude%20SDK.md)
 
 </details>

@@ -15,13 +15,13 @@
 
 > [!IMPORTANT]
 > ### $\color{#512DA8}{\textsf{The Problem}}$
-> In `01`, you upgraded OpenAI calls to async production code. Yet real enterprise AI teams never depend on a single vendor—**Anthropic's Claude** is named alongside OpenAI in **~90% of AI job postings**, prized for coding, long context (`200K+` tokens), and careful instruction following. Copy-pasting OpenAI code straight onto Anthropic breaks immediately because Claude uses a different "intake form," mixes **thinking blocks** ahead of **text blocks**, caps `temperature` at `1.0`, and bills prompt-cache writes at `1.25×`!
+> In `01`, you wired real OpenAI calls (`AsyncOpenAI`) into your async FastAPI gateway. Yet production AI teams never gamble uptime on a single vendor—**Anthropic's Claude** appears alongside OpenAI in **~90% of AI job postings**, prized for coding, careful instruction following, and a 200K-token context window. Copy-pasting OpenAI code straight onto Anthropic crashes immediately: Claude requires **`max_tokens`**, moves **`system=`** out of `messages`, caps `temperature` at **`1.0`**, mixes **`ThinkingBlock`** items ahead of **`TextBlock`** items, and bills prompt-cache writes at **`1.25×`**!
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.3` (3 core Claude vs. OpenAI differences), `Module 1.1` (`Async` FastAPI + streaming), and `01 OpenAI SDK`.
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `04 LiteLLM` (which automatically translates between Claude and OpenAI formats!), `06 Tool Calling`, and `Phase 4.4.03` Token Optimization.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Knowing Claude's **`AsyncAnthropic`** streaming context manager, **Extended / Adaptive Thinking**, **Base64 Vision blocks**, and **Prompt Caching (`~90%` read discount)** lets you build dual-provider gateways with real resilience and massive cost savings!
+> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.3` (3 core Claude vs. OpenAI differences), `Module 1.1` (async FastAPI + SSE streaming), and `01 OpenAI SDK`.
+> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `04 LiteLLM Router` (automatic failover between OpenAI & Claude), `06 Tool Calling`, `Module 1.3 (01)` (Anthropic tool-use structured outputs), and `Phase 4.4` Token Optimisation.
+> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Mastering **`AsyncAnthropic`**, **`.stream()`**, **Extended / Adaptive Thinking**, **Base64 Vision**, **Tool Use**, and **Prompt Caching (~90% read discount)** lets you build resilient multi-provider gateways and slash long-system-prompt bills!
 
 ---
 
@@ -31,15 +31,15 @@
 
 | $\color{#4A148C}\textsf{\textbf{Term}}$ | $\color{#00695C}\textsf{\textbf{One-Line Meaning}}$ |
 | :--- | :--- |
-| **`AsyncAnthropic`** | The async Anthropic client (`pip install anthropic`) used inside FastAPI for `await`-able Claude calls. |
-| **`Messages API`** | Claude's core generation endpoint (`client.messages.create(...)`). |
-| $\color{#0D47A1}\mathbf{Content\space Block}$ | Claude's reply is a **list of typed blocks** (e.g., `ThinkingBlock`, `TextBlock`, `ToolUseBlock`) instead of one flat string. |
+| **`AsyncAnthropic`** | Anthropic's official **async** Python client (`pip install anthropic`) built for `await` inside FastAPI. |
+| $\color{#0D47A1}\mathbf{Messages\space API}$ | Claude's core generation endpoint (`client.messages.create(...)` and `client.messages.stream(...)`). |
+| $\color{#0D47A1}\mathbf{Content\space Block}$ | Claude's reply is a **list of typed blocks** (`ThinkingBlock`, `TextBlock`, `ToolUseBlock`), not one flat string. |
 | **`stop_reason`** | Why Claude stopped writing: `"end_turn"`, `"max_tokens"` (cut off!), `"stop_sequence"`, or `"tool_use"`. |
-| $\color{#4A148C}\mathbf{Extended\space /\space Adaptive\space Thinking}$ | Mode letting Claude write hidden step-by-step reasoning inside a `ThinkingBlock` before answering hard problems. |
-| $\color{#00695C}\mathbf{Base64\space Image}$ | Converting raw binary image bytes (`.png`/`.jpg`) into safe printable ASCII text letters so they fit inside JSON. |
-| $\color{#2E7D32}\mathbf{Prompt\space Caching}$ | Marking a large, unchanging prompt prefix (`cache_control: ephemeral`) so repeat calls read it at **~90% off (`0.1×`)**. |
+| $\color{#4A148C}\mathbf{Extended\space /\space Adaptive\space Thinking}$ | Reasoning modes letting Claude emit internal thinking steps inside a `ThinkingBlock` before answering hard problems. |
+| $\color{#00695C}\mathbf{Base64\space Image}$ | Converting raw binary image bytes (`.png`/`.jpg`) into printable ASCII text so they travel cleanly inside JSON. |
+| $\color{#2E7D32}\mathbf{Prompt\space Caching}$ | Marking a large, unchanging prompt prefix (`cache_control: {"type": "ephemeral"}`) so repeat calls read it at **~90% off (`0.10×`)**. |
 
-*(Anything unfamiliar? Check the shared [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain-English%20Glossary.md).)*
+*(Anything unfamiliar? Check the shared [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).)*
 
 ---
 
@@ -47,30 +47,28 @@
 
 ## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea}}$
 
-### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Analogy: Calling a Second Expert With a Slightly Different Intake Form}}$
+### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Analogy: A Second Specialist With a Stricter Intake Form}}$
 
-Calling Claude uses the exact same core idea as calling OpenAI—send instructions + conversation turns, get text back—except Claude hands you a **slightly stricter intake form** and returns a **stack of labelled cards**:
-1. **Strict length cap (`max_tokens`):** You *must* declare up front how long the answer is allowed to be.
-2. **Separate rules box (`system=`):** Standing rules go in a dedicated top-level box, not mixed into the chat transcript.
-3. **Stack of cards (`message.content`):** Instead of handing you one bare string, Claude hands you a list of cards—so a thinking card, a text answer card, and a tool-request card can arrive cleanly in one reply!
+Calling Claude uses the exact same core idea as OpenAI—send rules + conversation turns, receive tokens back—except Claude enforces a **slightly stricter intake form** and returns a **stack of labelled index cards**:
+1. **Mandatory length cap (`max_tokens`):** You *must* declare up front how long the reply may be.
+2. **Dedicated rules box (`system=`):** Standing instructions go in a top-level argument, never mixed into `messages`.
+3. **Stack of typed cards (`message.content`):** Instead of one flat string, Claude returns a list of cards—so a hidden thinking card, a text answer card, and a tool-call card stay cleanly separated!
 
 ```mermaid
 flowchart LR
-    IN["📥 Request<br/>system= + max_tokens= (Required!)<br/>+ messages=[...]"] --> CL["🟣 Anthropic Messages API"]
-    CL --> BL["🃏 List of Content Blocks (message.content)<br/>[ThinkingBlock? · TextBlock · ToolUseBlock?]"]
+    IN["📥 Request<br/>system= + max_tokens= (Required!)<br/>+ messages=[...]"] --> CL["🟣 Anthropic Messages API<br/>(AsyncAnthropic)"]
+    CL --> BL["🃏 Typed Content Blocks (message.content)<br/>[ThinkingBlock? · TextBlock · ToolUseBlock?]"]
     BL --> STOP["🏷️ message.stop_reason<br/>end_turn | max_tokens | tool_use"]
 
     style IN fill:#E1F5FE,stroke:#0288D1,color:#01579B
     style CL fill:#EDE7F6,stroke:#512DA8,color:#311B92
-    style BL fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
+    style BL fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
     style STOP fill:#FFF8E1,stroke:#F57F17,color:#E65100
 ```
 
 > [!IMPORTANT]
 > ### $\color{#512DA8}{\textsf{The "Aha!" Insight}}$
-> **Same core LLM concept as OpenAI, three structural differences:** **`max_tokens` is required**, **`system=` sits at top level**, and **replies arrive as a list of typed `content` blocks**!
-
-**The Old / Painful Way (Raw HTTP):** Without the SDK, you manually set `x-api-key` and `anthropic-version` headers on `POST /v1/messages` and parse mixed block arrays from raw JSON dictionaries by hand.
+> **Same async LLM concept as OpenAI, three structural differences:** **`max_tokens` is required**, **`system=` sits at top level**, and **replies arrive as a list of typed `content` blocks**!
 
 ---
 
@@ -80,228 +78,245 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`AsyncAnthropic`**, remembering the **3 SDK shape differences**, streaming via **`client.messages.stream(...)`**, filtering `b.type == "text"` safely, and caching large static prefixes (`cache_control`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Tasks):** Enabling **Extended / Adaptive Thinking** for tough multi-step logic, passing **Base64 Vision blocks**, and handling `stop_reason == "tool_use"`.
+> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`AsyncAnthropic`** inside `lifespan`, mastering the **3 differences vs. OpenAI**, filtering **`block.type == "text"`**, streaming cleanly via **`.stream()`** (`text_stream` + `get_final_message()`), and applying **Prompt Caching** on large static prefixes.
+> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Workloads):** Enabling **Extended / Adaptive Thinking** for hard logic, passing **Base64 Vision blocks**, and wiring native **Anthropic Tool Use** (`input_schema` + `tool_result`).
 > * $\color{#757575}\blacktriangleright$ **Reference Only (Rarely Tuned):** `top_k` sampling and custom `stop_sequences`.
 
 ---
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.1 Setup and the 3 Key Differences vs. OpenAI}}$ (`🟢 Core`)
 
+Install inside your `.venv` and store `ANTHROPIC_API_KEY=sk-ant-...` in `.env` (`1.1.07`):
 ```powershell
-pip install anthropic python-dotenv
+pip install anthropic httpx python-dotenv
 ```
-Put `ANTHROPIC_API_KEY=sk-ant-...` in your `.env` file (`01` / `Phase 0.1` Lesson 15):
 
 ```python
+import httpx
 from dotenv import load_dotenv
-from anthropic import Anthropic
+from anthropic import AsyncAnthropic
 
-load_dotenv()
-client = Anthropic()                               # Reads ANTHROPIC_API_KEY from env automatically
+load_dotenv()                                   # Reads ANTHROPIC_API_KEY automatically
 
-message = client.messages.create(
-    model="claude-sonnet-4-20250514",              # Always verify current model IDs in Anthropic docs
-    max_tokens=1024,                               # (1) REQUIRED by Anthropic!
-    system="You are a concise AI tutor.",          # (2) Top-level argument — NOT a message!
-    messages=[
-        {"role": "user", "content": "Explain what an API is in one sentence."}
-    ],
+# Share ONE client in FastAPI lifespan (1.1.07); set max_retries=0 when LiteLLM/tenacity retries!
+client = AsyncAnthropic(
+    max_retries=2,
+    timeout=httpx.Timeout(30.0, connect=5.0),
 )
 
-print(message.content[0].text)                     # (3) Reply is a LIST of blocks!
+async def ask_claude(prompt: str) -> str:
+    msg = await client.messages.create(
+        model="claude-sonnet-4-20250514",       # Always verify current IDs in Anthropic docs
+        max_tokens=1024,                        # (1) REQUIRED by Anthropic!
+        system="You are a concise AI tutor.",   # (2) Top-level param — NOT in `messages`!
+        messages=[{"role": "user", "content": prompt}],
+    )
+    # (3) Reply is a list of typed blocks — filter cleanly for text!
+    return "".join(b.text for b in msg.content if b.type == "text")
 ```
+
+| $\color{#4A148C}\textsf{\textbf{Feature}}$ | $\color{#2E7D32}\textsf{\textbf{OpenAI Chat Completions (01)}}$ | $\color{#512DA8}\textsf{\textbf{Anthropic Messages API (02)}}$ |
+| :--- | :--- | :--- |
+| **`max_tokens`** | Optional | **REQUIRED** on every call |
+| **System Prompt** | Inside `messages` (`role="developer"` / `"system"`) | **Top-level `system=`** argument |
+| **Reply Location** | `resp.choices[0].message.content` (flat `str`) | **`msg.content`** (list of typed blocks) |
+| **`temperature` Range** | `0.0` to `2.0` | **`0.0` to `1.0`** *(passing `1.5` raises `400`!)* |
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.2 Full Parameters, Reading Blocks and}}$ `stop_reason` (`🟢 Core`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.2 Parameters, Safe Block Extraction and}}$ `stop_reason` (`🟢 Core`)
 
 ```python
-message = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    system="You are concise.",
-    messages=[{"role": "user", "content": "Name 3 AI architectures."}],
-    temperature=0.2,            # NOTE: Anthropic valid range is 0.0 to 1.0 (NOT 2.0 like OpenAI!)
-    top_p=1.0,                  # Tune temperature OR top_p — never both!
-    # top_k=40,                 # Optional (reference only): cap candidate pool at top K tokens
-    # stop_sequences=["\n\nHuman:"],
-)
+async def inspect_claude_reply(prompt: str) -> None:
+    msg = await client.messages.create(
+        model="claude-sonnet-4-20250514",
+        max_tokens=512,
+        system="Be concise.",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.2,                        # Valid Anthropic range: 0.0 to 1.0!
+        # top_p=1.0,                            # Tune temperature OR top_p — never both!
+        # top_k=40,                             # Reference only: rarely tuned
+        # stop_sequences=["\n\nHuman:"],
+    )
 
-# Inspect stop_reason + usage:
-print("Stop reason  :", message.stop_reason)    # "end_turn" | "max_tokens" | "stop_sequence" | "tool_use"
-print("Input tokens :", message.usage.input_tokens)
-print("Output tokens:", message.usage.output_tokens)
+    if msg.stop_reason == "max_tokens":         # "end_turn" | "max_tokens" | "stop_sequence" | "tool_use"
+        print("[Warning] Reply cut off at max_tokens!")
 
-# Safe text extraction (never crashes even if ThinkingBlock or ToolUseBlock came first!):
-text_parts = [block.text for block in message.content if block.type == "text"]
-print("\n".join(text_parts))
+    reply = "".join(block.text for block in msg.content if block.type == "text")
+    print("Reply        :", reply)
+    print("Input tokens :", msg.usage.input_tokens)
+    print("Output tokens:", msg.usage.output_tokens)
 ```
-
-* If `message.stop_reason == "max_tokens"`, Claude hit your ceiling and chopped the reply short—raise `max_tokens`!
 
 ---
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.3}}$ `AsyncAnthropic` $\large\color{#BF360C}{\textsf{and Streaming With}}$ `.stream()` (`🟢 Core`)
 
-Inside FastAPI (`Module 1.1`), always use **`AsyncAnthropic`** and its convenient **`.stream()`** context manager (which yields clean text strings via `stream.text_stream` AND builds the complete `final` message with exact `usage` counts at the end!):
+Anthropic's **`client.messages.stream(...)`** context manager is the cleanest way to plug Claude into FastAPI SSE (`1.1.04`): `stream.text_stream` automatically yields **only visible text deltas** (ignoring `ThinkingBlock` deltas safely!), and **`await stream.get_final_message()`** hands you the complete final `Message` with **both `input_tokens` and `output_tokens`**!
 
 ```python
-from anthropic import AsyncAnthropic
-
-async_client = AsyncAnthropic()                    # Share via FastAPI `lifespan` (1.1.07)!
-
 async def stream_claude(prompt: str):
-    async with async_client.messages.stream(
+    async with client.messages.stream(
         model="claude-sonnet-4-20250514",
         max_tokens=512,
         system="Be concise.",
         messages=[{"role": "user", "content": prompt}],
     ) as stream:
         async for text_chunk in stream.text_stream:
-            yield text_chunk                       # Forward straight as SSE `data: {text_chunk}\n\n`!
-        final = await stream.get_final_message()   # Full Message with final input/output token counts!
+            yield text_chunk                    # Forward straight to FastAPI SSE `data: ...\n\n`!
+
+        final = await stream.get_final_message()
         print(f"\n[Claude Usage] in={final.usage.input_tokens}, out={final.usage.output_tokens}")
 ```
 
+*(Note: If you ever use low-level `messages.create(..., stream=True)` instead of `.stream()`, always check `if event.type == "content_block_delta" and event.delta.type == "text_delta": yield event.delta.text`—never access `event.delta.text` blindly because `thinking_delta` chunks have no `.text` attribute!)*
+
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.4 Extended and Adaptive Thinking (Deep Reasoning)}}$ (`🟡 Occasional`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.4 Extended Thinking and Adaptive Thinking}}$ (`🟡 Occasional`)
 
-For hard math, architecture debugging, or multi-step planning, Claude can write internal reasoning steps before answering:
+For hard debugging, math, or architecture trade-offs, Claude can emit internal step-by-step reasoning inside a **`ThinkingBlock`** before writing the final answer:
 
 ```python
-# Option A (Classic Extended Thinking — e.g., Claude 3.7 / 4.5 models):
-msg = client.messages.create(
+# Option A — Extended Thinking (classic explicit token budget, e.g. Claude 3.7 / 4.x):
+msg = await client.messages.create(
     model="claude-3-7-sonnet-latest",
-    max_tokens=4096,                               # MUST be strictly GREATER than budget_tokens!
+    max_tokens=4096,                            # MUST be strictly GREATER than budget_tokens!
     thinking={"type": "enabled", "budget_tokens": 2000},
     messages=[{"role": "user", "content": "Compare HNSW vs. IVFFlat memory trade-offs."}],
 )
 
-# Option B (2026 Adaptive Thinking — newer Claude 4.6+ models deprecate fixed budget_tokens!):
-# msg = client.messages.create(
+# Option B — 2026 Adaptive Thinking (newer Claude 4.6+ models let Claude size thinking dynamically!):
+# msg = await client.messages.create(
 #     model="claude-opus-4-6",
 #     max_tokens=4096,
 #     thinking={"type": "adaptive"},
-#     output_config={"effort": "medium"},          # "low" | "medium" | "high"
+#     output_config={"effort": "medium"},       # "low" | "medium" | "high"
 #     messages=[...],
 # )
 
-# ✅ SAFE BLOCK FILTERING (CRITICAL!):
-# When thinking is ON, msg.content[0] is a ThinkingBlock (has `.thinking`, NO `.text`!)
+# ✅ SAFE BLOCK FILTERING (Mandatory whenever thinking is enabled!):
 for block in msg.content:
     if block.type == "thinking":
-        print("[Hidden Reasoning Preview]:", block.thinking[:80], "...")
+        print("[Hidden Thinking Preview]:", block.thinking[:80], "...")
     elif block.type == "text":
         print("[Final Answer]:", block.text)
 ```
 
 > [!WARNING]
-> ### $\color{#D84315}{\textsf{THINKING BLOCK TRAP: message.content[0].text CRASHES!}}$
-> Whenever thinking is enabled, **`message.content[0]` is a `ThinkingBlock`, NOT a `TextBlock`!** Calling `message.content[0].text` raises `AttributeError: 'ThinkingBlock' object has no attribute 'text'`! Always filter by **`block.type == "text"`**! *(Also note: thinking mode requires default `temperature`—passing `temperature=0` raises a `400` error!)*
-
-* **Thinking On vs. Off:** Turn **On** strictly for tough multi-step analysis where standard single-pass answers fail (remember: you pay output-token prices for thinking tokens too!); keep **Off** for simple chat/extraction!
+> ### $\color{#D84315}{\textsf{THINKING BLOCK TRAP:}}$ `message.content[0].text` $\color{#D84315}{\textsf{CRASHES!}}$
+> Whenever thinking mode is enabled, **`msg.content[0]` is a `ThinkingBlock` (has `.thinking`, NO `.text`)**, while the actual answer lives in a later `TextBlock`! Calling `msg.content[0].text` immediately crashes with `AttributeError`. Also note: thinking mode requires default `temperature` (passing `temperature=0` raises `400`), and thinking tokens are billed at **output-token prices**!
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.5 Vision Inputs (Base64 Helper and URL Blocks)}}$ (`🟡 Occasional`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.5 Vision Inputs (Base64 and URL Image Blocks)}}$ (`🟡 Occasional`)
 
-To send a local image (`.png` / `.jpg` / scanned chart) to Claude, convert its raw file bytes into **Base64 text** and pass an `"image"` block alongside `"text"`:
+To send a local chart or scanned page (`.png`/`.jpg`) to Claude, encode its raw bytes as **Base64 text** and place an `"image"` block beside your `"text"` question:
 
 ```python
 import base64
 from pathlib import Path
 
 def encode_image_base64(image_path: str | Path) -> str:
-    """Turn raw image bytes into printable ASCII text so they fit inside JSON."""
-    raw_bytes = Path(image_path).read_bytes()
-    return base64.b64encode(raw_bytes).decode("utf-8")
+    """Convert raw image bytes into printable ASCII text so they fit inside JSON."""
+    return base64.b64encode(Path(image_path).read_bytes()).decode("utf-8")
 
-# b64_img = encode_image_base64("q3_chart.png")
-# vision_msg = client.messages.create(
-#     model="claude-sonnet-4-20250514",
-#     max_tokens=512,
-#     messages=[{"role": "user", "content": [
-#         {"type": "text", "text": "Extract the Q3 revenue figure from this chart."},
-#         {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64_img}},
-#         # Or via public HTTPS URL: {"type": "image", "source": {"type": "url", "url": "https://.../chart.png"}}
-#     ]}],
-# )
+async def analyze_chart_image(image_path: str) -> str:
+    b64_img = encode_image_base64(image_path)
+    msg = await client.messages.create(
+        model="claude-sonnet-4-20250514",
+        max_tokens=512,
+        messages=[{
+            "role": "user",
+            "content": [
+                {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64_img}},
+                # Or via public HTTPS URL: {"type": "image", "source": {"type": "url", "url": "https://.../chart.png"}}
+                {"type": "text",  "text": "Extract the Q3 revenue figure from this chart."},
+            ],
+        }],
+    )
+    return "".join(b.text for b in msg.content if b.type == "text")
 ```
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.6 Tool Use Preview (Claude Block Format)}}$ (`🟡 Occasional`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.6 Tool Use With Anthropic (Function Calling Equivalent)}}$ (`🟢 Core`)
 
-Claude uses the exact same tool-calling handshake as OpenAI—your code defines the schema, Claude returns a request (`stop_reason == "tool_use"`), **your code runs the function**, and you send back a `tool_result` block *(full multi-round tool loops covered in `Lesson 06`)*:
+Anthropic follows the exact same tool-calling handshake as OpenAI (`06 Tool Calling`): your code defines schemas using **`input_schema`**, Claude responds with **`stop_reason == "tool_use"`** and a `ToolUseBlock`, **your Python code runs the function**, and you send back a **`tool_result`** block:
 
 ```python
-resp = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    tools=[{
+async def claude_weather_demo(city_question: str) -> str:
+    tools = [{
         "name": "get_weather",
-        "description": "Get weather for a city.",
-        "input_schema": {                          # Note: Anthropic names this `input_schema`!
+        "description": "Get current weather for a city. Call whenever asked about weather.",
+        "input_schema": {                       # Note: Anthropic names this `input_schema`!
             "type": "object",
             "properties": {"city": {"type": "string"}},
             "required": ["city"],
         },
-    }],
-    messages=[{"role": "user", "content": "Weather in Paris?"}],
-)
+    }]
 
-if resp.stop_reason == "tool_use":
-    call = next(b for b in resp.content if b.type == "tool_use")
-    result = f"18C and sunny in {call.input['city']}"   # YOU execute the function!
-    follow = client.messages.create(
+    resp = await client.messages.create(
         model="claude-sonnet-4-20250514",
-        max_tokens=1024,
-        messages=[
-            {"role": "user", "content": "Weather in Paris?"},
-            {"role": "assistant", "content": resp.content},
-            {"role": "user", "content": [
-                {"type": "tool_result", "tool_use_id": call.id, "content": result}
-            ]},
-        ],
+        max_tokens=512,
+        tools=tools,
+        messages=[{"role": "user", "content": city_question}],
     )
+
+    if resp.stop_reason == "tool_use":
+        call = next(b for b in resp.content if b.type == "tool_use")
+        tool_result = f"18C and sunny in {call.input['city']}"   # YOU execute the real function!
+
+        follow_up = await client.messages.create(
+            model="claude-sonnet-4-20250514",
+            max_tokens=512,
+            tools=tools,
+            messages=[
+                {"role": "user",      "content": city_question},
+                {"role": "assistant", "content": resp.content},  # Preserve Claude's tool_use turn!
+                {"role": "user",      "content": [
+                    {"type": "tool_result", "tool_use_id": call.id, "content": tool_result}
+                ]},
+            ],
+        )
+        return "".join(b.text for b in follow_up.content if b.type == "text")
+
+    return "".join(b.text for b in resp.content if b.type == "text")
 ```
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.7 Prompt Caching (90 Percent Read Discount vs. Write Trap)}}$ (`🟢 Core Cost Saver`)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.7 System Prompt Caching (90 Percent Read Discount vs. Write Trap)}}$ (`🟢 Core Cost Saver`)
 
-If every user call sends the exact same **4,000-token system manual or few-shot guide**, mark that unchanging prefix with **`cache_control: {"type": "ephemeral"}`**:
+If every user call sends the exact same **long unchanging system manual or policy guide**, mark that static prefix with **`cache_control: {"type": "ephemeral"}`**:
 
 ```python
-LONG_POLICY_MANUAL = "..." * 1000   # Must meet minimum cacheable length (~1,024–2,048 tokens!)
+LONG_POLICY_MANUAL = "Company policy details... " * 600   # Must meet minimum cacheable length (~1,024–2,048 tokens!)
 
-cached_msg = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=256,
-    # Option 1: Mark a big system block (also supports top-level `cache_control={"type": "ephemeral"}`!)
-    system=[{
-        "type": "text",
-        "text": LONG_POLICY_MANUAL,
-        "cache_control": {"type": "ephemeral"},
-    }],
-    messages=[{"role": "user", "content": "What is our travel reimbursement limit?"}],
-)
-
-# Inspect exact cache hit metrics:
-print("Cache write tokens (1.25x):", cached_msg.usage.cache_creation_input_tokens)
-print("Cache read tokens  (0.10x):", cached_msg.usage.cache_read_input_tokens)
+async def ask_with_prompt_cache(question: str) -> str:
+    msg = await client.messages.create(
+        model="claude-sonnet-4-20250514",
+        max_tokens=256,
+        system=[{
+            "type": "text",
+            "text": LONG_POLICY_MANUAL,
+            "cache_control": {"type": "ephemeral"},       # 5-minute TTL cache!
+        }],
+        messages=[{"role": "user", "content": question}],
+    )
+    print("Cache write tokens (1.25x):", msg.usage.cache_creation_input_tokens)
+    print("Cache read tokens  (0.10x):", msg.usage.cache_read_input_tokens)
+    return "".join(b.text for b in msg.content if b.type == "text")
 ```
 
 > [!CAUTION]
-> ### $\color{#B71C1C}{\textsf{THE SILENT 1.25× CACHE-WRITE COST TRAP}}$
-> * **Write premium:** Creating a cache entry costs **`1.25×`** normal input price (125%) for a 5-minute TTL, while cache **reads** cost only **`0.10×`** (**90% discount!**).
-> * **Two silent traps:** (1) Slapping `cache_control` onto a **1-time unique prompt** charges you **25% MORE** with zero savings! (2) Prompts shorter than the model's minimum threshold (**~1,024–2,048 tokens**) silently **skip caching completely** (`cache_read_input_tokens == 0`), and changing even **one character** before the marker invalidates the cache!
+> ### $\color{#B71C1C}{\textsf{THE SILENT 1.25x CACHE-WRITE COST TRAP}}$
+> * **Exact Economics:** Writing a cache entry costs **`1.25×`** normal input price (5-minute TTL), while every repeat **cache read** costs **`0.10×`** (**90% discount!**). Two calls within 5 minutes already save money (`1.25 + 0.10 = 1.35×` vs. `2.00×`), and 20 calls slash input spend by **~84%**!
+> * **Two Silent Failure Modes:** (1) Tagging a **unique 1-time prompt** charges you **25% MORE** with zero cache hits! (2) Prefixes shorter than the model's minimum threshold (**~1,024–2,048 tokens**) or changing even **1 character** before the marker silently skip caching (`cache_read_input_tokens == 0`)!
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Under the Hood: Why Claude Uses Content Blocks}}$
-> Returning `content` as a list of typed blocks (`thinking`, `text`, `tool_use`) lets one single Claude turn seamlessly stream reasoning, explanatory prose, and parallel tool calls in exact order without mixing formats. Prompt caching stores the already-processed KV prefix state on Anthropic's servers keyed by exact byte prefix, skipping 90% of input prefill compute on cache hits.
+> Returning `content` as a typed list (`thinking`, `text`, `tool_use`) lets one Claude turn cleanly combine internal reasoning, user prose, and parallel tool calls without mixing schemas. Prompt caching saves the already-computed KV prefix state keyed by exact byte prefix, skipping ~90% of input prefill compute on cache hits.
 
 ---
 
@@ -309,15 +324,14 @@ print("Cache read tokens  (0.10x):", cached_msg.usage.cache_read_input_tokens)
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Multi-Provider Resilience (`04 LiteLLM`):** Knowing both OpenAI and Claude means an OpenAI `429` or outage never takes your FastAPI gateway offline.
-* $\color{#00897B}\bullet$ **90% Prefill Savings (`Prompt Caching`):** Caching big static system manuals or document contexts cuts both latency and token spend dramatically across multi-turn chats and RAG agents (`Phase 2–3`).
+* $\color{#0288D1}\bullet$ **Dual-Vendor Resilience (`04 LiteLLM`):** Knowing both OpenAI (`01`) and Claude (`02`) lets your gateway fail over seamlessly when either vendor hits an outage or `429` spike.
+* $\color{#00897B}\bullet$ **Massive Prefill Savings:** Pairing a stable system manual (`1.3.04`) with Anthropic Prompt Caching cuts repeated RAG and agent prefill costs by up to 90%.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Enterprise Azure OpenAI (`AzureOpenAI`, Entra ID & Content Filters)** → next lesson (`03 Azure OpenAI`)
-> * $\color{#0288D1}\bullet$ **Unifying OpenAI + Anthropic behind one OpenAI-format router (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
-> * $\color{#0288D1}\bullet$ **Full multi-round tool loops & JSON schema validation** → `06 Tool and Function Calling`
-> * $\color{#0288D1}\bullet$ **Anthropic structured outputs via tool-use** → `Module 1.3 (01)`
+> * $\color{#0288D1}\bullet$ **Enterprise Azure OpenAI (`AsyncAzureOpenAI`, Entra ID & Content Filters)** → next lesson (`03 Azure OpenAI`)
+> * $\color{#0288D1}\bullet$ **Unifying OpenAI + Anthropic + Azure behind one failover router (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
+> * $\color{#0288D1}\bullet$ **Full multi-round tool loops & forcing Anthropic structured JSON via `instructor`** → `06 Tool Calling` & `Module 1.3 (01)`
 > * $\color{#0288D1}\bullet$ **Anthropic Message Batches API (50% async bulk discount)** → `Phase 4` (`4.4.03`)
 
 ---
@@ -326,12 +340,11 @@ print("Cache read tokens  (0.10x):", cached_msg.usage.cache_read_input_tokens)
 
 ## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
 
-| $\color{#4A148C}\textsf{\textbf{Feature}}$ | $\color{#0D47A1}\textsf{\textbf{Options}}$ | $\color{#1B5E20}\textsf{\textbf{Which to Pick and Why}}$ |
-| :--- | :--- | :--- |
-| **Provider Pick** | **Claude** vs. **OpenAI** | **Claude** for strong coding/prose, 200K context, or cross-provider failover · **OpenAI** for Responses API state & ecosystem. Production gateways support **both (`Lesson 04`)**! |
-| **Thinking Mode** | Off *(default)* vs. **Extended / Adaptive** | **Off** for everyday fast chat/extraction · **On** for hard multi-step logic/code audits (pay thinking tokens!). |
-| **Prompt Caching** | Off vs. **`cache_control: ephemeral`** | **On** when reusing a **>1,024–2,048-token** static prefix across many calls (**90% off reads**) · **Off** on short/unique prompts (avoids `1.25×` write tax!). |
-| **Streaming** | `stream=True` vs. **`client.messages.stream()`** | Always prefer **`.stream()` context manager** (`text_stream` + `get_final_message()` captures final usage cleanly!). |
+| $\color{#4A148C}\textsf{\textbf{Decision}}$ | $\color{#00C853}\textsf{\textbf{Production Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Options}}$ | $\color{#1B5E20}\textsf{\textbf{Which to Pick and Why}}$ |
+| :--- | :---: | :--- | :--- |
+| **Streaming API** | `🟢 Core (Daily)` | **`client.messages.stream()`** vs. raw `stream=True` | Always prefer **`.stream()`** (`text_stream` skips thinking blocks cleanly + `get_final_message()` gives full `usage`!). |
+| **Prompt Caching** | `🟢 Core (Daily)` | Off vs. **`cache_control: ephemeral`** | **On** for repeated static prefixes (`>= 1,024–2,048` tokens, reused `2+` times in 5 min) · **Off** for unique/short prompts (avoids `1.25×` write tax!). |
+| **Thinking Mode** | `🟡 Occasional` | Off *(default)* vs. **Extended / Adaptive** | **Off** for fast routine chat/extraction · **On** strictly for tough multi-step logic/code audits where standard passes fail. |
 
 ---
 
@@ -341,12 +354,11 @@ print("Cache read tokens  (0.10x):", cached_msg.usage.cache_read_input_tokens)
 
 | $\color{#C2185B}\textsf{\textbf{What You See / Silent Trap}}$ | $\color{#BF360C}\textsf{\textbf{Root Cause}}$ | $\color{#1B5E20}\textsf{\textbf{Fix}}$ |
 | :--- | :--- | :--- |
-| **`AttributeError: 'ThinkingBlock' object has no attribute 'text'`** | Accessed `msg.content[0].text` while Thinking mode was enabled! | Filter blocks safely: **`[b.text for b in msg.content if b.type == "text"]`**. |
-| **Prompt caching actually INCREASED input bill by 25%!** *(Silent Trap!)* | Marked unique/one-off prompts with `cache_control` (`1.25×` write price, 0 reads!). | Cache **only** large static prefixes (`>= 1,024–2,048` tokens) reused across multiple calls! |
-| **`cache_read_input_tokens` stays `0` on repeats** *(Silent Trap!)* | Prefix was below minimum cacheable tokens, or changed 1 character before the marker! | Put unchanging rules first, keep length above model threshold. |
-| `TypeError: Messages.create() missing 1 required keyword-only argument: 'max_tokens'` | Copied OpenAI call omitting **`max_tokens`**. | Always pass `max_tokens=...` to Anthropic! |
-| `BadRequestError: temperature must be <= 1.0` | Passed OpenAI-style `temperature=1.5` (or custom temp with thinking enabled). | Keep Anthropic `temperature` within **`0.0–1.0`** (and omit during thinking mode). |
-| System instructions ignored / `400` role error | Placed `{"role": "system", ...}` inside `messages`. | Move instructions to the top-level **`system=`** parameter! |
+| **`AttributeError: 'ThinkingBlock' object has no attribute 'text'`** | Indexed `msg.content[0].text` or read raw `delta.text` while thinking was on! | Filter **`[b.text for b in msg.content if b.type == "text"]`** and use **`stream.text_stream`**. |
+| **Prompt caching INCREASED input spend by 25%!** *(Silent Trap!)* | Marked unique/one-off prompts with `cache_control` (`1.25×` write, `0` reads). | Cache **only** static prefixes reused multiple times within 5 minutes! |
+| **`cache_read_input_tokens` stays `0`** *(Silent Trap!)* | Prefix was below ~1,024–2,048 tokens OR mutated 1 character before the marker! | Keep prefix byte-identical and above the model's minimum cache threshold. |
+| `TypeError: missing 1 required keyword-only argument: 'max_tokens'` | Omitted mandatory **`max_tokens`** on `.messages.create(...)`. | Always pass explicit `max_tokens` (and ensure `max_tokens > budget_tokens` for Extended Thinking!). |
+| `400 BadRequestError` on `temperature` or `role="system"` | Passed `temperature > 1.0` (or custom temp in thinking mode) or put `"system"` in `messages`. | Keep `temperature` in **`0.0–1.0`**, omit during thinking, and pass top-level **`system=`**! |
 
 ---
 
@@ -355,28 +367,35 @@ print("Cache read tokens  (0.10x):", cached_msg.usage.cache_read_input_tokens)
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 ```python
+import httpx
 from anthropic import AsyncAnthropic
 
-client = AsyncAnthropic()
+client = AsyncAnthropic(max_retries=2, timeout=httpx.Timeout(30.0, connect=5.0))
+
+# 1. Core async call (max_tokens REQUIRED, system= TOP-LEVEL, safe block filter!):
 msg = await client.messages.create(
     model="claude-sonnet-4-20250514",
-    max_tokens=1024,                               # 1. REQUIRED!
-    system="You are concise.",                     # 2. Top-level (NOT in messages!)
+    max_tokens=1024,
+    system="You are concise.",
     messages=[{"role": "user", "content": "..."}],
-    temperature=0.2,                               # Range: 0.0 to 1.0
+    temperature=0.2,                            # Range: 0.0 to 1.0
 )
-reply = "".join(b.text for b in msg.content if b.type == "text")   # 3. Safe block extraction!
+reply = "".join(b.text for b in msg.content if b.type == "text")
 
-# Stream:   async with client.messages.stream(...) as s: async for t in s.text_stream: ...
-# Caching:  system=[{"type":"text", "text": BIG_TEXT, "cache_control":{"type":"ephemeral"}}]
-# Tools:    input_schema={...} -> check msg.stop_reason == "tool_use"
+# 2. Streaming + full usage:
+# async with client.messages.stream(...) as s:
+#     async for chunk in s.text_stream: yield chunk
+#     final = await s.get_final_message()       # final.usage.input_tokens + output_tokens
+
+# 3. Prompt Caching: system=[{"type":"text", "text": BIG_STATIC_TEXT, "cache_control":{"type":"ephemeral"}}]
+# 4. Tool Use:       tools=[{"name":..., "input_schema":{...}}] -> stop_reason == "tool_use" -> "tool_result"
 ```
 
-* $\color{#2E7D32}\bullet$ **3 Differences vs. OpenAI:** `max_tokens` **required** · `system=` **top-level** · reply is **typed `content` blocks**.
+* $\color{#2E7D32}\bullet$ **3 Differences vs. OpenAI:** `max_tokens` **required** · `system=` **top-level** · **`content`** is a list of typed blocks.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
-> *"What are the three main differences between the OpenAI and Anthropic SDKs—and when does Anthropic Prompt Caching lose money instead of saving it?"* → Same messages concept, except Anthropic **requires `max_tokens`**, takes **`system=` at top level** rather than inside `messages`, and returns a **list of typed `content` blocks** (always filter `b.type == "text"` so Thinking or ToolUse blocks don't crash `.content[0].text`!). Prompt caching saves **~90%** on repeat reads (`0.1×`), **but costs `1.25×` on cache writes**—so caching unique, non-repeated prompts actually costs 25% more, and prefixes under ~1,024–2,048 tokens silently skip caching.
+> *"What are the three code differences between OpenAI and Anthropic—and how do you avoid getting burned by Thinking blocks or Prompt Caching?"* → Anthropic **requires `max_tokens`**, takes **`system=` at top level** (never in `messages`), caps `temperature` at `1.0`, and returns **typed `content` blocks**—so always filter `b.type == "text"` and stream via **`.stream().text_stream`** so `ThinkingBlock` never crashes `.content[0].text`. With **Prompt Caching**, reads get **~90% off (`0.10×`)**, but writes cost **`1.25×`** and require a minimum ~1,024–2,048 token static prefix—so never attach `cache_control` to unique one-off prompts.
 
 ---
 
@@ -384,28 +403,25 @@ reply = "".join(b.text for b in msg.content if b.type == "text")   # 3. Safe blo
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
 
-1. **Migration Check:** You copy a working OpenAI call into `Anthropic().messages.create(...)`, passing `system` inside `messages`, omitting `max_tokens`, and reading `resp.choices[0].message.content`. **Name the three things that break!**
-2. **Thinking-Mode Bug Spotter:** After enabling Claude's thinking mode, your code runs `reply = msg.content[0].text` and crashes with `AttributeError`. **Why did it crash, and what safe 1-liner fixes it?**
+1. **Migration & Thinking Trap:** You switch a FastAPI call from OpenAI to Anthropic with Extended Thinking enabled, leaving `"role": "system"` in `messages`, omitting `max_tokens`, and reading `msg.content[0].text`. **Name all three failures that happen immediately!**
+2. **Prompt Caching Economics:** A team adds `cache_control: {"type": "ephemeral"}` to a 3,000-token prompt that contains a **unique customer invoice** sent only **once**. Does their bill go up or down—and by roughly how much?
 
 <details>
 <summary><b>🔍 Click to Reveal the Answer</b></summary>
 
 <br/>
 
-### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Three Breaking Differences Moving From OpenAI to Anthropic}}$
-1. **Missing `max_tokens`:** Anthropic requires `max_tokens=` on every `.messages.create()` call—omitting it immediately fails.
-2. **`system` inside `messages`:** Anthropic rejects `"role": "system"` inside `messages`; standing instructions must be passed as the top-level **`system=`** argument.
-3. **Wrong reply accessor:** Anthropic has no `.choices[0].message.content`—output lives in the list **`msg.content`** of typed blocks!
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Three Immediate Failures Moving to Anthropic + Thinking}}$
+1. **Missing `max_tokens`:** Raises `TypeError` because Anthropic requires `max_tokens` (and `max_tokens > budget_tokens` for Extended Thinking).
+2. **`"role": "system"` inside `messages`:** Raises `400 BadRequestError`—Anthropic requires top-level **`system="..."`**.
+3. **`msg.content[0].text`:** Crashes with `AttributeError` because with thinking enabled, **`msg.content[0]` is a `ThinkingBlock`** (no `.text`)! Fix: `"".join(b.text for b in msg.content if b.type == "text")`.
 
-### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Fixing the ThinkingBlock Crash}}$
-* $\color{#D32F2F}\bullet$ When thinking mode is enabled, **`msg.content[0]` is a `ThinkingBlock`** (which has `.thinking`, not `.text`), while the actual answer sits in a later `TextBlock`!
-* $\color{#2E7D32}\bullet$ **Safe 1-liner fix:**
-  ```python
-  reply = "".join(b.text for b in msg.content if b.type == "text")
-  ```
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why Caching a Unique One-Off Invoice Loses Money}}$
+* $\color{#D32F2F}\bullet$ **Their input bill goes UP by ~25%!** Because creating an ephemeral cache entry costs **`1.25×`** normal input price and that unique invoice is **never read a second time** within the 5-minute TTL, they pay the write surcharge with zero `0.10×` cache reads!
+* $\color{#2E7D32}\bullet$ **Fix:** Apply `cache_control` strictly to **shared, static prefixes** (like a 3,000-token system policy manual) reused across multiple calls!
 
 ---
 
-🎉 **Lesson Complete!** You now speak both **OpenAI** (`01`) and **Anthropic Claude** (`02`). Next, how do large enterprises run OpenAI's models *inside their own compliant cloud network with zero API keys in code*? Continue to [03 Azure OpenAI →](03%20Azure%20OpenAI.md)
+🎉 **Lesson Complete!** You now command both **OpenAI (`01`)** and **Anthropic Claude (`02`)**. Next, see how enterprises host OpenAI's models inside their own compliant cloud network with zero static API keys: continue to [03 Azure OpenAI →](03%20Azure%20OpenAI.md)
 
 </details>

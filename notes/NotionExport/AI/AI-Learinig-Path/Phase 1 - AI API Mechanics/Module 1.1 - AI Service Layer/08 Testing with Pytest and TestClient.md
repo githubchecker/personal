@@ -1,221 +1,335 @@
-# 08 — Testing (pytest + TestClient)
+# $\Huge\color{#0D47A1}{\textsf{08 — Testing With Pytest and TestClient}}$
 
-> Phase 1 · Module 1.1 · Lesson 8 · `[SHOULD — JD-common for any backend role]`
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Curriculum](https://img.shields.io/badge/Roadmap-Phase%201.1-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
+[![Priority](https://img.shields.io/badge/Priority-SHOULD%20KNOW-FFB300?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
+[![Status](https://img.shields.io/badge/Status-Foundational-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-## 🗺️ Stage 0 — Concept Map
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 1** · **Module 1.1** · **Lesson 8 of 11** · [← Prev: 07 Config, Lifespan and Background Tasks](07%20Config%20Lifespan%20and%20Background%20Tasks.md) · [Phase 1 Index](../README.md) · [Next: 09 Docker for AI Services →](09%20Docker%20for%20AI%20Services.md)
 
-A service you can't test is a service you can't safely change. **Automated tests** prove each
-endpoint behaves and catch **regressions** (changes that break something that used to work) before
-users do. FastAPI ships a **`TestClient`** that makes this easy, and it pairs perfectly with
-[02 Dependency Injection](02%20Dependency%20Injection.md) to **fake the LLM** so tests are fast, free,
-and **deterministic** (same input → same result every time). Testing appears in most backend JDs.
+---
 
-## 🔑 New Terms (plain English)
+![Stage 0](https://img.shields.io/badge/STAGE%200-CONCEPT%20MAP-0288D1?style=for-the-badge&logo=gitbook&logoColor=white)
 
-- **pytest** — the standard Python test runner; it finds and runs `test_*` functions.
-- **`TestClient`** — a fake HTTP client that calls your FastAPI app **in-process** (no real server).
-- **Fixture** — reusable test setup (pytest's `@pytest.fixture`).
-- **`dependency_overrides`** — swap a real dependency (the LLM client) for a **fake** during tests.
-- **`conftest.py`** — a file of shared pytest fixtures auto-discovered across your tests.
-- **`monkeypatch` / `respx`** — other ways to fake: patch an attribute (`monkeypatch`) or mock HTTP calls (`respx`).
-- **`parametrize`** — run one test over many input/expected pairs (`@pytest.mark.parametrize`).
+## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-## 🎈 Stage 1 — The Simple Idea (analogy: a pre-flight checklist)
+> [!IMPORTANT]
+> ### $\color{#512DA8}{\textsf{The Problem}}$
+> Across `01`–`07`, your FastAPI service gained Pydantic models, `Depends`, error handlers, SSE streaming, `APIRouter`, auth, and `lifespan`. Testing all of that manually with `curl` or `/docs` after every edit is slow and misses regressions—yet pointing automated tests at a **real LLM API** makes your CI suite slow, expensive, and randomly flaky! You need fast, free, **deterministic** tests that verify your API plumbing (routing, `401`, `422`, SSE framing, `lifespan`) in milliseconds with **zero live LLM spend**.
 
-Pilots don't *hope* the plane works — they run a **checklist** before every takeoff. Tests are that
-checklist for your API: a set of automated checks that each endpoint returns the right status and
-shape. Run them on every change and you catch breakage instantly.
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
+> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `02 Dependency Injection` (`app.dependency_overrides`), `04 SSE Streaming`, `07 Lifespan`, and `Phase 0.1` Lesson 15 (`pytest` + `mock`).
+> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `09 Docker` (shipping verified code), `11 Milestone — Streaming AI Gateway` (`tests/test_gateway.py`), and `Phase 4.1` (adding AI quality Evals with `DeepEval`/`RAGAS` right inside `pytest`!).
+> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** "How do you unit-test an endpoint that calls an LLM?" is a staple AI backend interview question. Separating **deterministic software tests** (`TestClient` + fake LLM) from **probabilistic AI Evals** (`Phase 4.1`) is a key architect habit.
 
-**The "Aha!":** `TestClient` lets you call your endpoints like a user would, but in code — and by
-**overriding the LLM dependency with a fake**, your tests never spend money or depend on the network.
+---
 
-**💢 The old/painful way** — start the server, fire `curl`/Postman by hand, eyeball the output, repeat.
-Slow, manual, and nothing fails the build when a regression slips in. `TestClient` + pytest make it
-automatic and repeatable.
+![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)
 
-## ⚙️ Stage 2 — How It Actually Works
+## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{New Terms (Plain English)}}$
 
-### 8.1 A first test
+| $\color{#4A148C}\textsf{\textbf{Term}}$ | $\color{#00695C}\textsf{\textbf{One-Line Meaning}}$ |
+| :--- | :--- |
+| **`pytest`** | Python's standard test runner—automatically finds `test_*.py` files and runs `test_*` functions. |
+| **`TestClient`** | FastAPI's in-process HTTP client (built on `httpx`) that calls your app directly in memory—no live server needed. |
+| $\color{#0D47A1}\mathbf{Fixture\space (conftest.py)}$ | Reusable test setup (`@pytest.fixture`) shared across test files when placed in `conftest.py`. |
+| **`dependency_overrides`** | FastAPI's built-in dictionary for swapping a real `Depends(...)` LLM client for a free fake during tests. |
+| **`monkeypatch` / `respx`** | Alternative faking tools: `monkeypatch` swaps a module attribute; `respx` mocks raw `httpx` HTTP responses. |
+| **`@pytest.mark.parametrize`** | Runs one test function across a table of `(input, expected)` cases with zero copy-pasting. |
+| **`ASGITransport`** | Plugs `httpx.AsyncClient` straight into your FastAPI app in memory for async-native tests. |
 
-```python
-# pip install pytest httpx        (TestClient is powered by httpx)
-# test_main.py
-from fastapi.testclient import TestClient
-from main import app
+*(Anything unfamiliar? Check the shared [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).)*
 
-client = TestClient(app)
+---
 
-def test_health():
-    response = client.get("/health")
-    assert response.status_code == 200          # check status FIRST
-    assert response.json() == {"status": "ok"}  # then the body
+![Stage 1](https://img.shields.io/badge/STAGE%201-THE%20SIMPLE%20IDEA-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
+
+## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea}}$
+
+### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Analogy: A Flight Simulator Pre-Flight Checklist}}$
+
+Pilots don't burn jet fuel flying over the ocean just to check whether the cockpit warning lights work—they run an automated **pre-flight checklist inside a simulator**. `TestClient` + `dependency_overrides` is your **in-memory simulator**: it exercises your real routes, auth guards, Pydantic validation, `lifespan`, and SSE framing in milliseconds while replacing the expensive paid LLM with an instant fake!
+
+```mermaid
+flowchart LR
+    T["🧪 pytest Test Function"] --> TC["⚡ with TestClient(app) as client<br/>(Runs In-Process + Triggers lifespan!)"]
+    TC --> APP["🚀 Your Real FastAPI App<br/>Auth · Pydantic · Routing · SSE"]
+    APP -->|"dependency_overrides"| FAKE["🎭 Fake LLM Client<br/>Instant · $0.00 · Deterministic"]
+    FAKE --> APP --> TC --> ASSERT["✅ assert status_code & JSON / SSE"]
+
+    style T fill:#E1F5FE,stroke:#0288D1,color:#01579B
+    style TC fill:#FFF3E0,stroke:#E65100,color:#BF360C
+    style APP fill:#EDE7F6,stroke:#512DA8,color:#311B92
+    style FAKE fill:#FFF8E1,stroke:#F57F17,color:#E65100
+    style ASSERT fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
 ```
 
-Run it: `pytest -q`. Files are named `test_*.py`, functions `test_*`.
+> [!IMPORTANT]
+> ### $\color{#512DA8}{\textsf{The "Aha!" Insight}}$
+> `pytest` tests **your code** (validation, auth, status codes, streaming format), NOT the LLM's intelligence. By overriding the injected LLM dependency (`02`), every test runs offline in milliseconds for **`$0.00`**.
 
-### 8.2 Fixtures — reusable setup in `conftest.py`
+**The Old / Painful Way:** Starting `fastapi dev` manually, firing `curl`/Postman requests by hand, eyeballing the output, and hoping a refactor didn't break `/chat` or `/health`.
 
-A **fixture** builds something tests need (the client, a fake LLM) once and injects it. Put shared
-ones in `conftest.py` (auto-discovered):
+---
+
+![Stage 2](https://img.shields.io/badge/STAGE%202-HOW%20IT%20ACTUALLY%20WORKS-E65100?style=for-the-badge&logo=gear&logoColor=white)
+
+## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
+
+> [!IMPORTANT]
+> ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
+> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`with TestClient(app) as client:`** (so `lifespan` runs!), putting shared fake-LLM fixtures in **`conftest.py`** with `dependency_overrides.clear()`, asserting **`status_code` before `.json()`**, testing `401`/`422`, and testing SSE via **`client.stream(...)`**.
+> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Mocks & Tables):** `@pytest.mark.parametrize` for multi-case validation, **`monkeypatch`** (for non-injected calls), **`respx`** (for testing raw HTTP parsing), and **`httpx.AsyncClient` + `ASGITransport`** for async concurrency tests.
+> * $\color{#757575}\blacktriangleright$ **Reference Only (Deferred):** Scoring real LLM answer quality/hallucination inside `pytest` (`DeepEval` / `RAGAS` in `Phase 4.1`).
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{8.1 Your First Test and the Mandatory}}$ `with TestClient(app)` $\large\color{#BF360C}{\textsf{Rule}}$ (`🟢 Core`)
+
+Install inside your `.venv`:
+```powershell
+pip install pytest httpx
+```
 
 ```python
-# conftest.py
+# tests/test_health.py
+from fastapi.testclient import TestClient
+from app.main import app
+
+def test_health():
+    # ✅ ALWAYS use `with TestClient(app) as client:` so FastAPI's lifespan (Lesson 07) runs!
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 200          # Always assert status FIRST!
+        assert response.json() == {"status": "ok"}  # Then inspect the JSON body
+```
+
+Run from your project root: `pytest -q`.
+
+```diff
+- ❌ SILENT LIFESPAN SKIP TRAP (Crashes with AttributeError on app.state.llm!):
+- client = TestClient(app)            # Does NOT trigger lifespan startup/shutdown!
+- def test_chat():
+-     r = client.post("/chat", ...)   # 💥 AttributeError: 'State' object has no attribute 'llm'
+
++ ✅ CONTEXT-MANAGER PATTERN (Runs lifespan startup before & shutdown after!):
++ def test_chat():
++     with TestClient(app) as client:
++         r = client.post("/chat", ...)   # app.state.llm is cleanly initialized!
+```
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{8.2 Shared Fixtures in}}$ `conftest.py` $\large\color{#BF360C}{\textsf{(Zero Override Leaks)}}$ (`🟢 Core`)
+
+Put shared fixtures inside `tests/conftest.py` (auto-discovered by `pytest`). Wrapping `yield` in **`try / finally`** guarantees `app.dependency_overrides.clear()` runs even when a test fails:
+
+```python
+# tests/conftest.py
 import pytest
 from fastapi.testclient import TestClient
-from main import app, get_llm_client
+from app.main import app, get_llm_client
+
+class FakeLLM:
+    async def generate(self, prompt: str) -> str:
+        return f"FAKE_REPLY: {prompt}"
 
 @pytest.fixture
 def client():
-    app.dependency_overrides[get_llm_client] = lambda: (lambda prompt: "FAKE REPLY")  # fake the LLM
-    yield TestClient(app)                  # hand the configured client to the test
-    app.dependency_overrides.clear()       # cleanup -> no leak into other tests
+    app.dependency_overrides[get_llm_client] = lambda: FakeLLM()
+    try:
+        with TestClient(app) as c:               # Triggers lifespan AND uses FakeLLM!
+            yield c
+    finally:
+        app.dependency_overrides.clear()         # Prevents fake from leaking into other tests!
+```
 
-# test_chat.py
-def test_chat(client):                     # 'client' is injected by the fixture
-    r = client.post("/chat", json={"message": "hi"})
+```python
+# tests/test_chat.py
+import pytest
+
+def test_chat_success(client):                   # `client` auto-injected from conftest.py!
+    r = client.post("/chat", json={"message": "hello"})
     assert r.status_code == 200
+    assert r.json()["reply"] == "FAKE_REPLY: hello"
+
+@pytest.mark.parametrize("bad_payload", [
+    {"message": ""},                             # Blank message -> fails Field(min_length=1)
+    {"message": "hi", "temperature": "hot"},     # Wrong type -> not a float
+    {"message": "hi", "temperature": 9.9},       # Out of range -> fails le=2.0
+])
+def test_chat_rejects_invalid_inputs(client, bad_payload):
+    r = client.post("/chat", json=bad_payload)
+    assert r.status_code == 422                  # Pydantic rejected every bad input!
 ```
 
-The `yield` + `clear()` pattern guarantees the override doesn't leak between tests.
+---
 
-### 8.3 Fake the LLM — three ways (and when to use each)
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{8.3 Three Ways to Fake the LLM (Mini-Reference Comparison)}}$
 
-Tests shouldn't call a real model (slow, costly, non-deterministic). Three ways to fake it:
+#### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Method 1:}}$ `app.dependency_overrides` — `🟢 Core (Preferred)`
+* **What & why:** Swaps a `Depends(...)` LLM client for a fake using FastAPI's own wiring—zero import-path patching.
+* **✅ Use when:** Your client is injected via `Depends` (`02`)—the cleanest architecture.
+* **🚫 Avoid when → use `monkeypatch`:** The LLM call is a plain module-level function not wired via `Depends`.
+* **⚠️ Gotcha:** Always clear with `app.dependency_overrides.clear()` inside `finally:` so overrides never bleed across tests!
 
-```python
-# 1) dependency_overrides (BEST when the client is injected via Depends — lesson 02):
-app.dependency_overrides[get_llm_client] = lambda: fake_client
+#### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Method 2:}}$ `monkeypatch` — `🟡 Occasional`
+* **What & why:** Replaces any function or attribute during one test and automatically restores it afterward.
+* **Syntax:**
+  ```python
+  def test_non_injected_helper(monkeypatch, client):
+      # Patch the EXACT module where `call_llm` is LOOKED UP / imported!
+      monkeypatch.setattr("app.routers.chat.call_llm", lambda p: "FAKE")
+      assert client.post("/chat", json={"message": "hi"}).status_code == 200
+  ```
+* **✅ Use when:** Testing legacy code or module-level helpers not injected via `Depends`.
+* **🚫 Avoid when → use `dependency_overrides`:** The client is already injected via `Depends`.
+* **⚠️ Silent Trap:** Patching where a function is *defined* instead of where the route *imported* it silently lets the real paid LLM call slip through!
 
-# 2) monkeypatch (when it's NOT injected — patch the function/attribute directly):
-def test_x(monkeypatch):
-    monkeypatch.setattr("app.services.call_llm", lambda p: "FAKE")
+#### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Method 3:}}$ `respx` *(HTTP-Layer Mock)* — `🟡 Occasional`
+* **What & why:** Intercepts outgoing `httpx` network calls so you can test the *real* SDK's request building, error status handling (`429` / `503`), and JSON parsing without hitting the internet.
+* **Syntax:**
+  ```python
+  # pip install respx
+  import httpx, respx
 
-# 3) respx (mock at the HTTP layer — when you want to test the real client's parsing):
-#    import respx;  respx.post("https://api.example.com/v1/chat").respond(json={...})
-# Crisp runnable respx example:
-import respx, httpx
-with respx.mock:
-    respx.post("https://api.example.com/v1/chat").respond(200, json={"reply": "OK"})
-    r = httpx.post("https://api.example.com/v1/chat", json={"message": "hi"})
-    assert r.json() == {"reply": "OK"}
-```
+  def test_http_client_parsing():
+      with respx.mock:
+          respx.post("https://api.example.com/v1/chat").respond(200, json={"reply": "OK"})
+          r = httpx.post("https://api.example.com/v1/chat", json={"message": "hi"})
+          assert r.json() == {"reply": "OK"}
+  ```
+* **✅ Use when:** Verifying custom retry/backoff logic (`03`) on simulated `429`/`503` HTTP responses.
+* **🚫 Avoid when → use `dependency_overrides`:** Testing normal route logic (ties tests tightly to raw provider JSON wire formats).
 
-**Use which** — pick by *how* the LLM client is wired into your code:
+---
 
-- **`dependency_overrides`** — swap the injected dependency for a fake.
-  - **Key features:** cleanest; uses FastAPI's own machinery; no patching of import paths.
-  - **✅ Use when:** the client is injected via `Depends` (lesson 02) — the recommended setup.
-  - **🚫 Avoid when → use `monkeypatch`:** the client is *not* injected (a module global or direct call).
-  - **⚠️ Gotcha:** clear it after each test (`dependency_overrides.clear()`) or it leaks into other tests.
-- **`monkeypatch`** — replace a function/attribute by its import path for the test.
-  - **Key features:** works on anything, even code that isn't injected; auto-undone after the test.
-  - **✅ Use when:** the LLM call is a plain function or module global you can't inject.
-  - **🚫 Avoid when → use `dependency_overrides`:** the client *is* injected — overrides are cleaner.
-  - **⚠️ Gotcha:** patch the **exact import path the code calls**, not where the function is defined.
-- **`respx`** — fake the HTTP response itself (a stand-in for the network layer).
-  - **Key features:** exercises the *real* SDK's request building and response parsing.
-  - **✅ Use when:** you specifically want to test the client's own HTTP/parse logic, not just your code.
-  - **🚫 Avoid when → use `dependency_overrides`:** you only care about *your* routing/validation — faking HTTP is extra work.
-  - **⚠️ Gotcha:** ties the test to the provider's wire format, so it's more brittle when the API changes.
-
-### 8.4 Validation is testable too
-
-```python
-def test_chat_rejects_bad_body():
-    r = client.post("/chat", json={"temperature": "hot"})   # invalid field
-    assert r.status_code == 422                              # FastAPI/Pydantic rejected it
-```
-
-### 8.5 Testing a streaming endpoint (AI-specific)
-
-For an SSE endpoint (lesson 04), read the streamed body and assert on the chunks:
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{8.4 Testing SSE Streaming Endpoints and Async Concurrency}}$ (`🟢 Core` / `🟡 Occasional`)
 
 ```python
-def test_stream():
-    with client.stream("GET", "/stream?prompt=hi") as r:
+# 1. Testing an SSE stream (Lesson 04) using client.stream(...):
+def test_streaming_endpoint(client):
+    with client.stream("POST", "/chat", json={"message": "hi"}) as r:
         assert r.status_code == 200
-        chunks = [line for line in r.iter_lines() if line]
-        assert any("data:" in c for c in chunks)
-```
+        assert "text/event-stream" in r.headers["content-type"]
+        lines = [line for line in r.iter_lines() if line]
+        assert any(line.startswith("data:") for line in lines)
+        assert lines[-1] == "data: [DONE]"
 
-### 8.6 Async tests (when you need them)
-
-`TestClient` is synchronous and covers most endpoint tests. Reach for **`httpx.AsyncClient`** when you
-test **async-only** helpers directly, or need true concurrency:
-
-```python
-import pytest, httpx
+# 2. Async-native testing (when testing async helpers or true concurrency):
+# pip install anyio
+import httpx, pytest
 from httpx import ASGITransport
-from main import app
+from app.main import app
 
-@pytest.mark.anyio                          # pip install anyio (or pytest-asyncio)
-async def test_async():
-    transport = ASGITransport(app=app)   # ASGITransport(app=app) plugs httpx straight into your FastAPI app in memory without starting a real network server
+@pytest.mark.anyio
+async def test_async_endpoint():
+    transport = ASGITransport(app=app)   # Connects httpx directly to FastAPI in memory (no socket!)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
-        r = await ac.post("/chat", json={"message": "hi"})
+        r = await ac.get("/health")
         assert r.status_code == 200
 ```
 
-> 🔬 **Under the hood:** `TestClient` (built on httpx) calls your ASGI app **in-process** — no real
-> socket or running server — so tests are fast and deterministic. `app.dependency_overrides` swaps real
-> dependencies (the live LLM client) for fakes, and pytest **fixtures** build and tear down shared
-> setup around each test.
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{Under the Hood: How TestClient Works Without a Server}}$
+> `TestClient` uses `httpx` with an in-memory ASGI transport: instead of opening a real TCP port on `localhost`, it calls your FastAPI app's ASGI coroutine directly inside the Python test process. That is why 50 endpoint tests finish in under a second with zero port conflicts!
 
-## 🚀 Stage 3 — In Practice / Why It Matters
+---
 
-Every endpoint in the Phase 1 gateway gets a test; **CI** (the automated build that runs on every
-push) runs `pytest` (Phase 4 adds eval gates). Faking the LLM via `dependency_overrides` is the key
-habit — it makes the whole suite fast,
-free, and repeatable, which is exactly what interviewers probe ("how do you test code that calls an
-LLM?").
+![Stage 3](https://img.shields.io/badge/STAGE%203-IN%20PRACTICE%20%2F%20WHY%20IT%20MATTERS-1565C0?style=for-the-badge&logo=rocket&logoColor=white)
 
-## ⚖️ Variations & When to Use
+## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-| Decision | Options | Use which |
-| --- | --- | --- |
-| **Fake the LLM** | `dependency_overrides` vs `monkeypatch` vs `respx` | **overrides** if the client is injected (cleanest) · **monkeypatch** for a plain function/global · **respx** to exercise the SDK's HTTP parsing |
-| **Client** | sync `TestClient` vs async `httpx.AsyncClient` | **`TestClient`** for most endpoint tests · **`AsyncClient`** for async-only helpers or true concurrency |
-| **Many cases** | repeated tests vs `@pytest.mark.parametrize` | **parametrize** one test over many input/expected pairs |
+* $\color{#0288D1}\bullet$ **Two Distinct Layers of AI Testing:** Run `pytest` + `TestClient` on **every commit** to verify software contracts (`401`, `422`, SSE framing, retries) in `<1s` for `$0.00`. Run **LLM Evals (`RAGAS` / `DeepEval`, Phase 4.1)** on PRs/nightly to measure answer faithfulness and accuracy!
+* $\color{#00897B}\bullet$ **Gateway Verification (`1.1.11 Milestone`):** Your Streaming AI Gateway ships with `tests/test_gateway.py` using `with TestClient(app)` and `client.stream(...)` to prove auth, streaming, and usage logging all work end to end.
 
-## 🐛 Common Errors & Fixes
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
+> * $\color{#0288D1}\bullet$ **Containerizing your tested FastAPI app cleanly for production** → next lesson (`09 Docker for AI Services`)
+> * $\color{#0288D1}\bullet$ **Evaluating probabilistic LLM answer quality (`RAGAS`, `DeepEval`, `GEval`) in CI/CD** → `Phase 4` (`Module 4.1`)
 
-| What you see | Cause | Fix |
-| --- | --- | --- |
-| Tests are slow / cost money / flaky (random failures) | They call the real LLM | Override the client dependency with a fake (`dependency_overrides`) |
-| `ModuleNotFoundError: httpx` | `TestClient` needs httpx | `pip install httpx` (or `fastapi[standard]`) |
-| `pytest` finds no tests | Wrong names | Files `test_*.py`, functions `test_*` |
-| Assertion on `.json()` fails confusingly | Checked body before status | Assert `status_code` **first**, then the body |
-| Override leaks into other tests | Not cleared | `app.dependency_overrides.clear()` (or use a fixture) |
+---
 
-## 📌 Quick Reference
+![Variations](https://img.shields.io/badge/COMPARISON-VARIATIONS%20%26%20WHEN%20TO%20USE-00838F?style=for-the-badge&logo=scales&logoColor=white)
+
+## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
+
+| $\color{#4A148C}\textsf{\textbf{Decision}}$ | $\color{#00C853}\textsf{\textbf{Production Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Options}}$ | $\color{#1B5E20}\textsf{\textbf{Which to Pick and Why}}$ |
+| :--- | :---: | :--- | :--- |
+| **Fake the LLM** | `🟢 Core (Daily)` | **`dependency_overrides`** vs. `monkeypatch` vs. `respx` | **`dependency_overrides`** when injected (cleanest!) · **`monkeypatch`** for plain helpers · **`respx`** to test HTTP retries/parsing. |
+| **HTTP Client** | `🟢 Core (Daily)` | **`with TestClient(app)`** vs. `httpx.AsyncClient` | **`with TestClient(app)`** for ~90% of endpoint tests (triggers `lifespan`!) · **`AsyncClient`** for async helpers or concurrent load tests. |
+| **Many Test Inputs** | `🟡 Occasional` | Copy-pasted tests vs. **`@pytest.mark.parametrize`** | **`parametrize`** one test function over a table of valid/invalid inputs. |
+
+---
+
+![Errors](https://img.shields.io/badge/DEBUGGING-COMMON%20ERRORS%20%26%20FIXES-C2185B?style=for-the-badge&logo=debug&logoColor=white)
+
+## 🐛 $\Large\color{#880E4F}\blacksquare\space\color{#AD1457}{\textsf{Common Errors and Silent Production Traps}}$
+
+| $\color{#C2185B}\textsf{\textbf{What You See / Silent Trap}}$ | $\color{#BF360C}\textsf{\textbf{Root Cause}}$ | $\color{#1B5E20}\textsf{\textbf{Fix}}$ |
+| :--- | :--- | :--- |
+| **`AttributeError: 'State' object has no attribute 'llm'`** *(Silent Lifespan Trap!)* | Created `client = TestClient(app)` without `with`, skipping `lifespan` (`07`)! | Always wrap in **`with TestClient(app) as client:`** inside a `conftest.py` fixture! |
+| **Test 2 mysteriously gets Test 1's fake response** *(Silent Bleed Trap!)* | Forgot to clear `app.dependency_overrides` after Test 1. | Put **`app.dependency_overrides.clear()`** inside `finally:` in your fixture. |
+| **Test unexpectedly bills real OpenAI API!** *(Silent Patch Trap!)* | `monkeypatch` targeted the *defining* module instead of the *importing* route module. | Prefer **`dependency_overrides`**, or patch the exact lookup path. |
+| `pytest` runs `0` tests | File/function names don't start with `test_`. | Name files `test_*.py` and functions `test_*`. |
+| Confusing `JSONDecodeError` in test | Read `r.json()` before verifying `r.status_code`. | Always **`assert r.status_code == 200`** *before* parsing `.json()`. |
+
+---
+
+![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
+
+## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 ```python
+# tests/conftest.py
+import pytest
 from fastapi.testclient import TestClient
-client = TestClient(app)
+from app.main import app, get_llm_client
 
-def test_x():
-    r = client.post("/chat", json={"message": "hi"})
-    assert r.status_code == 200
-    assert r.json()["reply"]
+@pytest.fixture
+def client():
+    app.dependency_overrides[get_llm_client] = lambda: FakeLLM()
+    try:
+        with TestClient(app) as c:               # Triggers lifespan!
+            yield c
+    finally:
+        app.dependency_overrides.clear()         # Clean teardown!
 
-app.dependency_overrides[get_llm_client] = lambda: fake   # fake the LLM in tests
+# Stream test: with client.stream("POST", "/chat", json=...) as r: lines = list(r.iter_lines())
+# Run:         pytest -q
 ```
-- `pytest -q` · files `test_*.py` · **fixtures** in `conftest.py` · assert **status then body** · **fake the LLM** (overrides/monkeypatch/respx).
 
-> 🎯 **Interview angle:** "How do you test an endpoint that calls an LLM?" → with `TestClient`, and
-> `app.dependency_overrides` to swap the LLM client for a fake, so tests are deterministic, fast,
-> and free.
+* $\color{#2E7D32}\bullet$ **Always `with TestClient(app)`** · **assert `status_code` first** · **fake the LLM via `dependency_overrides`** · **clear overrides in `finally:`**.
 
-## 🛑 STOP — Self-Check
+> [!TIP]
+> ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
+> *"How do you test a FastAPI service that depends on paid LLMs and startup `lifespan` models?"* → Wrap **`TestClient(app)` inside a `with` block** in a `conftest.py` fixture so `lifespan` initializes cleanly, and swap the injected LLM client via **`app.dependency_overrides`** (clearing it in `finally:`) so tests verify routing, `401`/`422` validation, and SSE `client.stream()` framing deterministically in milliseconds for `$0.00`—reserving real LLM calls for dedicated **Eval suites (`RAGAS`/`DeepEval`)** in Phase 4!
 
-Why override the LLM dependency with a fake in your tests instead of letting the test call the real
-model?
+---
 
-<details><summary>Answer</summary>
+![Stop Check](https://img.shields.io/badge/CHECKPOINT-STOP%20%26%20SELF%20CHECK-D32F2F?style=for-the-badge&logo=stop&logoColor=white)
 
-Because calling the real model makes tests **slow, costly, and non-deterministic** (the same prompt
-can return different text, and it needs network + an API key). Overriding the injected client with a
-**fake** that returns a fixed reply makes the suite **fast, free, and repeatable**, so tests check
-*your* code's behaviour (routing, validation, response shape) rather than the model's. This is only
-possible because the client is **injected** (lesson 02) rather than created inside the handler.
+## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
+
+1. **Lifespan Bug Spotter:** You move your LLM client setup into FastAPI's `lifespan` (`app.state.llm = ...`), and suddenly your existing `pytest` suite—which starts with `client = TestClient(app)` at the top of `test_chat.py`—fails with `AttributeError: 'State' object has no attribute 'llm'`. **Why did it break, and what is the exact fix?**
+2. **Test Strategy Check:** Why should `pytest` unit tests override your LLM client with a fake rather than calling the real OpenAI API on every push?
+
+<details>
+<summary><b>🔍 Click to Reveal the Answer</b></summary>
+
+<br/>
+
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing Skipped Lifespan in TestClient}}$
+* $\color{#D32F2F}\bullet$ Creating `TestClient(app)` without a `with` block **never triggers FastAPI's `lifespan` startup/shutdown events**, so `app.state.llm` is never created!
+* $\color{#2E7D32}\bullet$ **Fix:** Create the client inside a `conftest.py` fixture using **`with TestClient(app) as c: yield c`** so `lifespan` runs cleanly before each test and shuts down after.
+
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why Fake LLMs Belong in Unit Tests}}$
+* $\color{#0288D1}\bullet$ Calling live LLMs inside unit tests makes CI **slow, expensive, network-dependent, and non-deterministic** (the same prompt can produce different wording and randomly fail builds).
+* $\color{#2E7D32}\bullet$ Faking the injected client via `app.dependency_overrides` tests *your* code (auth, validation, error handling, SSE framing) reliably in milliseconds for `$0.00`—while real model quality is measured separately via **Evals (`Phase 4.1`)**.
+
+---
+
+🎉 **Lesson Complete!** Your AI service is now validated, resilient, streaming, secured, and backed by fast automated tests. Next, let's **package it into a production Docker container** that runs identically on your laptop and in the cloud: continue to [09 Docker for AI Services →](09%20Docker%20for%20AI%20Services.md)
+
 </details>
