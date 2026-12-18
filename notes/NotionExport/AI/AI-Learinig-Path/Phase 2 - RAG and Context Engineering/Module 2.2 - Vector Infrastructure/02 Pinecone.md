@@ -208,7 +208,7 @@ async def search_modern_document_index(query_vec: list[float], tenant_ns: str) -
         # One-time creation (for reference):
         # await pc.indexes.create(
         #     name="enterprise-docs-v2",
-        #     deployment={"cloud": "aws", "region": "us-east-1"},
+        #     deployment={"deployment_type": "managed", "cloud": "aws", "region": "us-east-1"},
         #     schema={
         #         "fields": {
         #             "embedding": {"type": "dense_vector", "dimension": 1536, "metric": "cosine"},
@@ -220,19 +220,16 @@ async def search_modern_document_index(query_vec: list[float], tenant_ns: str) -
         #     },
         # )
 
-        desc = await pc.indexes.describe("enterprise-docs-v2")
-        async with pc.index(host=desc.host) as index:
-            # Upsert documents:
-            # await index.documents.upsert(namespace=tenant_ns, documents=[...])
-
-            # Search with DenseVectorQuery + pre-filter:
+        idx = await pc.index(name="enterprise-docs-v2")
+        async with idx as index:
             result = await index.documents.search(
                 namespace=tenant_ns,
-                score_by=[DenseVectorQuery(field="embedding", vector=query_vec)],
+                score_by=[DenseVectorQuery(field="embedding", values=query_vec)],
                 filter={
                     "department": {"$eq": "HR"},
                     "access_level": {"$in": ["public", "internal"]},
                 },
+                include_fields=["text", "source", "page"],
                 top_k=5,
             )
             return result.matches

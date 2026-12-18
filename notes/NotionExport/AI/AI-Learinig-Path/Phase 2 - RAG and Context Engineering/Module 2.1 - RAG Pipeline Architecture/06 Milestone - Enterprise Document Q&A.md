@@ -321,7 +321,7 @@ def evaluate_chunker(chunks: list[dict], golden_set: list[GoldenQA], k: int = 5)
             rank
             for rank, (chunk, _vec) in enumerate(scored, start=1)
             if chunk["page"] == item.expected_page
-            and item.evidence_span.lower() in chunk["text"].lower()
+            and item.evidence_span.lower() in " ".join(chunk["text"].lower().split())
         ]
         recalls.append(1.0 if matched_ranks else 0.0)
         mrrs.append(1.0 / matched_ranks[0] if matched_ranks else 0.0)

@@ -290,7 +290,7 @@ def ocr_page_with_tesseract(page: fitz.Page, dpi: int = 250) -> str:
 # pip install azure-ai-documentintelligence azure-identity
 import os
 from azure.ai.documentintelligence import DocumentIntelligenceClient
-from azure.ai.documentintelligence.models import DocumentContentFormat
+from azure.ai.documentintelligence.models import DocumentContentFormat, AnalyzeDocumentRequest
 from azure.identity import DefaultAzureCredential
 
 def parse_with_azure_doc_intel(pdf_bytes: bytes) -> str:
@@ -301,7 +301,7 @@ def parse_with_azure_doc_intel(pdf_bytes: bytes) -> str:
     )
     poller = client.begin_analyze_document(
         model_id="prebuilt-layout",
-        body=pdf_bytes,
+        body=AnalyzeDocumentRequest(bytes_source=pdf_bytes),
         output_content_format=DocumentContentFormat.MARKDOWN,
     )
     result = poller.result()

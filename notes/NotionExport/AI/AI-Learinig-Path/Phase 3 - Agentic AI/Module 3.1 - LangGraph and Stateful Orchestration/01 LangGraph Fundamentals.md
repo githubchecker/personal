@@ -1,390 +1,616 @@
-# 01 — LangGraph Fundamentals: Graphs, State & Edges
+# $\Huge\color{#0D47A1}{\textsf{01 — LangGraph Fundamentals: Graphs, State and Edges}}$
 
-> Phase 3 · Module 3.1 · Lesson 1 · `[JD VERIFIED — ~75% of agentic JDs name LangGraph]`
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Curriculum](https://img.shields.io/badge/Roadmap-Phase%203.1-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
+[![Priority](https://img.shields.io/badge/Priority-MUST%20KNOW%20(75%25%20JD)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
+[![Status](https://img.shields.io/badge/LangGraph-v1.2%2B%20Core-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> 🔬 **Currency note (mid-2026):** LangGraph is now **1.x** (`langgraph 1.2.x`) — a stable, production
-> framework, not a beta. Everything below uses the current `1.x` API.
-
----
-
-## 🗺️ Stage 0 — Concept Map
-
-**The problem first.** A plain call to an LLM (large language model — the "brain" that turns your text
-into more text) is **one-shot and linear**: you send a prompt, you get one reply, the end. But a real
-**agent** — an LLM that *does things*: thinks, calls a tool, looks at the result, thinks again — needs
-three things a single call can't give you:
-
-1. **Loops** — "think → act → observe → think again" until the job is done (you don't know in advance
-   how many times).
-2. **Branching** — "if the user asked for data, go to the SQL step; otherwise just answer."
-3. **Memory** — each step needs to see what the earlier steps produced.
-
-You *could* hand-code this with a Python `while` loop full of `if/else`. People did, and it became an
-unmaintainable mess: no way to pause and resume, no persistence if the process crashed, no streaming,
-no way to see *why* the agent did what it did. **LangGraph** is the framework that fixes this: you
-describe your agent as a **graph** — a set of **steps (nodes)** connected by **arrows (edges)**, all
-sharing one **state** object — and LangGraph runs it for you, with persistence, streaming, and
-pause/resume built in.
-
-**Where this sits.** This is the **first** lesson of Phase 3 and the foundation for *everything* after
-it: the agent loop (Lesson 02), memory (03), and multi-agent systems (04) are all just bigger graphs.
-
-**Why care (for AI Engineer/Architect roles).** LangGraph is named in ~75% of agentic-AI job posts —
-the single most-named agent framework in 2026. It is the tool you will reach for first, and the one
-interviewers expect you to reason about.
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 1 of 6** · [Phase 3 Index](../README.md) · [Next: 02 Cyclical Agent Patterns →](02%20Cyclical%20Agent%20Patterns.md)
 
 ---
 
-## 🔑 New Terms (plain English)
+![Stage 0](https://img.shields.io/badge/STAGE%200-CONCEPT%20MAP-0288D1?style=for-the-badge&logo=gitbook&logoColor=white)
 
-- **Agent** — an LLM that runs in a loop, deciding for itself which steps/tools to use to reach a goal
-  (not just answering once).
-- **Graph** — your agent drawn as boxes and arrows: boxes are steps, arrows are the order they run in.
-- **Node** — one step in the graph. In code it's just a Python function that does some work.
-- **Edge** — an arrow connecting two nodes; it says "after this node, go to that one."
-- **State** — a shared data object that travels through the graph; every node reads it and writes
-  updates to it. Think of it as the agent's working memory for one run.
-- **`StateGraph`** — the LangGraph class you use to build a graph around a state shape.
-- **`TypedDict`** — a plain Python dict whose keys/types are declared up front (used to define the
-  shape of the State).
-- **Reducer** — the *rule* for how a node's update is merged into the state (overwrite the old value,
-  or append to it). Set with `Annotated[type, reducer]`.
-- **Conditional edge** — a *smart* arrow: a small router function decides which node to go to next.
-- **`START` / `END`** — the two built-in markers for "where the graph begins" and "where it stops."
-- **Compile** — turn your finished blueprint into a runnable graph (`builder.compile()`).
-- **Checkpointer** — a saver that persists state between steps so a run can pause/resume (Lesson 03).
-  (All collected in the [AI Terms glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).)
+## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
+
+**The problem first:** In Phase 1 and Phase 2, every AI workflow you built ran in a **straight line**. A prompt went in, maybe RAG fetched some document chunks, the model replied once, and the program ended. Real software tasks do not stay straight for long. An enterprise support assistant has to read a ticket, classify urgency, branch down *different* workflows for billing versus security bugs, loop back if data is missing, and remember what earlier steps found. If you try to build that using raw Python `while` loops and nested `if/else` blocks, you end up with spaghetti code that cannot pause, cannot recover from crashes, and cannot show users live step-by-step progress. **LangGraph** solves this by letting you build your AI workflow as an explicit **graph** (boxes and arrows) sharing one structured **state** object.
+
+* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Python dictionaries and type hints (`TypedDict`, `Annotated`, `Literal`), async Python (`async def`, `await`), and LLM chat calls (`SystemMessage`, `HumanMessage`, `AIMessage`) from Phases 0 and 1.
+* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Every topic in Phase 3 — cyclical tool-calling agents (`Lesson 02`), crash-proof database memory (`Lesson 03`), multi-agent teams (`Lesson 04`), and human approval gates (`Module 3.5`).
+* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** LangGraph appears in **~75% of agentic AI job descriptions** because enterprise teams refuse to ship opaque black-box loops. Building explicit graphs gives you guaranteed routing paths, step-level auditing, live UI streaming, and clean crash recovery.
 
 ---
 
-## 🎈 Stage 1 — The Simple Idea (analogy: an assembly line with a travelling clipboard)
+![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)
 
-Picture a factory **assembly line**. A **clipboard** rides along the conveyor belt from station to
-station. Each **worker station** picks up the clipboard, reads what's on it, does its bit of work, and
-writes its results back onto the *same* clipboard before sending it down the belt. At a **junction**, a
-supervisor glances at the clipboard and decides which branch of the line to send it down.
+## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{New Terms (Plain English)}}$
 
-- The **clipboard** is the **State** — the shared data everyone reads and writes.
-- Each **station** is a **node** — a function that takes the state and returns an update.
-- The **belts** between stations are **edges** — fixed "go here next" arrows.
-- The **junction with a supervisor** is a **conditional edge** — a router that picks the next station
-  based on what's on the clipboard.
+Every term below is collected in the root [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).
 
-**The "Aha!":** you don't write one giant function with tangled `if/else` and loops. You describe
-**small stations** and **how the clipboard flows between them**, and LangGraph runs the line. Because
-the whole thing is just "state flowing through a graph," LangGraph can *save the clipboard at every
-station* (persistence), *show you each station's work as it happens* (streaming), and *stop the line
-for a human to approve something, then resume* (human-in-the-loop) — all for free.
+| $\color{#4A148C}\textsf{\textbf{Term}}$ | $\color{#00695C}\textsf{\textbf{One-Line Plain-English Meaning}}$ |
+| :--- | :--- |
+| $\color{#0D47A1}\mathbf{Agent}$ | An AI system that runs in a loop, deciding what steps or tools to run next instead of answering once and stopping. |
+| $\color{#0D47A1}\mathbf{Graph}$ | A flowchart of boxes (**nodes**) and arrows (**edges**) that defines every legal path your AI workflow can take. |
+| $\color{#0D47A1}\mathbf{Node}$ | One single worker step in the graph — in Python, just a normal function that reads state and returns updates. |
+| $\color{#0D47A1}\mathbf{Edge}$ | An arrow between two nodes saying "after finishing here, go there next." |
+| $\color{#0D47A1}\mathbf{Conditional\space Edge}$ | A smart junction arrow where a tiny Python router function inspects state and picks which node runs next. |
+| $\color{#0D47A1}\mathbf{State}$ | A shared data dictionary carrying the workflow's working memory from node to node throughout one run. |
+| $\color{#4A148C}\mathbf{Reducer}$ | The merge rule deciding *how* a node's returned update combines with existing state (replace it, or append to it). |
+| `TypedDict` | A Python type annotation declaring the exact key names and value types allowed inside a dictionary. |
+| `StateGraph` | The LangGraph builder class you use to register your state shape, nodes, and edges before compiling. |
+| `START` and `END` | Two special built-in markers pointing to where the workflow enters and where it safely terminates. |
+| $\color{#00695C}\mathbf{Compile}$ | Locking your blueprint (`builder.compile()`) into a validated, runnable graph engine. |
+| $\color{#BF360C}\mathbf{Super\text{-}step}$ | One synchronized "tick" of LangGraph's engine where all currently active nodes run and merge their updates together. |
+
+> [!TIP]
+> ### $\color{#1B5E20}{\textsf{Quick Python Syntax Refresher (30 Seconds)}}$
+> Before writing your first graph, keep three Python building blocks clear:
+> * $\color{#2E7D32}\bullet$ **`TypedDict`:** Looks like a class, acts like a plain dictionary at runtime (`state["ticket"]`), while telling LangGraph which fields exist.
+> * $\color{#2E7D32}\bullet$ **`Annotated[list, my_rule]`:** Attaches metadata to a type hint. Python ignores `my_rule`, while LangGraph reads it as the **reducer** (merge instruction) for that field.
+> * $\color{#2E7D32}\bullet$ **Dictionaries and Lists are Mutable:** Changing `state["items"].append("x")` edits memory directly *behind LangGraph's back*. Instead, always **return a new small dictionary** like `{"items": ["x"]}` so LangGraph merges it safely.
 
 ---
 
-## ⚙️ Stage 2 — How It Actually Works
+![Stage 1](https://img.shields.io/badge/STAGE%201-THE%20SIMPLE%20IDEA-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
-### 2.1 The old painful way (so you feel why the graph exists)
+## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea}}$
 
-Here's a hand-rolled agent loop — the thing LangGraph replaces:
+### $\large\color{#00695C}\blacktriangleright\space\color{#004D40}{\textsf{The Analogy: An Assembly Line with a Travelling Clipboard}}$
 
-```python
-# ❌ The DIY way: a while-loop agent. Works for a demo, hurts in production.
-def run_agent(user_input):
-    messages = [{"role": "user", "content": user_input}]
-    while True:                                   # loop until done — but how do we KNOW when?
-        response = llm.invoke(messages)           # call the model
-        messages.append(response)
-        if response.tool_calls:                   # branching, by hand
-            result = run_tool(response.tool_calls) # act
-            messages.append(result)               # observe
-            continue                              # ...loop again
-        else:
-            return response                       # no tool wanted -> we're done
-# Problems: no persistence (crash = lose everything), no streaming, no pause/resume,
-# no record of WHY each branch was taken, and this gets unreadable fast as steps grow.
+Imagine a modern support triage floor designed like an **assembly line**. A single **shared clipboard** rides down the conveyor belt from station to station:
+
+1. At **Station 1 (Classifier)**, a worker reads the customer ticket at the top of the clipboard, decides whether it is `"URGENT"` or `"NORMAL"`, and writes `priority: "URGENT"` onto the clipboard.
+2. Right after Station 1 sits a **Track Switch (Router)**. A dispatcher glances at the `priority` box on the clipboard. If it says `"URGENT"`, the switch sends the clipboard onto the **Escalation Track**. Otherwise, it sends it onto the **Standard Reply Track**.
+3. At **Station 2**, the specialist reads the ticket and the priority, writes a draft reply onto the clipboard, and sends it to the **Finish Bin**.
+
+Look closely at what makes this assembly line clean:
+* The **Clipboard** is the **State** — the single source of truth carried through the run.
+* Each **Station** is a **Node** — a small, focused Python function that does one job and hands back *only the lines it wrote*.
+* The **Fixed Belts** are **Edges** (`add_edge`), and the **Track Switch** is a **Conditional Edge** (`add_conditional_edges`).
+
+```mermaid
+flowchart LR
+    S(["🟢 <b>START</b>"]):::startNode --> N1["🏷️ <b>Node: classify_ticket</b><br/><code>Reads ticket → writes priority</code>"]:::nodeOrange
+    N1 --> R{"🔀 <b>Conditional Edge</b><br/><code>route_by_priority(state)</code>"}:::routerPurple
+    R -- "priority == 'URGENT'" --> N2["🚨 <b>Node: draft_escalation</b><br/><code>Writes urgent SLA draft</code>"]:::nodeRed
+    R -- "priority == 'NORMAL'" --> N3["💬 <b>Node: draft_standard</b><br/><code>Writes helpful reply</code>"]:::nodeTeal
+    N2 --> E(["🛑 <b>END</b>"]):::endNode
+    N3 --> E
+
+    classDef startNode fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+    classDef nodeOrange fill:#FFF3E0,stroke:#D84315,stroke-width:2px,color:#BF360C
+    classDef routerPurple fill:#EDE7F6,stroke:#512DA8,stroke-width:2px,color:#311B92
+    classDef nodeRed fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#B71C1C
+    classDef nodeTeal fill:#E0F2F1,stroke:#00695C,stroke-width:2px,color:#004D40
+    classDef endNode fill:#ECEFF1,stroke:#455A64,stroke-width:2px,color:#263238
 ```
 
-It runs — but it's a black box you can't pause, persist, stream, or inspect. LangGraph turns this same
-idea into an explicit graph you get all those powers for.
+> [!IMPORTANT]
+> ### 💡 $\color{#512DA8}{\textsf{The "Aha!" Insight}}$
+> You do **not** write one giant function full of tangled loops and hidden state variables. You write **tiny, independent stations** and declare **how the clipboard moves between them**. Because LangGraph controls the transitions and clipboard merges, you get **live streaming**, **step-by-step inspection**, **crash recovery**, and **human pauses** practically for free in upcoming lessons.
 
-### 2.2 The five-step build (a minimal graph, fully commented)
+---
 
-Every LangGraph program follows the same five steps: **define State → write nodes → wire edges →
-compile → run.**
+![Stage 2](https://img.shields.io/badge/STAGE%202-HOW%20IT%20ACTUALLY%20WORKS-E65100?style=for-the-badge&logo=gear&logoColor=white)
 
-```python
-from typing import Annotated, TypedDict          # TypedDict = a dict with a declared shape
-from langgraph.graph import StateGraph, START, END
-from langgraph.graph.message import add_messages  # a ready-made reducer for chat messages
+## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
 
-# --- STEP 1: define the State (the "clipboard" shape) ---------------------------
-class State(TypedDict):
-    # 'messages' is a list; the add_messages reducer APPENDS new messages
-    # instead of overwriting the list (more on reducers in 2.3).
-    messages: Annotated[list, add_messages]
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Problem-First Contrast: Hand-Rolled Loops vs. Explicit Graphs}}$
 
-# --- STEP 2: write nodes (each is a function: state in -> partial update out) ----
-def chatbot(state: State) -> dict:
-    # read the running conversation from state, ask the LLM, return an update.
-    reply = llm.invoke(state["messages"])     # llm = any chat model you've set up
-    return {"messages": [reply]}              # returned dict is MERGED into state
+Before LangGraph, engineers wired multi-step AI logic using raw Python loops and shared local variables. Here is why that breaks down the moment a prototype hits real traffic:
 
-# --- STEP 3: build the graph and wire the edges ---------------------------------
-builder = StateGraph(State)                   # create a graph bound to our State shape
-builder.add_node("chatbot", chatbot)          # register the node under a name
-builder.add_edge(START, "chatbot")            # entry: begin at 'chatbot'
-builder.add_edge("chatbot", END)              # exit: after 'chatbot', stop
+```diff
+- ❌ THE FRAGILE DIY WAY: Hand-rolled control flow inside one giant function
+- def handle_ticket(ticket_text: str) -> str:
+-     history = [ticket_text]
+-     step = 0
+-     while step < 10:                        # Manual loop guard; easy to miss exit edge
+-         priority = llm_classify(ticket_text)
+-         if priority == "URGENT":
+-             draft = llm_escalate(history)
+-             # Crashes here? All progress lost! Want a human to approve? Impossible!
+-             return draft
+-         else:
+-             return llm_reply(history)
+-     raise RuntimeError("Stuck!")            # Zero trace of which branch ran or why
 
-# --- STEP 4: compile (blueprint -> runnable) ------------------------------------
-graph = builder.compile()
-
-# --- STEP 5: run it -------------------------------------------------------------
-result = graph.invoke({"messages": [{"role": "user", "content": "Hello!"}]})
-print(result["messages"][-1].content)         # the model's reply
++ ✅ THE LANGGRAPH WAY: Declarative State, Nodes, and Edges
++ builder = StateGraph(TicketState)           # 1. Explicit shared State schema
++ builder.add_node("classify", classify_node) # 2. Isolated, testable worker stations
++ builder.add_node("escalate", escalate_node)
++ builder.add_node("standard", standard_node)
++ builder.add_edge(START, "classify")         # 3. Clear entry arrow
++ builder.add_conditional_edges("classify", route_by_priority)  # 4. Auditable branching
++ builder.add_edge("escalate", END)
++ builder.add_edge("standard", END)
++ graph = builder.compile()                   # 5. Ready for streaming, persistence & debugging
 ```
 
-Read it as a sentence: *"Start → run the `chatbot` node → end,"* with a `messages` list as the shared
-clipboard. That's a complete (if tiny) LangGraph app. Everything else is adding more nodes and smarter
-edges.
-
-> **Key rule — nodes return *partial* updates, not the whole state.** A node returns only the keys it
-> wants to change (`{"messages": [reply]}`), and LangGraph merges that into the full state using each
-> key's **reducer**. You never rebuild the whole state by hand.
-
-### 2.3 State & reducers — *how* updates get merged (a real choice)
-
-A **reducer** is the rule for combining a node's returned value with what's already in the state. This
-is a genuine decision you make per field, so here is each option as its own mini-reference.
-
-#### Overwrite (the default — no reducer)
-- **What & why:** if you declare a field with *no* `Annotated` reducer, a node's update **replaces**
-  the old value. Use for fields that hold "the latest value," not a growing history.
-- **Key features:** simplest; last write wins; no accumulation.
-- **Syntax:**
-  ```python
-  class State(TypedDict):
-      question: str          # plain field -> overwrite
-      retry_count: int       # each node sets the new value outright
-  ```
-- **✅ Use when:** the field is a current snapshot — the active question, a status flag, a counter you
-  set to a new number.
-- **🚫 Avoid when → use `add_messages`/`operator.add`:** you want to *accumulate* a history (a growing
-  message list or a list of results) — overwrite would throw away everything but the last write.
-- **⚠️ Gotcha:** if two parallel nodes write the *same* overwrite field in the same step, LangGraph
-  can't decide which wins and raises an `InvalidUpdateError` — accumulating fields need a reducer.
-
-#### `add_messages` (the chat-history reducer)
-- **What & why:** the purpose-built reducer for a list of chat messages. It **appends** new messages,
-  and — cleverly — if an incoming message has the same `id` as an existing one, it **replaces** that
-  one (so you can edit/stream a message safely). It also coerces plain dicts to Message objects.
-- **Key features:** append-by-default; update-by-id; auto-converts `{"role","content"}` dicts to
-  message objects; the backbone of every chat agent.
-- **Syntax:**
-  ```python
-  from langgraph.graph.message import add_messages
-  messages: Annotated[list, add_messages]
-  # shortcut: `from langgraph.graph import MessagesState` is a prebuilt TypedDict
-  # that already contains exactly this `messages` field — subclass it to add more.
-  ```
-- **✅ Use when:** any conversational agent — basically always, for the `messages` field.
-- **🚫 Avoid when → use `operator.add`:** you're accumulating a list of *non-message* things (numbers,
-  search hits, custom objects) where the id/Message logic doesn't apply.
-- **⚠️ Gotcha:** it keys on message `id`. If you hand-build messages without ids and stream partials,
-  you can get duplicates — let the framework/model assign ids.
-
-#### `operator.add` (plain list/number accumulation)
-- **What & why:** Python's built-in `+`, used as a reducer to **concatenate lists** (or sum numbers)
-  across nodes. The generic "append to a list" when it isn't chat messages.
-- **Key features:** dead simple; concatenates lists or adds numbers; great for fan-in/parallel results.
-- **Syntax:**
-  ```python
-  import operator
-  search_results: Annotated[list, operator.add]   # each node's list gets concatenated
-  ```
-- **✅ Use when:** several nodes (often parallel workers, Lesson 04) each contribute items to one
-  combined list, or you're summing a value.
-- **🚫 Avoid when → use `add_messages`:** the list holds chat messages (you'd lose the id/update logic)
-  · **or → write a custom reducer:** you need de-duplication or merging smarter than concatenation.
-- **⚠️ Gotcha:** it only *grows*. There's no built-in "cap the list" — long-running graphs can balloon
-  the state; trim it yourself or use a custom reducer.
-
-> A **custom reducer** is just a function `(old, new) -> merged` you pass in `Annotated[type, my_fn]` —
-> reach for it when you need de-duplication, capping, or merging dicts.
-
-### 2.4 Edges — *how* control flows between nodes (a real choice)
-
-#### Fixed edge — `add_edge`
-- **What & why:** an unconditional "after A, always go to B" arrow. The backbone of any straight-line
-  flow.
-- **Syntax:** `builder.add_edge("A", "B")` · entry/exit use the markers: `add_edge(START, "A")`,
-  `add_edge("A", END)`.
-- **✅ Use when:** the next step is always the same.
-- **🚫 Avoid when → use a conditional edge:** the next step depends on what just happened (e.g. did the
-  model ask for a tool?).
-- **⚠️ Gotcha:** add an edge into `END` (or a conditional path to `END`), or your graph never stops.
-
-#### Conditional edge — `add_conditional_edges`
-- **What & why:** a junction. You give it a **router function** that reads the state and returns the
-  **name of the next node** (or `END`). This is what creates **branching** *and* **loops** (route back
-  to an earlier node).
-- **Key features:** dynamic next-step; enables the ReAct loop (Lesson 02); can return `END` to finish.
-- **Syntax:**
-  ```python
-  def route(state: State) -> str:          # a router: state in -> next node NAME out
-      last = state["messages"][-1]
-      if last.tool_calls:                  # model asked to use a tool?
-          return "tools"                   # -> go to the tools node
-      return END                           # -> otherwise we're done
-
-  builder.add_conditional_edges("chatbot", route)
-  # optional 3rd arg is a {return_value: node_name} map if your router returns
-  # labels rather than node names: add_conditional_edges("chatbot", route,
-  #                                                       {"use_tool": "tools", "stop": END})
-  ```
-- **✅ Use when:** the path forks, or you need to loop until a condition is met.
-- **🚫 Avoid when → use a fixed edge:** there's only one possible next step (don't add a router that
-  always returns the same thing).
-- **⚠️ Gotcha:** the router must return a value that maps to a *real* node name (or `END`). A typo'd
-  label that matches nothing raises an error at runtime.
-
-> 🔁 **This is the whole trick behind "agents."** A node that calls the LLM, a conditional edge that
-> asks "did it request a tool?", a tools node, and an edge looping *back* to the LLM node — that four-
-> piece cycle **is** the ReAct agent loop you'll build in Lesson 02.
-
-### 2.5 Running the graph — `invoke` vs `stream` (a real choice)
-
-#### `invoke` / `ainvoke` — run to completion
-- **What & why:** run the whole graph and hand back the **final state**. Simplest.
-- **Syntax:** `final = graph.invoke(initial_state)` · async: `await graph.ainvoke(...)`.
-- **✅ Use when:** a batch job or a backend call where you only need the end result.
-- **🚫 Avoid when → use `stream`:** it's a user-facing chat and you want to show progress/tokens live
-  (waiting silently for a long agent run feels broken).
-- **⚠️ Gotcha:** for a long multi-step agent, `invoke` returns nothing until the *entire* run finishes.
-
-#### `stream` / `astream` — watch it run, with `stream_mode`
-- **What & why:** yield output *as the graph runs*, step by step. The `stream_mode` argument picks
-  *what* you get — and this is itself a real choice:
-
-  | `stream_mode=` | You receive | Use it for |
-  |---|---|---|
-  | `"values"` | the **full state** after each step | simplest progress; show the latest state |
-  | `"updates"` | only the **delta each node returned** | logging *which node did what* (most common) |
-  | `"messages"` | **LLM tokens** as they're generated | the live "typing…" effect in a chat UI |
-
-- **Syntax:**
-  ```python
-  for chunk in graph.stream(initial_state, stream_mode="updates"):
-      print(chunk)        # -> {'chatbot': {'messages': [...]}} after each node
-  ```
-- **✅ Use when:** any interactive app — stream `"messages"` for the typing effect, `"updates"` for a
-  step log. (You can pass a list of modes to get several at once.)
-- **🚫 Avoid when → use `invoke`:** a non-interactive batch job that only needs the final answer.
-- **⚠️ Gotcha:** `"messages"` streams *model tokens* and only works if the underlying model supports
-  streaming; it's not the same as `"updates"` (node-level), which people often confuse.
-
-> 🔬 **Under the hood.** LangGraph runs on a **Pregel**-style engine (the graph model Google built for
-> processing huge graphs). Execution happens in **super-steps**: every "active" node in a step runs
-> (potentially in parallel), their returned updates are merged into the state through the **reducers**
-> (the state fields are technically *channels*), and then the edges decide which nodes are active for
-> the *next* super-step. That's why nodes return partial updates and why parallel writes to a plain
-> field are ambiguous — the engine merges all of a step's writes at once. Persistence (Lesson 03) works
-> by snapshotting these channels after every super-step.
-
 ---
 
-## 🚀 Stage 3 — In Practice / Why It Matters
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. The 5-Step Build: A Complete Runnable Support Triage Graph}}$
 
-In real systems you rarely build raw graphs *and* you don't hand-roll the agent loop either — LangGraph
-ships a prebuilt agent (`create_react_agent`, Lesson 02) for the common case. But you reach for the raw
-`StateGraph` the moment you need **custom control flow**: an approval gate before a risky action,
-multiple specialist agents, a reflection/critique loop, or an audit trail of every decision. That
-"explicit control flow + state" is exactly why LangGraph dominates production and JD listings: it's the
-framework that lets an architect *guarantee* how the agent behaves, instead of hoping a black-box loop
-does the right thing.
+Every LangGraph application follows the exact same **five-step recipe**:
+1. **Define the State** (`TypedDict` + reducers)
+2. **Write the Nodes** (functions taking `state` and returning partial `dict` updates)
+3. **Wire the Graph** (`StateGraph`, `add_node`, `add_edge`, `add_conditional_edges`)
+4. **Compile** (`builder.compile()`)
+5. **Run** (`invoke` / `stream` / `ainvoke` / `astream`)
 
-You'll build directly on these fundamentals: **Lesson 02** turns the `chatbot → route → tools → back`
-cycle into a real ReAct agent; **Lesson 03** adds a checkpointer so the State survives across turns and
-crashes; **Lesson 04** runs many graphs as supervisor + workers.
-
----
-
-## ⚖️ Variations & When to Use (the at-a-glance digest)
-
-| Decision | Options | Pick which, when |
-|---|---|---|
-| **Reducer** (per field) | overwrite · `add_messages` · `operator.add` · custom | snapshot → overwrite · chat history → `add_messages` · accumulate non-messages → `operator.add` · de-dup/cap → custom |
-| **Edge** | fixed (`add_edge`) · conditional (`add_conditional_edges`) | always-same-next → fixed · branch or loop → conditional |
-| **Run** | `invoke` · `stream` | need only final result → `invoke` · interactive/long → `stream` |
-| **`stream_mode`** | `values` · `updates` · `messages` | full state → `values` · per-node log → `updates` · live tokens → `messages` |
-| **State base** | `TypedDict` you write · prebuilt `MessagesState` | extra custom fields → your own TypedDict · just chat messages → `MessagesState` |
-
----
-
-## 🐛 Common Errors & Fixes
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| `InvalidUpdateError: At key 'x': Can receive only one value per step` | two nodes wrote the same **overwrite** field in one (parallel) step | give that field a reducer (`operator.add` / custom) so updates merge |
-| Graph never stops / recursion limit hit | no path reaches `END`, or a loop has no exit condition | add an edge to `END`; make sure a conditional edge can return `END` |
-| `KeyError` on a state field | a node read a key that hasn't been set yet | provide it in the initial input, or give the field a default/reducer |
-| Node update ignored | returned the wrong key name, or returned a non-dict | a node must return a `dict` whose keys match State fields |
-| Conditional edge crashes | router returned a label with no matching node | return a real node name or `END` (or supply the mapping dict) |
-| Messages duplicated when streaming | hand-built messages without ids | let the model/framework assign message ids (works with `add_messages`) |
-
----
-
-## 📌 Quick Reference (cheat-sheet)
+Here is a complete, runnable Python script for our **Support Ticket Triage** workflow (swap in any OpenAI/Anthropic/Ollama chat model from Phase 1 inside the helper, or run it right away with `ChatOpenAI`):
 
 ```python
-from typing import Annotated, TypedDict
-from langgraph.graph import StateGraph, START, END
+# pip install langgraph langchain-openai langchain-core
+import operator
+from typing import Annotated, Literal, TypedDict
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
-class State(TypedDict):
-    messages: Annotated[list, add_messages]   # append + update-by-id
-    # plain_field: str                        # overwrite (default)
+# Initialize any LLM from Phase 1 (set OPENAI_API_KEY in your environment)
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
-def node(state: State) -> dict:
-    return {"messages": [llm.invoke(state["messages"])]}   # partial update
 
-b = StateGraph(State)
-b.add_node("chatbot", node)
-b.add_edge(START, "chatbot")
-b.add_edge("chatbot", END)
-graph = b.compile()
+# --- STEP 1: Define the State (the "Clipboard" schema) ---
+class TicketState(TypedDict):
+    # Append new chat messages safely using LangGraph's built-in message reducer
+    messages: Annotated[list, add_messages]
+    # Plain fields without Annotated use OVERWRITE (last write replaces old value)
+    ticket_text: str
+    priority: Literal["URGENT", "NORMAL", "UNSET"]
+    # Accumulate audit notes across nodes using list concatenation (+)
+    audit_trail: Annotated[list[str], operator.add]
+    final_draft: str
 
-graph.invoke({"messages": [{"role": "user", "content": "hi"}]})      # final state
-for c in graph.stream(inp, stream_mode="updates"): ...               # step-by-step
+
+# --- STEP 2: Write Nodes (each reads State and returns ONLY changed keys) ---
+def classify_ticket(state: TicketState) -> dict:
+    prompt = [
+        SystemMessage(
+            content="Classify this support ticket. Reply with ONLY one word: URGENT or NORMAL."
+        ),
+        HumanMessage(content=state["ticket_text"]),
+    ]
+    response = llm.invoke(prompt)
+    # Normalize text defensively so routing never breaks on extra whitespace/casing
+    label = "URGENT" if "URGENT" in response.content.upper() else "NORMAL"
+
+    return {
+        "priority": label,
+        "messages": [response],
+        "audit_trail": [f"Classified ticket as {label}"],
+    }
+
+
+def draft_escalation(state: TicketState) -> dict:
+    reply = llm.invoke(
+        [
+            SystemMessage(content="Write a concise urgent SLA response promising 15-min triage."),
+            HumanMessage(content=state["ticket_text"]),
+        ]
+    )
+    return {
+        "final_draft": reply.content,
+        "messages": [reply],
+        "audit_trail": ["Generated urgent escalation draft"],
+    }
+
+
+def draft_standard(state: TicketState) -> dict:
+    reply = llm.invoke(
+        [
+            SystemMessage(content="Write a polite, helpful standard support reply."),
+            HumanMessage(content=state["ticket_text"]),
+        ]
+    )
+    return {
+        "final_draft": reply.content,
+        "messages": [reply],
+        "audit_trail": ["Generated standard reply"],
+    }
+
+
+# --- STEP 3: Write the Conditional Router (State in -> Next Node Name out) ---
+def route_by_priority(state: TicketState) -> Literal["draft_escalation", "draft_standard"]:
+    if state["priority"] == "URGENT":
+        return "draft_escalation"
+    return "draft_standard"
+
+
+# --- STEP 4: Assemble & Compile the Graph ---
+builder = StateGraph(TicketState)
+
+builder.add_node("classify", classify_ticket)
+builder.add_node("draft_escalation", draft_escalation)
+builder.add_node("draft_standard", draft_standard)
+
+builder.add_edge(START, "classify")
+builder.add_conditional_edges("classify", route_by_priority)
+builder.add_edge("draft_escalation", END)
+builder.add_edge("draft_standard", END)
+
+graph = builder.compile()
+
+
+# --- STEP 5: Inspect and Run ---
+if __name__ == "__main__":
+    # Bonus: print an ASCII/Mermaid diagram of your compiled graph anytime!
+    print(graph.get_graph().draw_mermaid())
+
+    initial_input: TicketState = {
+        "messages": [HumanMessage(content="Production checkout API is returning HTTP 500!")],
+        "ticket_text": "Production checkout API is returning HTTP 500!",
+        "priority": "UNSET",
+        "audit_trail": ["Ticket received"],
+        "final_draft": "",
+    }
+
+    final_state = graph.invoke(initial_input)
+    print("Priority:", final_state["priority"])
+    print("Audit Trail:", final_state["audit_trail"])
+    print("Draft:\n", final_state["final_draft"])
 ```
 
-- **Five steps:** State → nodes → edges → compile → run.
-- **Nodes return partial updates**; reducers merge them.
-- **Conditional edge = branch/loop**; remember a path to `END`.
-- Top gotchas: parallel writes need a reducer · always reach `END` · router must return a real target.
+#### Line-by-Line Walkthrough (What Each Part Does and Why)
+* $\color{#D84315}\blacktriangleright$ **Lines 15–23 (`TicketState`):** Declares every field on the shared clipboard. Notice how `messages` uses `add_messages` and `audit_trail` uses `operator.add`, while `priority` and `final_draft` have no `Annotated` wrapper (meaning new writes overwrite old values).
+* $\color{#D84315}\blacktriangleright$ **Lines 27–39 (`classify_ticket`):** Notice the return dictionary! It does **not** return `ticket_text` or `final_draft`. In LangGraph, **nodes return partial updates (deltas)**, and the engine merges them for you.
+* $\color{#D84315}\blacktriangleright$ **Lines 67–70 (`route_by_priority`):** A router function **never writes to state**; it only reads `state` and returns the string name of the destination node (or `END`). Using `Literal[...]` lets LangGraph validate destinations and draw arrows accurately in `draw_mermaid()`.
+* $\color{#D84315}\blacktriangleright$ **Lines 74–83 (`builder.compile()`):** Locks the graph topology and verifies there are no dangling nodes before returning an executable `CompiledStateGraph`.
 
 ---
 
-## 🛑 STOP — Self-Check
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Deep Reference: State Reducers (How Updates Merge)}}$
 
-You're building a research agent. It has a `messages` chat list **and** a `sources` list that several
-parallel search nodes each add findings to. A teammate declares **both** fields as plain
-`TypedDict` entries with no reducer, and the graph crashes with `InvalidUpdateError` the moment two
-search nodes run in the same step. **What's wrong, and how do you fix each field?**
+> [!IMPORTANT]
+> ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Which Reducers You Use in Production}}$
+> * $\color{#00C853}\blacktriangleright$ **Core (Daily AI Use — 90% of Fields):** **Overwrite (default)** for snapshot fields (`status`, `priority`, `final_answer`) and **`add_messages`** (or `MessagesState`) for conversation history.
+> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Pipelines):** **`operator.add`** for combining search results or logs from multiple parallel nodes.
+> * $\color{#757575}\blacktriangleright$ **Reference / Custom:** **Custom reducer function** `(old, new) -> merged` when you need list caps (sliding window) or deduplication.
+
+#### (a) `🟢 Core` Overwrite Reducer (The Default — No `Annotated`)
+* **What and why:** Replaces the old field value with whatever the node returns.
+* **Key Features:**
+  * Zero boilerplate — simply type the field normally inside `TypedDict`.
+  * Ideal for "latest snapshot" values (`current_step`, `confidence_score`, `final_draft`).
+* **Syntax:**
+  ```python
+  class State(TypedDict):
+      retry_count: int      # Plain type -> last write wins
+      final_draft: str
+  ```
+* **✅ Use when:** A field stores a single current value where previous values do not need to be stacked.
+* **🚫 Avoid when $\rightarrow$ use `add_messages` or `operator.add`:** Multiple steps (or parallel nodes) contribute items to a growing history or list.
+* **⚠️ Gotcha:** If two nodes run **in parallel** inside the same super-step and both write to an overwrite field, LangGraph cannot pick a winner and immediately raises `InvalidUpdateError`.
+
+#### (b) `🟢 Core` `add_messages` (And the `MessagesState` Shortcut)
+* **What and why:** LangGraph's smart chat-history reducer. It **appends** new messages, **updates an existing message in-place** if an incoming message carries the same `id`, and automatically converts plain `{"role": "user", "content": "..."}` dicts into LangChain message objects.
+* **Key Features:**
+  * Append-by-default while supporting safe message edits and streaming updates via `id`.
+  * Supports `RemoveMessage(id=...)` deletions when trimming old context in longer agents.
+  * Comes pre-packaged in LangGraph's **`MessagesState`** base class so you do not have to redeclare `messages` in every project.
+* **Syntax:**
+  ```python
+  from langgraph.graph import MessagesState
+  from langgraph.graph.message import add_messages
+
+  # Option 1: Explicit field
+  class ChatState(TypedDict):
+      messages: Annotated[list, add_messages]
+
+  # Option 2: Subclass prebuilt MessagesState (cleaner!)
+  class SupportState(MessagesState):
+      priority: str
+  ```
+* **✅ Use when:** Any chat or tool-calling workflow storing conversation turns (used in nearly every agent).
+* **🚫 Avoid when $\rightarrow$ use `operator.add`:** Storing plain strings, numbers, or retrieved document chunks that are not chat messages.
+* **⚠️ Gotcha:** Because `add_messages` deduplicates by `id`, manually creating duplicate fake messages with the same custom `id` silently overwrites earlier messages instead of appending them!
+
+#### (c) `🟡 Occasional` `operator.add` (List Concatenation or Numeric Addition)
+* **What and why:** Uses Python's `+` operator as the reducer: lists get concatenated (`old + new`), numbers get summed (`old + new`).
+* **Key Features:**
+  * Safe across parallel branches — if 3 nodes run simultaneously and return `["doc_a"]`, `["doc_b"]`, `["doc_c"]`, LangGraph cleanly combines all three without conflict.
+  * Works identically for counters (`total_tokens: Annotated[int, operator.add]`).
+* **Syntax:**
+  ```python
+  import operator
+  from typing import Annotated, TypedDict
+
+  class ResearchState(TypedDict):
+      findings: Annotated[list[str], operator.add]
+      total_cost_cents: Annotated[int, operator.add]
+  ```
+* **✅ Use when:** Multiple nodes (especially parallel workers in `Lesson 04`) each append non-message records or add numeric totals.
+* **🚫 Avoid when $\rightarrow$ use `add_messages`:** Storing chat messages (you lose `id`-based updates and `RemoveMessage` support).
+* **⚠️ Gotcha:** It grows **forever** unless cleared or capped. Always watch list size on looping graphs.
+
+#### (d) `⚪ Reference` Custom Reducer Function (`(old, new) -> merged`)
+* **What and why:** Any two-argument Python function you write becomes a reducer when placed inside `Annotated[type, your_fn]`. Gives you exact control over deduplication, sliding-window size caps, or dictionary merging.
+* **Key Features:**
+  * Solves unbounded list growth automatically by slicing (`[-10:]`) or deduplicating (`dict.fromkeys`).
+  * Runs deterministically inside LangGraph's merge phase after every node execution.
+* **Syntax:**
+  ```python
+  def keep_last_five_logs(existing: list[str] | None, update: list[str]) -> list[str]:
+      combined = (existing or []) + update
+      return combined[-5:]     # Hard sliding-window cap: never bloats state!
+
+  class BoundedState(TypedDict):
+      recent_logs: Annotated[list[str], keep_last_five_logs]
+  ```
+* **✅ Use when:** You need automatic deduplication, hard list caps, or custom dictionary deep-merging.
+* **🚫 Avoid when $\rightarrow$ use built-ins:** Standard `add_messages` or `operator.add` already handles your merge cleanly.
+* **⚠️ Gotcha:** On the very first super-step, `existing` might be empty (`[]` or `None` depending on defaults) — always guard with `(existing or [])`.
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{4. Deep Reference: Graph Edges (Controlling Flow)}}$
+
+#### (a) `🟢 Core` Fixed Edge (`add_edge`)
+* **What and why:** Unconditional wiring from node `A` to node `B`.
+* **Key Features:**
+  * Connects `START` to your entry node, chains deterministic steps, and connects terminal nodes to `END`.
+  * Supports fan-in (multiple edges pointing into one convergence node) and fan-out (`add_edge("start_node", "branch_a")` + `add_edge("start_node", "branch_b")` runs both branches in parallel!).
+* **Syntax:**
+  ```python
+  builder.add_edge(START, "classify")
+  builder.add_edge("draft_escalation", END)
+  ```
+* **✅ Use when:** The next destination never changes regardless of what happened inside the current node.
+* **🚫 Avoid when $\rightarrow$ use `add_conditional_edges`:** Routing depends on a classification, score, error status, or LLM decision.
+* **⚠️ Gotcha:** Every non-error path must eventually reach `END` (either directly or through a conditional branch), otherwise the graph stalls or loops forever.
+
+#### (b) `🟢 Core` Conditional Edge (`add_conditional_edges`)
+* **What and why:** Evaluates a Python router function after a node finishes and chooses which node (or `END`) runs next. Also enables **cycles** (looping back to an earlier node — the heart of `Lesson 02`).
+* **Key Features:**
+  * Supports returning exact destination names (`Literal["a", "b", "__end__"]`), **OR** returning abstract labels mapped via an optional third dictionary argument (`{"escalate": "draft_escalation", "done": END}`).
+  * Can also return a **list** of node names to trigger parallel execution of multiple branches!
+* **Syntax:**
+  ```python
+  # Style 1: Router returns the exact node name directly (cleanest)
+  def route_direct(state: TicketState) -> Literal["draft_escalation", "draft_standard"]:
+      return "draft_escalation" if state["priority"] == "URGENT" else "draft_standard"
+
+  builder.add_conditional_edges("classify", route_direct)
+
+  # Style 2: Router returns semantic label + explicit mapping dict (best for readable diagrams)
+  def route_label(state: TicketState) -> str:
+      return "high" if state["priority"] == "URGENT" else "low"
+
+  builder.add_conditional_edges(
+      "classify",
+      route_label,
+      {"high": "draft_escalation", "low": "draft_standard"},
+  )
+  ```
+* **✅ Use when:** You need dynamic branching (`if/else` at graph level) or a loop back to an earlier step.
+* **🚫 Avoid when $\rightarrow$ use `add_edge`:** There is only one possible destination (do not wrap a single fixed step in a dummy router).
+* **⚠️ Gotcha:** If the router returns a string that is neither a registered node name nor a key in the mapping dictionary (nor `END`), LangGraph crashes at runtime! Always constrain the return signature with `Literal[...]` or a mapping dict.
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{5. Deep Reference: Execution and Streaming Modes}}$
+
+#### (a) `🟢 Core` `invoke` and `ainvoke` (Run to Completion)
+* **What and why:** Executes the entire graph from `START` to `END` and returns the final merged `State` dictionary.
+* **Key Features:**
+  * `graph.invoke(...)` runs synchronously (great for scripts and notebooks).
+  * `await graph.ainvoke(...)` runs asynchronously without blocking other concurrent requests in FastAPI backends.
+* **Syntax:**
+  ```python
+  # Sync (scripts / quick tests)
+  result = graph.invoke(initial_input)
+
+  # Async (production web APIs — Phase 1 FastAPI)
+  result = await graph.ainvoke(initial_input)
+  ```
+* **✅ Use when:** Background batch jobs, automated tests, or fast workflows where the caller only needs the finished output.
+* **🚫 Avoid when $\rightarrow$ use `stream` / `astream`:** Interactive chat UIs or multi-step workflows lasting more than ~2 seconds where silence feels broken.
+* **⚠️ Gotcha:** Calling sync `graph.invoke()` inside an `async def` FastAPI endpoint blocks Python's entire event loop! Always use `await graph.ainvoke()` or `async for ... in graph.astream(...)` inside async services.
+
+#### (b) `🟢 Core` `stream` and `astream` (Real-Time Step & Token Output)
+* **What and why:** Yields updates continuously *as the graph executes*, controlled by the `stream_mode` parameter. You can even pass a list like `stream_mode=["updates", "messages"]` to receive multiple streams at once!
+* **Key Features across `stream_mode` Options:**
+  * `"updates"` (`🟢 Core Daily`): Yields **only the delta dictionary** returned by each node right as that node finishes (e.g., `{"classify": {"priority": "URGENT", ...}}`). Perfect for progress indicators (`"Step 1 finished..."`).
+  * `"messages"` (`🟢 Core Daily`): Streams **LLM tokens live** as `(message_chunk, metadata)` tuples across nodes — giving users the real-time typing effect in chat interfaces.
+  * `"values"` (`🟡 Occasional`): Yields the **complete snapshot of State** after every super-step. Helpful when debugging, though noisier than `"updates"`.
+  * `"custom"` (`🟡 Occasional`): Emits custom progress payloads pushed from inside a node via `get_stream_writer()`.
+  * `"debug"` (`⚪ Reference`): Emits detailed internal task-start and task-result trace payloads for low-level troubleshooting.
+* **Syntax:**
+  ```python
+  # Watch node-by-node updates asynchronously
+  async def watch_run():
+      async for chunk in graph.astream(initial_input, stream_mode="updates"):
+          for node_name, delta in chunk.items():
+              print(f"✅ Node '{node_name}' wrote keys: {list(delta.keys())}")
+
+      # Or stream live LLM tokens + know which node emitted each token!
+      async for msg_chunk, meta in graph.astream(initial_input, stream_mode="messages"):
+          if msg_chunk.content:
+              print(msg_chunk.content, end="", flush=True)
+  ```
+* **✅ Use when:** Any user-facing application or long-running workflow needing live status or streaming tokens.
+* **🚫 Avoid when $\rightarrow$ use `invoke` / `ainvoke`:** Simple batch pipelines where only the final dictionary matters.
+* **⚠️ Gotcha:** Beginners often confuse `graph.astream(..., stream_mode=...)` (LangGraph's clean, structured state/token stream) with `graph.astream_events(..., version="v2")` (callback-style granular events such as `on_chain_start`, `on_chain_end`, `on_chat_model_stream`, `on_tool_start`). Note that in `astream_events`, LangGraph node lifecycles emit `on_chain_start` / `on_chain_end` (tagged with `langgraph_node`) rather than a literal `on_node_start` event name. We defer `astream_events` deep-dive UI wiring to `Lesson 05`.
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{6. Under the Hood: Pregel Super-Steps and Channels}}$
+
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{Under the Hood: Why LangGraph Works This Way}}$
+> LangGraph compiles your graph into a **Pregel-inspired message-passing engine** (named after Google's bulk-synchronous parallel graph model). Execution runs in discrete **super-steps**:
+>
+> 1. **Activate:** All nodes scheduled for the current super-step start running simultaneously. Each reads the same frozen snapshot of State channels.
+> 2. **Compute:** Each node runs its Python code (API calls, parsing, formatting) and produces a partial dictionary delta.
+> 3. **Barrier and Merge:** The engine waits for every node in that super-step to finish, applies each field's **reducer** (`overwrite`, `add_messages`, `operator.add`, custom) atomically into the State channels, and evaluates outgoing edges to schedule the next super-step!
+
+```mermaid
+flowchart TB
+    T1["⏱️ <b>Super-Step 1: Activate</b><br/><code>START → classify node</code>"]:::stepBlue --> T2["⚙️ <b>Compute</b><br/><code>Returns {priority: 'URGENT'}</code>"]:::stepOrange
+    T2 --> T3["🔀 <b>Barrier and Reducer Merge</b><br/><code>Channels updated atomically; router picks next</code>"]:::stepPurple
+    T3 --> T4["⏱️ <b>Super-Step 2: Activate</b><br/><code>draft_escalation node runs</code>"]:::stepBlue
+    T4 --> T5["🛑 <b>Merge and Terminate</b><br/><code>final_draft merged → END reached</code>"]:::stepGreen
+
+    classDef stepBlue fill:#E1F5FE,stroke:#0288D1,stroke-width:2px,color:#01579B
+    classDef stepOrange fill:#FFF3E0,stroke:#F57C00,stroke-width:2px,color:#E65100
+    classDef stepPurple fill:#EDE7F6,stroke:#512DA8,stroke-width:2px,color:#311B92
+    classDef stepGreen fill:#E8F5E9,stroke:#388E3C,stroke-width:2px,color:#1B5E20
+```
+
+This **super-step barrier** explains two critical rules you just learned:
+* Why **two parallel nodes writing an overwrite field crash** (`InvalidUpdateError`): the barrier tries to merge both writes at the exact same instant and cannot decide which wins.
+* Why **persistence and time-travel work seamlessly** (`Lesson 03`): LangGraph saves a snapshot right at each barrier!
+
+---
+
+![Stage 3](https://img.shields.io/badge/STAGE%203-IN%20PRACTICE%20%2F%20WHY%20IT%20MATTERS-1565C0?style=for-the-badge&logo=rocket&logoColor=white)
+
+## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
+
+In production AI architecture, you will see two ways teams use LangGraph:
+* **Fast Standard Assistants:** Calling LangGraph's high-level `create_agent` helper (`Lesson 02`) when a standard tool-calling loop is enough.
+* **Custom Production `StateGraph`s:** Dropping down to the exact `StateGraph` primitives from this lesson whenever the business demands **explicit guardrails, branching SLAs, audit trails, parallel worker fan-outs, or human approvals**.
+
+Every production RAG assistant, SQL analyst, and automated operations pipeline you build in Phase 3 rests on getting your **State schema** and **Edge transitions** clean right here.
+
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped to Later Lessons)}}$
+> * $\color{#0288D1}\blacktriangleright$ **Agent Loops, Tools and `create_agent`:** Deferred to **Lesson 02** (`02 Cyclical Agent Patterns.md`), where a conditional edge loops backward from a tool node to an LLM node.
+> * $\color{#0288D1}\blacktriangleright$ **Memory Across Turns (`builder.compile(checkpointer=...)`):** Passing a `checkpointer` into `.compile()` for multi-turn memory and durability modes is taught in **Lesson 03** (`03 Memory and Persistence.md`).
+> * $\color{#0288D1}\blacktriangleright$ **Multi-Agent Routing (`Command` and `Send`):** Dynamic handoffs and parallel map-reduce fan-out are covered in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`).
+> * $\color{#0288D1}\blacktriangleright$ **Subgraphs and Granular `astream_events` (`on_chain_start` / `on_chain_end`):** Composing nested graphs and rich UI progress streams belong in **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
+> * $\color{#0288D1}\blacktriangleright$ **Production Observability and Tracing:** Full trace dashboards with LangSmith belong in **Phase 4 (Module 4.2)**.
+
+---
+
+![Variations](https://img.shields.io/badge/COMPARISON-VARIATIONS%20%26%20WHEN%20TO%20USE-00838F?style=for-the-badge&logo=scales&logoColor=white)
+
+## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
+
+| $\color{#4A148C}\textsf{\textbf{Decision Axis}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Option A vs Option B}}$ | $\color{#BF360C}\textsf{\textbf{Architect Rule of Thumb}}$ |
+| :--- | :---: | :--- | :--- |
+| **State Base Schema** | `🟢 Core` | Custom `TypedDict` vs `MessagesState` | Subclass `MessagesState` for chat-first bots; write a clean `TypedDict` when non-chat structured fields dominate. |
+| **Field Reducer** | `🟢 Core` | Overwrite vs `add_messages` vs `operator.add` vs Custom | Snapshot $\rightarrow$ Overwrite · Chat turns $\rightarrow$ `add_messages` · Parallel findings/sums $\rightarrow$ `operator.add` · Sliding window/dedup $\rightarrow$ Custom. |
+| **Edge Type** | `🟢 Core` | `add_edge` vs `add_conditional_edges` | Always same next step $\rightarrow$ `add_edge` · Branching or looping $\rightarrow$ `add_conditional_edges`. |
+| **Execution Method** | `🟢 Core` | `invoke`/`ainvoke` vs `stream`/`astream` | Batch/backend job $\rightarrow$ `ainvoke` · Interactive UI or long run $\rightarrow$ `astream`. |
+| **Stream Granularity** | `🟢 Core` | `"updates"` vs `"messages"` vs `"values"` | Node step progress $\rightarrow$ `"updates"` · Live typing effect $\rightarrow$ `"messages"` · Full state snapshot debug $\rightarrow$ `"values"`. |
+
+---
+
+![Errors](https://img.shields.io/badge/DEBUGGING-COMMON%20ERRORS%20%26%20FIXES-C2185B?style=for-the-badge&logo=debug&logoColor=white)
+
+## 🐛 $\Large\color{#880E4F}\blacksquare\space\color{#AD1457}{\textsf{Common Errors, Fixes and Silent Production Traps}}$
+
+### $\large\color{#AD1457}\blacktriangleright\space\color{#880E4F}{\textsf{1. Loud Runtime Errors}}$
+
+| $\color{#880E4F}\textsf{\textbf{Symptom / Error}}$ | $\color{#BF360C}\textsf{\textbf{Root Cause}}$ | $\color{#1B5E20}\textsf{\textbf{Exact Fix}}$ |
+| :--- | :--- | :--- |
+| `InvalidUpdateError: At key 'x': Can receive only one value per step` | Two parallel nodes wrote to a plain (overwrite) field during the same super-step. | Add an accumulating reducer (`Annotated[list, operator.add]` or custom reducer) to key `'x'`. |
+| `GraphRecursionError` / infinite hang | A conditional edge looped without a valid path reaching `END`. | Ensure every loop branch can evaluate to `END` and pass `{"recursion_limit": 25}` in config. |
+| `KeyError: 'priority'` inside a node | Node read a key that was never initialized in input or written by an earlier node. | Pass all initial keys at `invoke(...)` or define safe `.get("priority", "UNSET")` defaults. |
+| `ValueError` / missing target on conditional edge | Router returned a string (e.g. `"urgent"` lowercase) that matches no registered node or mapping key. | Normalize router strings defensively and type-hint returns with `Literal[...]`. |
+| Node returned data, but State stayed empty | Node returned a non-dict (e.g., raw string) or misspelled a State dictionary key. | Always return a `dict` whose keys match `TicketState` spelling identically. |
+
+### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Broken Production)}}$
+
+> [!CAUTION]
+> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: In-Place State Mutation Bypassing Reducers}}$
+> Beginners often write `state["audit_trail"].append("done")` and return `{}` instead of returning `{"audit_trail": ["done"]}`. In a simple linear run, Python lets you mutate that list in memory without throwing an exception! **Why it destroys production:** it bypasses LangGraph's Pregel channel merge, corrupts time-travel snapshots (`Lesson 03`), loses updates in async/distributed workers, and causes unpredictable race conditions in parallel nodes. **Rule:** Treat `state` passed into a node as **strictly read-only** — always return new delta values!
+
+> [!WARNING]
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 2: Returning `{**state, ...}` Instead of Partial Updates}}$
+> Returning the entire `state` dictionary from a node feels safe, yet silently **breaks parallel execution** (because LangGraph thinks your node wrote to *every* key in `TicketState`, triggering `InvalidUpdateError` on unrelated keys) and causes **`add_messages` or `operator.add` fields to double-append** existing history! **Rule:** Return **only** the keys this specific node changed.
+
+> [!WARNING]
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Blocking Sync I/O Inside `async def` Nodes}}$
+> Defining `async def classify_ticket(state):` so you can run `graph.astream(...)`, then accidentally calling synchronous `llm.invoke(...)` or `requests.get(...)` inside it throws **zero errors** during testing — yet stalls Python's event loop so 100 concurrent users freeze behind one slow LLM call. **Rule:** Inside `async def` nodes, always use `await llm.ainvoke(...)` and `httpx.AsyncClient`.
+
+> [!WARNING]
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 4: Unbounded `add_messages` / `operator.add` Growth}}$
+> Accumulating reducers append indefinitely without error. Once multi-turn runs grow long, huge histories silently bloat token costs, trigger "Lost in the Middle" reasoning drops, and slow state serialization before finally hitting an unexpected provider context-length `400` error. **Rule:** Cap non-chat lists with a custom sliding-window reducer and manage chat history lengths deliberately (`Lesson 03`).
+
+---
+
+![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
+
+## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
+
+```python
+import operator
+from typing import Annotated, Literal, TypedDict
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+
+class AppState(TypedDict):
+    messages: Annotated[list, add_messages]       # 🟢 Chat history (append + id update)
+    logs: Annotated[list[str], operator.add]       # 🟡 Accumulate parallel outputs
+    decision: str                                  # 🟢 Plain type = overwrite
+
+def step_one(state: AppState) -> dict:             # Read-only input -> partial delta dict!
+    return {"decision": "go", "logs": ["step_one ok"]}
+
+def router(state: AppState) -> Literal["step_two", "__end__"]:
+    return "step_two" if state["decision"] == "go" else END
+
+builder = StateGraph(AppState)
+builder.add_node("step_one", step_one)
+builder.add_node("step_two", lambda s: {"logs": ["step_two ok"]})
+builder.add_edge(START, "step_one")
+builder.add_conditional_edges("step_one", router)
+builder.add_edge("step_two", END)
+
+graph = builder.compile()
+final = graph.invoke({"messages": [], "logs": [], "decision": ""})
+```
+
+### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
+* $\color{#2E7D32}\bullet$ **5-Step Recipe:** State (`TypedDict` + reducers) $\rightarrow$ Nodes (partial deltas) $\rightarrow$ Edges (`add_edge` / `add_conditional_edges`) $\rightarrow$ `compile()` $\rightarrow$ `ainvoke` / `astream`.
+* $\color{#2E7D32}\bullet$ **Read-Only In, Partial Delta Out:** Never mutate `state` in place and never return `{**state}`.
+* $\color{#2E7D32}\bullet$ **Match Your Stream Mode:** Use `stream_mode="updates"` for step tracking and `stream_mode="messages"` for live token typing.
+* $\color{#2E7D32}\bullet$ **Parallel Writes Need Reducers:** Any field updated simultaneously by two branches requires `add_messages`, `operator.add`, or a custom reducer.
+
+---
+
+![Stop Check](https://img.shields.io/badge/CHECKPOINT-STOP%20%26%20SELF%20CHECK-D32F2F?style=for-the-badge&logo=stop&logoColor=white)
+
+## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
+
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (Concurrency and State Design)}}$
+You add two parallel enrichment nodes (`fetch_crm_profile` and `fetch_billing_status`) that both run right after `START`. Each node appends its findings to a field called `context_notes`, and each node also sets `last_checked_by` (declared as a plain `str` without `Annotated`). On the first run, the graph crashes with `InvalidUpdateError`. **Which field caused the crash, why, and how should you define both fields in `TypedDict`?**
+
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 2 (Silent Failure Trap)}}$
+A teammate writes a node like this and says *"All unit tests pass!"*:
+```python
+def log_step(state: AppState) -> dict:
+    state["logs"].append("step_finished")
+    return state
+```
+Identify **two silent production bugs** hiding inside those three lines.
 
 <details>
-<summary>Answer</summary>
+<summary><b>🔍 Click to Reveal the Answers and Production Fixes</b></summary>
 
-The crash is because **plain fields use the *overwrite* reducer** — "last write wins" — and LangGraph
-can't pick a winner when **two parallel nodes write the same field in one super-step**, so it raises
-`InvalidUpdateError`. Both fields are accumulating histories, so both need an *appending* reducer:
+<br/>
 
-- **`messages`** → `Annotated[list, add_messages]` — it's chat history, so use the message-aware reducer
-  (append + update-by-id).
-- **`sources`** → `Annotated[list, operator.add]` — it's a plain list of non-message findings, so plain
-  list concatenation is right (or a **custom reducer** if you also need to de-duplicate sources).
+### $\color{#D32F2F}\blacktriangleright\space\color{#B71C1C}{\textsf{Answer 1 — Parallel Field Collision:}}$
+* **What crashed:** `last_checked_by: str` caused `InvalidUpdateError` (and if `context_notes` also lacked a reducer, it crashed too!). Plain `TypedDict` fields use the **overwrite** reducer. When two parallel nodes run in the same Pregel super-step and both return a value for `last_checked_by`, LangGraph cannot pick a deterministic winner and halts immediately.
+* **The Fix:**
+  1. Give `context_notes` an accumulating reducer: `context_notes: Annotated[list[str], operator.add]`.
+  2. Either remove `last_checked_by` from parallel branches (write it later in a single downstream merge node) **or** track a list of contributors with `operator.add` (`checked_by: Annotated[list[str], operator.add]`).
 
-The deeper idea: in LangGraph a field's **reducer** *is* its concurrency rule. Anything multiple nodes
-contribute to must be declared as accumulating, not overwrite.
+### $\color{#2E7D32}\blacktriangleright\space\color{#1B5E20}{\textsf{Answer 2 — Two Silent Production Traps:}}$
+1. **In-place mutation (`state["logs"].append(...)`):** Mutating the input list directly bypasses LangGraph's Pregel reducer channels, breaks checkpoint snapshots and time-travel (`Lesson 03`), and loses entries under parallel branches.
+2. **Returning the entire `state` dict (`return state`):** Telling LangGraph that this single node wrote to *every* field in `AppState` causes `operator.add` fields like `logs` to **duplicate their entire existing contents** (`old + old`) and crashes parallel siblings with `InvalidUpdateError`!
+3. **The Fix:**
+```python
+def log_step(state: AppState) -> dict:
+    return {"logs": ["step_finished"]}  # Read-only input, partial delta output!
+```
+
 </details>
 
 ---
 
-⏭️ **Next:** Lesson 02 — **Cyclical Agent Patterns**: turn the `chatbot → route → tools → loop back`
-cycle into a real **ReAct** agent (and meet the prebuilt `create_react_agent`).
+⏭️ **Ready for the next step?** Right now your graph can branch once and exit — it still cannot **loop** to call tools, read results, and decide whether it needs another step. Continue to [02 — Cyclical Agent Patterns →](02%20Cyclical%20Agent%20Patterns.md) when you type **`Next`**!

@@ -1,288 +1,561 @@
-# 02 — Cyclical Agent Patterns: ReAct, Tools, Reflection
+# $\Huge\color{#0D47A1}{\textsf{02 — Cyclical Agent Patterns: ReAct, Tools and Reflection}}$
 
-> Phase 3 · Module 3.1 · Lesson 2 · `[JD VERIFIED — the core "agent loop"]`
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Curriculum](https://img.shields.io/badge/Roadmap-Phase%203.1-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
+[![Priority](https://img.shields.io/badge/Priority-MUST%20KNOW%20(75%25%20JD)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
+[![Status](https://img.shields.io/badge/LangChain-1.x%20%2B%20LangGraph%201.2-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
----
-
-## 🗺️ Stage 0 — Concept Map
-
-**The problem first.** In Lesson 01 you built a graph that calls the model once and stops. But an
-**agent** has to *do* things it can't do in one shot: look something up, run a calculation, query a
-database, then **use that result to decide its next move**. A single straight-line graph can't do
-"think → act → look at the result → think again" — that needs a **cycle** (a loop in the graph).
-
-This lesson is about the **shape of that loop**. The famous one is **ReAct** (Reason + Act), and almost
-every agent you'll build or read about is a variation of it. Once you can draw the ReAct cycle as a
-graph, you understand 90% of agent design.
-
-**Where this sits.** Lesson 01 gave you nodes/edges/state. This lesson wires them into the **agent
-loop** — the beating heart of Phase 3. Lessons 03–04 then make that loop *stateful* and *multi-agent*.
-
-**Why care.** "Build a ReAct/tool-calling agent" is the single most common agentic interview task and
-JD requirement. It's also the thing candidates most often get *fuzzy* about — knowing the exact four-
-piece cycle sets you apart.
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 2 of 6** · [← Prev: 01 LangGraph Fundamentals](01%20LangGraph%20Fundamentals.md) · [Phase 3 Index](../README.md) · [Next: 03 Memory and Persistence →](03%20Memory%20and%20Persistence.md)
 
 ---
 
-## 🔑 New Terms (plain English)
+![Stage 0](https://img.shields.io/badge/STAGE%200-CONCEPT%20MAP-0288D1?style=for-the-badge&logo=gitbook&logoColor=white)
 
-- **Tool** — a function the LLM is allowed to call (search the web, run SQL, do math). You define it;
-  the model decides *when* to use it. (Full lesson: Module 3.3.)
-- **Tool call** — the model's structured request "please run tool `X` with these arguments." It's not
-  the model running code — it's the model *asking your program* to.
-- **Observation** — the result your program gets back from running the tool, fed to the model so it can
-  react.
-- **ReAct (Reason + Act)** — the loop: the model **reasons**, optionally **acts** (calls a tool), sees
-  the **observation**, and reasons again — until it has the answer.
-- **`bind_tools`** — attaches your tools to the model so it *knows they exist* and can emit tool calls.
-- **`ToolNode`** — a prebuilt LangGraph node that runs whatever tools the model asked for and returns
-  the results as messages.
-- **`tools_condition`** — a prebuilt router that checks "did the model ask for a tool?" and routes to
-  the tools node or to `END`.
-- **`create_react_agent`** — a one-line prebuilt that builds the whole ReAct graph for you.
-- **Reflection** — a pattern where the agent **critiques its own output** and revises it.
-- **Plan-and-execute** — a pattern that **plans all the steps first**, then executes them.
-  (Collected in the [AI Terms glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).)
+## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
+
+**The problem first:** In **Lesson 01**, you built a forward-only graph (`START -> classify -> draft -> END`). It could branch left or right once, then stop. Now ask that support bot a real question: *"Check whether order #4419 shipped; if it is delayed, check our SLA policy and compute a refund amount."* The model does not know live shipping status or run live math on its own. Worse, you do **not** know ahead of time whether answering will take one lookup, three lookups, or a retry after a timeout. To solve open-ended tasks, your graph cannot just march forward to `END` — it needs a **cycle** (a backward arrow) that lets the model think, take an action, inspect the result, and loop again until the job is genuinely done.
+
+* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `StateGraph`, `MessagesState` / `add_messages` reducer, fixed edges (`add_edge`), and conditional edges (`add_conditional_edges`) from `Lesson 01`.
+* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Multi-turn stateful memory (`Lesson 03`), multi-agent teams (`Lesson 04`), and human approval pauses (`Module 3.5`).
+* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Every modern AI agent runs on one of **four cyclical graph shapes** taught in this lesson (`ReAct`, `Reflection`, `Plan-and-Execute`, and `Error-Recovery`). Knowing how to wire the cycle by hand **and** when to use LangChain's modern `create_agent` shortcut with safety middleware is the core technical test in agentic interviews.
 
 ---
 
-## 🎈 Stage 1 — The Simple Idea (analogy: a detective working a case)
+![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)
 
-A detective doesn't solve a case in one thought. They **think** ("the timeline doesn't add up"), then
-**act** on a clue (check an alibi, run a fingerprint), then **look at what came back** (the observation),
-then **think again** with the new fact. They repeat this loop until the case is closed — and crucially,
-*they* decide each time whether they need another clue or they're ready to name the culprit.
+## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{New Terms (Plain English)}}$
 
-That's **ReAct**. The LLM is the detective. **Reasoning** is its thinking. A **tool call** is checking a
-clue. The **observation** is what the clue reveals. And the loop continues until the model decides it
-has enough to answer — at which point it stops asking for tools and just replies.
+Every term below is collected in the root [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).
 
-**The "Aha!":** the agent loop isn't magic — it's a **cycle in the graph**: an LLM node, a "did it ask
-for a tool?" junction, a tools node, and an arrow looping *back* to the LLM node. The model itself
-chooses when to exit the loop (by not requesting a tool).
+| $\color{#4A148C}\textsf{\textbf{Term}}$ | $\color{#00695C}\textsf{\textbf{One-Line Plain-English Meaning}}$ |
+| :--- | :--- |
+| $\color{#0D47A1}\mathbf{Tool}$ | A normal Python function you expose to the LLM (look up an order, check inventory, search docs). |
+| $\color{#0D47A1}\mathbf{Tool\space Call}$ | A structured JSON request generated by the LLM saying *"Please run tool X with these inputs."* The LLM never executes code itself. |
+| $\color{#0D47A1}\mathbf{Observation}$ | The real output returned by your Python tool function and fed back to the LLM so it can decide its next move. |
+| `ToolMessage` | The special chat message wrapping a tool's output, tagged with a matching `tool_call_id` so the LLM knows which request it answers. |
+| $\color{#BF360C}\mathbf{ReAct\space (Reason\space +\space Act)}$ | The classic agent loop: **Reason** about the goal $\rightarrow$ **Act** (request a tool) $\rightarrow$ read **Observation** $\rightarrow$ **Reason** again until finished. |
+| `bind_tools` | Attaches your tools' names, docstrings, and argument types to an LLM so it knows what tools exist. |
+| `ToolNode` | A prebuilt LangGraph node that receives an LLM's `tool_calls`, executes the Python functions, and returns `ToolMessage` objects. |
+| `tools_condition` | A prebuilt router function that checks *"Did the LLM ask for a tool?"* — routing to `"tools"` if yes, or `END` if no. |
+| `create_agent` | LangChain 1.x's high-level agent harness (`from langchain.agents import create_agent`) that builds a ReAct loop plus customizable **middleware** in one call. |
+| $\color{#4A148C}\mathbf{Middleware}$ | Guardrails and hooks wrapped around the agent loop (such as call budgets, automatic retries, or model fallbacks). |
+| $\color{#00695C}\mathbf{Reflection}$ | A quality-boosting loop where one node writes a draft, a critic node scores or critiques it, and the writer revises until approved. |
+| $\color{#00695C}\mathbf{Plan\text{-}and\text{-}Execute}$ | A two-stage loop where a Planner writes a numbered step list first, an Executor runs steps one by one, and a re-planner adjusts if reality changes. |
 
 ---
 
-## ⚙️ Stage 2 — How It Actually Works
+![Stage 1](https://img.shields.io/badge/STAGE%201-THE%20SIMPLE%20IDEA-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
-### 2.1 The ReAct cycle as a graph (four pieces)
+## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea}}$
 
-```
-            ┌─────────── loop back with the observation ───────────┐
-            ▼                                                       │
-  START → [ agent: LLM(+tools) ] —— tools_condition ——► [ tools: ToolNode ]
-                                          │
-                                          └──(no tool wanted)──► END
+### $\large\color{#00695C}\blacktriangleright\space\color{#004D40}{\textsf{The Analogy: A Detective Working a Case}}$
+
+A detective never walks into a room, glances once, and solves a complex mystery in one breath. Instead, a detective works in a repeating loop:
+
+1. **Reason:** *"Order #4419 claims it arrived broken, so let me check the shipping carrier log first."*
+2. **Act:** The detective radios the records clerk (`check_shipping(order_id="4419")`). Notice the detective **does not run into the warehouse personally** — the clerk runs the check and hands back a signed slip.
+3. **Observe:** The slip (`ToolMessage`) reads: *"Delivered 4 days late during storm."*
+4. **Reason again:** *"Aha — 4 days late qualifies for an automatic fee waiver. Now let me check the customer's tier."*
+5. **Exit when ready:** Once no more clues are needed, the detective stops calling the records clerk and speaks the final verdict directly to the customer (`END`).
+
+```mermaid
+flowchart LR
+    S(["🟢 <b>START</b>"]):::startNode --> A["🧠 <b>Node: agent</b><br/><code>LLM + bind_tools(tools)</code>"]:::agentBlue
+    A --> C{"🔀 <b>tools_condition</b><br/><code>Did LLM emit tool_calls?</code>"}:::condPurple
+    C -- "YES: tool_calls present" --> T["🔧 <b>Node: tools (ToolNode)</b><br/><code>Executes Python fn → returns ToolMessage</code>"]:::toolOrange
+    T -- "Fixed back-edge: add_edge('tools', 'agent')" --> A
+    C -- "NO: final text answer" --> E(["🛑 <b>END</b>"]):::endNode
+
+    classDef startNode fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+    classDef agentBlue fill:#E1F5FE,stroke:#0288D1,stroke-width:2px,color:#01579B
+    classDef condPurple fill:#EDE7F6,stroke:#512DA8,stroke-width:2px,color:#311B92
+    classDef toolOrange fill:#FFF3E0,stroke:#D84315,stroke-width:2px,color:#BF360C
+    classDef endNode fill:#ECEFF1,stroke:#455A64,stroke-width:2px,color:#263238
 ```
 
-Four pieces, and you already know three of them from Lesson 01:
-1. an **agent node** (the LLM, with tools bound),
-2. a **conditional edge** (`tools_condition`: "did it ask for a tool?"),
-3. a **tools node** (`ToolNode`: runs the requested tools),
-4. a **fixed edge looping back** from tools → agent.
+> [!IMPORTANT]
+> ### 💡 $\color{#512DA8}{\textsf{The "Aha!" Insight}}$
+> There is zero magic inside an "autonomous agent." Under the hood, a ReAct agent is simply **four Lesson-01 building blocks wired into a circle**:
+> 1. An `agent` node calling an LLM with tools attached.
+> 2. A conditional edge (`tools_condition`) checking whether the LLM requested a tool.
+> 3. A `tools` node running that tool and packaging the result.
+> 4. **One backward arrow (`add_edge("tools", "agent")`)** feeding the result back into the LLM!
+>
+> **The model itself decides when to stop looping** — the moment it writes a plain answer instead of a `tool_calls` request, `tools_condition` routes straight to `END`.
 
-### 2.2 Building it by hand (fully commented)
+---
+
+![Stage 2](https://img.shields.io/badge/STAGE%202-HOW%20IT%20ACTUALLY%20WORKS-E65100?style=for-the-badge&logo=gear&logoColor=white)
+
+## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. How Tool Calling Actually Works (Request / Response Handshake)}}$
+
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{Under the Hood: The Model Never Runs Your Code}}$
+> Beginners often imagine the LLM reaching into Python and executing functions directly. In reality, it is a strict **two-party text/JSON handshake**:
+> 1. **`bind_tools(tools)`** converts each Python function's name, type hints, and docstring into a JSON Schema menu sent to the LLM provider alongside your prompt.
+> 2. **The LLM replies with an `AIMessage`** whose `tool_calls` list contains JSON like `[{"name": "check_order_status", "args": {"order_id": "4419"}, "id": "call_abc123"}]`.
+> 3. **`ToolNode`** inspects `tool_calls`, executes `check_order_status(order_id="4419")` inside **your Python process**, and appends a **`ToolMessage(content=..., tool_call_id="call_abc123")`** into `state["messages"]`.
+> 4. On the next loop iteration, the LLM reads both its own request and the matching `ToolMessage` observation, then either requests another tool or writes the final user answer!
+
+*(Note: Right now we use clean 5-line `@tool` functions so you master the **loop mechanics**. In **Module 3.3**, you will dive deep into strict JSON Schemas, `StructuredTool`, `BaseTool`, and hardened SQL/REST/Graph tools.)*
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Building the ReAct Cycle by Hand (Inside the Black Box)}}$
+
+Here is the complete, runnable manual `StateGraph` ReAct agent for an **Order Support Investigator**:
 
 ```python
-from langgraph.graph import StateGraph, START, END, MessagesState
+# pip install langgraph langchain-openai langchain-core
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
-# 1) Define tools (just Python functions; full detail in Module 3.3).
-def get_weather(city: str) -> str:
-    """Get the current weather for a city."""        # the docstring tells the LLM what it does
-    return f"It's 22°C and sunny in {city}."
 
-tools = [get_weather]
+# 1) Define safe tools — docstrings tell the LLM WHEN to call each tool
+@tool
+def check_order_status(order_id: str) -> str:
+    """Look up shipping status and delay days for a customer order ID."""
+    fake_orders = {
+        "4419": "Order 4419: Delayed by 4 days due to regional storm.",
+        "8812": "Order 8812: Delivered on time yesterday.",
+    }
+    return fake_orders.get(order_id, f"Order {order_id} was not found.")
 
-# 2) Bind the tools to the model so it KNOWS they exist and can request them.
+
+@tool
+def calculate_sla_credit(delay_days: int) -> str:
+    """Calculate customer refund credit in USD given the number of delayed days."""
+    if delay_days <= 0:
+        return "Credit: $0 (on-time delivery)."
+    credit = min(delay_days * 10, 50)
+    return f"Eligible SLA credit: ${credit} USD."
+
+
+tools = [check_order_status, calculate_sla_credit]
+
+# 2) Attach the tool menu to the LLM (so it knows they exist)
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 llm_with_tools = llm.bind_tools(tools)
 
-# 3) The agent node: call the tool-aware model on the running conversation.
-def agent(state: MessagesState) -> dict:
-    return {"messages": [llm_with_tools.invoke(state["messages"])]}
 
-# 4) Wire the cycle. (MessagesState is the prebuilt State from Lesson 01:
-#    a single `messages` field with the add_messages reducer.)
+# 3) The Reasoning Node ("agent")
+def agent_node(state: MessagesState) -> dict:
+    system = SystemMessage(
+        content="You are an order support investigator. Always check live order status before answering."
+    )
+    # Prepend system instruction cleanly without polluting state["messages"]
+    response = llm_with_tools.invoke([system, *state["messages"]])
+    return {"messages": [response]}
+
+
+# 4) Wire the 4-piece ReAct cycle
 builder = StateGraph(MessagesState)
-builder.add_node("agent", agent)
-builder.add_node("tools", ToolNode(tools))      # prebuilt: runs requested tools
+builder.add_node("agent", agent_node)
+builder.add_node("tools", ToolNode(tools))      # Node MUST be named "tools" for tools_condition
+
 builder.add_edge(START, "agent")
-builder.add_conditional_edges("agent", tools_condition)  # -> "tools" or END
-builder.add_edge("tools", "agent")              # THE LOOP: observation goes back to the model
-graph = builder.compile()
+builder.add_conditional_edges("agent", tools_condition)  # Routes -> "tools" OR END
+builder.add_edge("tools", "agent")                       # THE BACK-EDGE: loops observations back!
 
-graph.invoke({"messages": [{"role": "user", "content": "What's the weather in Paris?"}]})
-# Flow: agent asks for get_weather("Paris") -> tools runs it -> observation back to agent
-#       -> agent now has the fact -> no tool needed -> END with the final answer.
+react_graph = builder.compile()
+
+
+# 5) Run with an explicit safety recursion_limit at the TOP LEVEL of config
+if __name__ == "__main__":
+    result = react_graph.invoke(
+        {"messages": [HumanMessage(content="Is order 4419 late, and how much credit do I get?")]},
+        config={"recursion_limit": 12},
+    )
+    for msg in result["messages"]:
+        print(f"[{msg.type.upper()}] {msg.content or msg.tool_calls}")
 ```
 
-That `add_edge("tools", "agent")` is the entire difference between a one-shot chain and an **agent**:
-the result of acting flows *back* into reasoning.
+#### Line-by-Line Walkthrough (What Each Part Does and Why)
+* $\color{#D84315}\blacktriangleright$ **`@tool` + Docstrings (Lines 9–24):** `bind_tools` sends each function's type hints and docstring to the LLM. If you skip the docstring, the LLM has no clue *when* to pick that tool.
+* $\color{#D84315}\blacktriangleright$ **`MessagesState` (Line 34):** Recall from `Lesson 01` that `MessagesState` already defines `messages: Annotated[list, add_messages]`. Returning `{"messages": [response]}` safely appends the model's reply.
+* $\color{#D84315}\blacktriangleright$ **`ToolNode(tools)` (Line 44):** Automatically handles multiple parallel tool calls if the LLM requests two tools in one turn, catches standard `ToolException` errors (`handle_tool_errors=True` by default!), and tags every `ToolMessage` with the exact `tool_call_id`.
+* $\color{#D84315}\blacktriangleright$ **`tools_condition` (Line 47):** Checks `state["messages"][-1].tool_calls`. If non-empty, returns `"tools"`. If empty (meaning the LLM wrote its final text reply), returns `END`.
+* $\color{#D84315}\blacktriangleright$ **`config={"recursion_limit": 12}` (Line 56):** Caps maximum super-steps at 12 so a confused tool loop fails fast instead of burning thousands of calls!
 
-### 2.3 The prebuilt shortcut — `create_react_agent`
+---
 
-You won't hand-wire that cycle every time. LangGraph ships it as a one-liner — use it for the common
-case, and drop to the manual graph only when you need custom control flow.
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. The Modern 2026 Shortcut: `create_agent` + Middleware}}$
 
-```python
-from langgraph.prebuilt import create_react_agent
+Notice how 90% of standard ReAct agents repeat that exact `agent -> tools_condition -> tools -> agent` wiring. In **LangChain 1.x / LangGraph 1.2+**, the legacy `langgraph.prebuilt.create_react_agent` helper was **deprecated** in favor of **`from langchain.agents import create_agent`**, which builds the same LangGraph runtime loop underneath while adding composable **Middleware** (call limits, retries, fallbacks, PII filters).
 
-agent = create_react_agent(llm, tools)          # builds the whole ReAct graph above
-agent.invoke({"messages": [{"role": "user", "content": "Weather in Paris?"}]})
+```diff
+- ❌ DEPRECATED (Pre-1.0 tutorials you will still see on old blogs):
+- from langgraph.prebuilt import create_react_agent
+- agent = create_react_agent(model=llm, tools=tools, prompt="You are helpful.")
+- # Problem: old pre_model_hook / post_model_hook are clunky and no call-budget middleware!
 
-# Common options:
-# create_react_agent(llm, tools,
-#                    prompt="You are a concise weather assistant.",   # system prompt
-#                    checkpointer=checkpointer)                       # memory (Lesson 03)
++ ✅ MODERN 2026 STANDARD (LangChain 1.x / LangGraph 1.2+):
++ from langchain.agents import create_agent
++ from langchain.agents.middleware import ModelCallLimitMiddleware, ToolRetryMiddleware
++
++ agent = create_agent(
++     model="openai:gpt-4o-mini",
++     tools=tools,
++     system_prompt="You are an order support investigator.",
++     middleware=[
++         ModelCallLimitMiddleware(run_limit=8, exit_behavior="end"),   # Hard loop cost cap!
++         ToolRetryMiddleware(max_retries=2),                           # Auto-retry flaky tools
++     ],
++ )
 ```
 
-> 🔬 **Under the hood — what a "tool call" really is.** When you `bind_tools`, the framework sends the
-> model a JSON description of each tool (name, what it does, its parameters — auto-generated from your
-> function's signature and docstring; Module 3.3). The model doesn't run anything; it **emits structured
-> JSON** like `{"name": "get_weather", "args": {"city": "Paris"}}`. `ToolNode` reads that, runs the real
-> Python function, and appends the result as a **`ToolMessage`** with the matching `tool_call_id`. The
-> model sees that message on the next loop and reasons over it. So "the model used a tool" is really
-> *the model asked, your code ran it, the answer was fed back* — a strict request/response handshake.
+```python
+# Complete runnable modern shortcut using create_agent + production middleware
+from langchain.agents import create_agent
+from langchain.agents.middleware import (
+    ModelCallLimitMiddleware,
+    ToolCallLimitMiddleware,
+    ToolRetryMiddleware,
+)
 
-### 2.4 The four agent patterns (each as a mini-reference)
+production_agent = create_agent(
+    model="openai:gpt-4o-mini",
+    tools=[check_order_status, calculate_sla_credit],
+    system_prompt="You are an order support investigator. Verify status before computing credit.",
+    middleware=[
+        # Hard circuit-breaker: stops gracefully after 8 LLM turns instead of crashing
+        ModelCallLimitMiddleware(run_limit=8, exit_behavior="end"),
+        # Per-tool cap: prevents repeating the exact same lookup endlessly
+        ToolCallLimitMiddleware(tool_name="check_order_status", run_limit=3),
+        # Auto-retry transient tool network glitches
+        ToolRetryMiddleware(max_retries=2, tools=["check_order_status"]),
+    ],
+)
 
-ReAct is the default, but several loop *shapes* exist. Each is a real design choice, so here's the
-when/why for each.
+out = production_agent.invoke(
+    {"messages": [{"role": "user", "content": "Check order 4419 and compute SLA credit."}]}
+)
+print(out["messages"][-1].content)
+```
 
-#### ReAct (Reason + Act) — the default loop
-- **What & why:** interleave reasoning and tool use; the model decides each step whether to act or
-  answer. The general-purpose agent.
-- **Key features:** flexible; handles open-ended tasks; minimal structure; the prebuilt
-  `create_react_agent`.
-- **✅ Use when:** general tool-using assistants, Q&A-with-lookup, "do whatever it takes" tasks of
-  small-to-medium length.
-- **🚫 Avoid when → use plan-and-execute:** the task has many steps that benefit from a plan up front
-  (ReAct can wander or lose the thread on long tasks).
-- **⚠️ Gotcha:** with no step cap it can loop too long or repeat a failing tool — set a recursion limit
-  and good tool descriptions.
-
-#### Reflection (self-critique → revise)
-- **What & why:** the agent produces a draft, a **critic step** judges it against criteria, and the
-  agent **revises** — looped until "good enough." Trades extra calls for quality.
-- **Key features:** a generator node + a critic node + a loop; big quality lift on writing, code, and
-  reasoning tasks.
-- **✅ Use when:** output quality matters more than latency/cost — essays, code, structured analysis.
-- **🚫 Avoid when → use plain ReAct:** simple lookups or latency-sensitive paths (reflection multiplies
-  token cost and time).
-- **⚠️ Gotcha:** needs a **stop rule** (max iterations or a "no further improvements" check) or it
-  critiques forever.
-
-#### Plan-and-Execute (plan first, then do)
-- **What & why:** a **planner** writes the full list of steps up front; an **executor** runs them one by
-  one (re-planning if reality diverges). Separates "what to do" from "doing it."
-- **Key features:** explicit plan (auditable); steadier on long multi-step jobs; often cheaper (the big
-  model plans once; a smaller model executes).
-- **✅ Use when:** long, multi-step tasks where a visible plan helps (research, multi-stage workflows).
-- **🚫 Avoid when → use ReAct:** short tasks where planning overhead isn't worth it.
-- **⚠️ Gotcha:** a rigid plan can go stale if a step fails — allow **re-planning** when an executor step
-  returns something unexpected.
-
-#### Error-recovery / retry loop
-- **What & why:** wrap tool calls so a **failure** routes to a retry/handle node instead of crashing the
-  graph — retry, try a fallback, or escalate to a human (Module 3.5).
-- **Key features:** a conditional edge on tool success/failure; retry-with-backoff; escalation paths.
-- **✅ Use when:** production agents touching flaky tools/APIs (always, basically, for real systems).
-- **🚫 Avoid when → keep it simple:** a throwaway prototype where a crash is acceptable.
-- **⚠️ Gotcha:** cap the retries — an unconditional retry loop on a permanently-broken tool spins
-  forever and burns tokens.
+> [!TIP]
+> ### $\color{#1B5E20}{\textsf{How Middleware Hooks Work Under the Hood}}$
+> In `create_agent`, middleware runs at two layers around the exact same `agent -> tools -> agent` Pregel cycle:
+> * $\color{#2E7D32}\bullet$ **Node-style hooks** (`before_agent`, `before_model`, `after_model`, `after_agent`) observe or update state right before/after steps — `ModelCallLimitMiddleware` uses this to halt cleanly when `run_limit` hits.
+> * $\color{#2E7D32}\bullet$ **Wrap-style hooks** (`wrap_model_call`, `wrap_tool_call`) intercept the actual API/tool function call to implement retries, fallbacks, or caching (`ToolRetryMiddleware`).
+> * **When to drop back to raw `StateGraph`:** Drop to a manual `StateGraph` the moment your workflow needs **custom graph topology** — such as dedicated Reflection critique nodes, separate Plan-and-Execute stages, custom escalation edges, or multi-agent supervisors (`Lesson 04`).
 
 ---
 
-## 🚀 Stage 3 — In Practice / Why It Matters
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{4. Deep Reference: The Four Cyclical Agent Patterns}}$
 
-Most production agents are **ReAct + error-recovery**, with **reflection** added where quality is
-critical and **plan-and-execute** for long workflows. You'll almost always *start* from
-`create_react_agent` and only drop to the hand-built graph when you need to insert a custom node — a
-human-approval gate (Module 3.5), a guardrail check, or a specific routing rule. That ability to take
-the prebuilt loop and *open it up* is precisely the architect skill LangGraph is prized for.
+> [!IMPORTANT]
+> ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Which Agent Loop Pattern You Actually Use}}$
+> * $\color{#00C853}\blacktriangleright$ **Core (Daily AI Use — 85% of Agents):** **ReAct** (`create_agent` or `ToolNode`+`tools_condition`) paired with **Error-Recovery / Call Limits**.
+> * $\color{#FFB300}\blacktriangleright$ **Occasional (High-Stakes Quality or Long Tasks):** **Reflection** (self-critique & revision) for code/legal/report generation, and **Plan-and-Execute** for multi-step research workflows.
 
-These patterns also compose: a **supervisor** (Lesson 04) is often a ReAct agent whose "tools" are
-*other agents*; a reflection loop can live *inside* one worker. Master the single loop here and the
-multi-agent systems later are just loops-of-loops.
+```mermaid
+flowchart TB
+    subgraph REF["🟡 Reflection Pattern (Quality Loop)"]
+        direction LR
+        G["✍️ <b>generate</b><br/><code>Write or revise draft</code>"]:::refBlue --> CR["🧐 <b>critique</b><br/><code>Score vs rubric</code>"]:::refOrange
+        CR -- "Needs fix and rev < 3" --> G
+        CR -- "Approved or rev >= 3" --> RE(["🛑 <b>END</b>"]):::endGrey
+    end
+
+    subgraph PE["🟡 Plan-and-Execute Pattern (Long-Horizon Loop)"]
+        direction LR
+        PL["🗺️ <b>planner</b><br/><code>Create numbered plan</code>"]:::pePurple --> EX["⚙️ <b>executor</b><br/><code>Run next step</code>"]:::peTeal
+        EX --> RP{"🔄 <b>replanner</b><br/><code>More steps left?</code>"}:::peOrange
+        RP -- "Yes / re-plan" --> EX
+        RP -- "All done" --> PE_END(["🛑 <b>END</b>"]):::endGrey
+    end
+
+    classDef refBlue fill:#E1F5FE,stroke:#0288D1,stroke-width:2px,color:#01579B
+    classDef refOrange fill:#FFF3E0,stroke:#D84315,stroke-width:2px,color:#BF360C
+    classDef pePurple fill:#EDE7F6,stroke:#512DA8,stroke-width:2px,color:#311B92
+    classDef peTeal fill:#E0F2F1,stroke:#00695C,stroke-width:2px,color:#004D40
+    classDef peOrange fill:#FFF8E1,stroke:#F57F17,stroke-width:2px,color:#E65100
+    classDef endGrey fill:#ECEFF1,stroke:#455A64,stroke-width:2px,color:#263238
+```
+
+#### (a) `🟢 Core` ReAct (Reason + Act) — The General-Purpose Loop
+* **What and why:** Interleaves LLM reasoning with live tool observations; the model decides dynamically at every step whether to call another tool or finish.
+* **Key Features:**
+  * Handles unpredictable, open-ended user requests with zero hard-coded step count.
+  * Built in one line via `create_agent` or manually via `ToolNode` + `tools_condition`.
+* **Syntax:** `agent = create_agent(model="openai:gpt-4o-mini", tools=[...], middleware=[ModelCallLimitMiddleware(run_limit=8)])`
+* **✅ Use when:** General Q&A with database/API lookups, dynamic troubleshooting, or short-to-medium (1–8 step) interactive tasks.
+* **🚫 Avoid when $\rightarrow$ use Plan-and-Execute:** The request requires 10+ structured steps where a single ReAct model starts drifting or losing track of earlier sub-goals.
+* **⚠️ Gotcha:** Without a tight `ModelCallLimitMiddleware` or `recursion_limit`, a confused model can keep calling the same tool repeatedly.
+
+#### (b) `🟡 Occasional` Reflection (Self-Critique and Revise Loop)
+* **What and why:** Separates **creating** (`generate` node) from **judging** (`critique` node). The critic tests the draft against a checklist (accuracy, tone, compliance, code execution) and sends feedback back until approved or capped.
+* **Key Features:**
+  * Dramatically lifts accuracy on code generation, SQL writing, and compliance memos.
+  * Enforces a mandatory `revision_count` ceiling so the critic cannot nitpick forever.
+* **Syntax (Complete Runnable Reflection Graph):**
+  ```python
+  from typing import Literal, TypedDict
+  from langchain_core.messages import HumanMessage, SystemMessage
+  from langgraph.graph import END, START, StateGraph
+
+  class ReflectionState(TypedDict):
+      task: str
+      draft: str
+      critique: str
+      approved: bool
+      revisions: int
+
+  def generate_node(state: ReflectionState) -> dict:
+      feedback = f"\nFix this critique: {state['critique']}" if state["critique"] else ""
+      reply = llm.invoke([
+          SystemMessage(content="Write a clear 3-sentence customer SLA apology."),
+          HumanMessage(content=f"Task: {state['task']}{feedback}"),
+      ])
+      return {"draft": reply.content, "revisions": state["revisions"] + 1}
+
+  def critique_node(state: ReflectionState) -> dict:
+      check = llm.invoke([
+          SystemMessage(content="Reply PASS if polite and mentions a 15-min callback; else give 1-line fix."),
+          HumanMessage(content=state["draft"]),
+      ])
+      is_ok = check.content.strip().upper().startswith("PASS")
+      return {"approved": is_ok, "critique": "" if is_ok else check.content}
+
+  def route_reflection(state: ReflectionState) -> Literal["generate", "__end__"]:
+      # CRITICAL STOP RULE: stop if approved OR hit max 3 revisions!
+      if state["approved"] or state["revisions"] >= 3:
+          return END
+      return "generate"
+
+  ref_builder = StateGraph(ReflectionState)
+  ref_builder.add_node("generate", generate_node)
+  ref_builder.add_node("critique", critique_node)
+  ref_builder.add_edge(START, "generate")
+  ref_builder.add_edge("generate", "critique")
+  ref_builder.add_conditional_edges("critique", route_reflection)
+  reflection_graph = ref_builder.compile()
+  ```
+* **✅ Use when:** Quality outweighs latency and token cost — customer policies, Python/SQL code synthesis, legal summaries.
+* **🚫 Avoid when $\rightarrow$ use plain ReAct:** Simple factual lookups or latency-sensitive chat where multiplying LLM calls feels slow.
+* **⚠️ Gotcha:** Never rely solely on `if state["approved"]: return END`! If the critic never says `"PASS"`, your graph loops until hitting the recursion error. Always include a numeric ceiling like `state["revisions"] >= 3`.
+
+#### (c) `🟡 Occasional` Plan-and-Execute (Planner + Executor + Re-Planner)
+* **What and why:** Splits high-level strategy (**Planner** generates an explicit checklist once) from step execution (**Executor** completes step #1, removes it, and hands control to a **Re-Planner** that adapts if new data invalidates the old plan).
+* **Key Features:**
+  * Often **cheaper and steadier** than ReAct on 10-step workflows: a strong reasoning model plans once, while a smaller, faster model executes individual steps.
+  * Produces an auditable plan list users can inspect live in the UI.
+* **Syntax (Minimal Runnable Plan-and-Execute Skeleton):**
+  ```python
+  from typing import Literal, TypedDict
+  from langgraph.graph import END, START, StateGraph
+
+  class PlanState(TypedDict):
+      goal: str
+      plan: list[str]
+      completed_steps: list[str]
+      final_answer: str
+
+  def planner_node(state: PlanState) -> dict:
+      # In production, use structured Pydantic output (Phase 1.3) to return a clean list!
+      return {"plan": ["1. Fetch order status", "2. Check SLA policy", "3. Compute refund"]}
+
+  def executor_node(state: PlanState) -> dict:
+      current_step = state["plan"][0]
+      remaining = state["plan"][1:]
+      # Run a tool or sub-agent for `current_step` here
+      result_note = f"Done -> {current_step}"
+      return {
+          "plan": remaining,
+          "completed_steps": [*state["completed_steps"], result_note],
+      }
+
+  def replanner_node(state: PlanState) -> dict:
+      if not state["plan"]:
+          return {"final_answer": "All steps done: " + " | ".join(state["completed_steps"])}
+      # Optional: inspect completed_steps and update state["plan"] dynamically if a step failed!
+      return {}
+
+  def route_plan(state: PlanState) -> Literal["executor", "__end__"]:
+      return END if state["final_answer"] else "executor"
+
+  pe_builder = StateGraph(PlanState)
+  pe_builder.add_node("planner", planner_node)
+  pe_builder.add_node("executor", executor_node)
+  pe_builder.add_node("replanner", replanner_node)
+  pe_builder.add_edge(START, "planner")
+  pe_builder.add_edge("planner", "executor")
+  pe_builder.add_edge("executor", "replanner")
+  pe_builder.add_conditional_edges("replanner", route_plan)
+  plan_exec_graph = pe_builder.compile()
+  ```
+* **✅ Use when:** Long multi-stage pipelines (deep research reports, multi-system onboarding, batch migration checks) needing visible progress and strategic consistency.
+* **🚫 Avoid when $\rightarrow$ use ReAct:** Short 1–3 tool lookups where creating a separate plan adds extra latency and cost for zero benefit.
+* **⚠️ Gotcha:** A rigid plan breaks the moment step #2 discovers missing data. Always include a `replanner` node that can rewrite remaining steps or abort early instead of blindly executing stale steps.
+
+#### (d) `🟢 Core` Error-Recovery and Escalation Loop (Production Hardening)
+* **What and why:** Real APIs time out, return `429 Rate Limit`, or receive malformed tool arguments from an LLM. Instead of letting exceptions crash the graph, this pattern catches errors into state, retries up to a hard limit, and routes permanently failed paths to a clean **escalation / apology node**.
+* **Key Features:**
+  * Inside `create_agent`, `ToolRetryMiddleware` + `ToolErrorMiddleware` handle retries automatically.
+  * Inside a manual `StateGraph`, `ToolNode(..., handle_tool_errors=True)` catches tool failures and converts them into readable `ToolMessage` text so the LLM can self-correct its arguments — while a conditional edge escalates after `error_count >= 3`.
+* **Syntax (Manual Escalation Guard Inside a `StateGraph`):**
+  ```python
+  def route_with_escalation(state: dict) -> Literal["tools", "escalate", "__end__"]:
+      if state.get("consecutive_errors", 0) >= 3:
+          return "escalate"                    # Clean handoff to human/ticket instead of crash!
+      last_msg = state["messages"][-1]
+      if getattr(last_msg, "tool_calls", None):
+          return "tools"
+      return END
+  ```
+* **✅ Use when:** Every production agent touching real databases, third-party APIs, or user inputs.
+* **🚫 Avoid when $\rightarrow$ use plain prototype:** Quick local experimentation where stack traces are actually useful for debugging.
+* **⚠️ Gotcha:** Returning a friendly `ToolMessage("Error: invalid order ID format")` lets a smart LLM fix its typo on the next turn — **crashing** with `raise ValueError(...)` inside a raw node kills the user's session immediately.
 
 ---
 
-## ⚖️ Variations & When to Use (the at-a-glance digest)
+![Stage 3](https://img.shields.io/badge/STAGE%203-IN%20PRACTICE%20%2F%20WHY%20IT%20MATTERS-1565C0?style=for-the-badge&logo=rocket&logoColor=white)
 
-| Pattern | One-line shape | Pick it when |
-|---|---|---|
-| **ReAct** | reason ⇄ act, model decides when to stop | general tool-using tasks (the default) |
-| **Reflection** | draft → critique → revise (loop) | quality > cost: writing, code, analysis |
-| **Plan-and-Execute** | plan all steps → run each | long multi-step jobs needing a visible plan |
-| **Error-recovery** | tool fails → retry / fallback / escalate | any production agent touching real APIs |
+## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-> Build vs prebuilt: **`create_react_agent`** for the standard loop; **hand-built `StateGraph`** the
-> moment you need a custom node (approval gate, guardrail, bespoke routing).
+In real production engineering, teams rarely start from scratch with a 200-line manual loop. Most teams follow a simple **two-step maturity ladder**:
+1. **Start with `create_agent` + Middleware:** Ship fast using `ModelCallLimitMiddleware`, `ToolCallLimitMiddleware`, and `ToolRetryMiddleware` so your ReAct loop has hard spend and retry guardrails from day one.
+2. **Open the Loop into a Custom `StateGraph` When Business Rules Demand It:** Add explicit **Reflection** nodes before sending sensitive client emails, switch long workflows to **Plan-and-Execute**, or wire deterministic **Escalation** branches when tools exhaust retries.
 
----
+Right now, however, every cycle you just built suffers from **complete amnesia**: the second `invoke()` finishes, the conversation vanishes. Making this exact cycle remember across turns and crashes is what unlocks real assistants next!
 
-## 🐛 Common Errors & Fixes
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| `GraphRecursionError: Recursion limit reached` | the loop never exits (model keeps calling tools, or a tool always fails) | improve tool descriptions; cap with `config={"recursion_limit": N}`; add an exit/escalation path |
-| Model never calls the tool | tools not bound, or weak docstring/description | use `llm.bind_tools(tools)`; write a clear docstring saying *when* to use it |
-| `ToolMessage` missing / mismatched `tool_call_id` | hand-built the tools step instead of `ToolNode` | use the prebuilt `ToolNode`, which sets ids correctly |
-| Tool runs but model ignores the result | observation not fed back | ensure the `tools → agent` loop edge exists so the result returns to the model |
-| Agent loops re-calling the same failing tool | no error handling | add an error-recovery branch and a retry cap |
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped to Later Lessons)}}$
+> * $\color{#0288D1}\blacktriangleright$ **Remembering Across Turns and Crashes (`checkpointer` + `thread_id`):** Adding short-term and long-term persistence to your cyclical agent happens next in **Lesson 03** (`03 Memory and Persistence.md`).
+> * $\color{#0288D1}\blacktriangleright$ **Splitting 20+ Tools Across Specialist Agents:** Multi-agent supervisors and `Send()` parallel fan-out belong in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`).
+> * $\color{#0288D1}\blacktriangleright$ **Production Tool Contracts (`StructuredTool`, `BaseTool`, `InjectedToolArg`, SQL/REST/Graph):** Covered thoroughly in **Module 3.3**.
+> * $\color{#0288D1}\blacktriangleright$ **Pausing the Loop for Human Sign-Off (`HumanInTheLoopMiddleware` / `interrupt()`):** Taught safely with idempotency rules in **Module 3.5 Lesson 02**.
 
 ---
 
-## 📌 Quick Reference (cheat-sheet)
+![Variations](https://img.shields.io/badge/COMPARISON-VARIATIONS%20%26%20WHEN%20TO%20USE-00838F?style=for-the-badge&logo=scales&logoColor=white)
+
+## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
+
+| $\color{#4A148C}\textsf{\textbf{Choice / Pattern}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Best For}}$ | $\color{#BF360C}\textsf{\textbf{Trade-Off / Watch Out}}$ |
+| :--- | :---: | :--- | :--- |
+| **`create_agent` + Middleware** | `🟢 Core` | Standard tool-calling assistants needing fast setup + call/retry guardrails | Less control over custom multi-node branching than raw `StateGraph` |
+| **Custom `StateGraph` (`ToolNode`)** | `🟢 Core` | Explicit escalation edges, reflection loops, hybrid deterministic + agent flows | Slightly more wiring boilerplate (`agent` + `tools` + `tools_condition`) |
+| **ReAct Pattern** | `🟢 Core` | Dynamic 1–8 step tool lookups and conversational troubleshooting | Can wander or forget earlier goals on 12+ step tasks |
+| **Reflection Pattern** | `🟡 Occasional` | High-stakes writing, code, or SQL needing automated self-critique | 2–3× token cost and latency; **must** enforce a `revisions` cap |
+| **Plan-and-Execute Pattern** | `🟡 Occasional` | 8–20 step research/analysis workflows; big model plans, mini model executes | Extra upfront planning step; needs a `replanner` when steps fail |
+
+---
+
+![Errors](https://img.shields.io/badge/DEBUGGING-COMMON%20ERRORS%20%26%20FIXES-C2185B?style=for-the-badge&logo=debug&logoColor=white)
+
+## 🐛 $\Large\color{#880E4F}\blacksquare\space\color{#AD1457}{\textsf{Common Errors, Fixes and Silent Production Traps}}$
+
+### $\large\color{#AD1457}\blacktriangleright\space\color{#880E4F}{\textsf{1. Loud Runtime Errors}}$
+
+| $\color{#880E4F}\textsf{\textbf{Symptom / Error}}$ | $\color{#BF360C}\textsf{\textbf{Root Cause}}$ | $\color{#1B5E20}\textsf{\textbf{Exact Fix}}$ |
+| :--- | :--- | :--- |
+| `ValueError: Node 'tools' not found` | Used `tools_condition`, but registered the `ToolNode` under another name (e.g. `"my_tools"`). | Name the node `"tools"`, **or** pass a target map `add_conditional_edges("agent", tools_condition, {"tools": "my_tools", END: END})`. |
+| `ImportError: cannot import name 'create_react_agent'` / deprecation warning | Using old pre-1.0 LangGraph import path in modern LangChain 1.x setups. | Switch to `from langchain.agents import create_agent` with `middleware=[...]`. |
+| Model never calls any tool | Forgot `llm.bind_tools(tools)`, or tool docstring was empty/vague. | Always bind tools via `llm.bind_tools(tools)` and state **when** to use each tool in its docstring. |
+| `ToolMessage` `tool_call_id` mismatch error from LLM API | Manually constructed `ToolMessage` without copying `tool_call["id"]`. | Use `ToolNode(tools)` or `create_agent`, which align IDs automatically. |
+| `GraphRecursionError` right after first tool runs | Forgot the back-edge, or tool keeps returning an unhandled ambiguity causing infinite retries. | Ensure `add_edge("tools", "agent")` feeds observations back, and return clear diagnostic text on tool failures. |
+
+### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Catastrophic Spend)}}$
+
+> [!CAUTION]
+> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: LangGraph 1.2's `recursion_limit = 10,007` Default}}$
+> Older tutorials warn that LangGraph halts runaway loops at 25 steps. In **LangGraph 1.2.x**, the default `recursion_limit` jumped to **`10,007`**! A loop stuck repeating a broken search query will **not** fail fast — it will quietly burn thousands of model calls and hundreds of dollars before `GraphRecursionError` ever triggers. **Rule:** Always pass an explicit top-level `config={"recursion_limit": 15}` (on custom `StateGraph`s) **and** add `ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")` (on `create_agent`).
+
+> [!CAUTION]
+> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: Putting `recursion_limit` Inside `config["configurable"]`}}$
+> Passing `config={"configurable": {"recursion_limit": 10}}` throws **no error and no warning** — LangGraph silently ignores it and falls back to the `10,007` default! (The same trap hits `max_concurrency`.) **Rule:** Execution limits belong at the **top level** of `config`: `{"recursion_limit": 10}`, whereas session keys like `thread_id` (`Lesson 03`) go inside `"configurable"`.
+
+> [!WARNING]
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Unbounded Reflection Loops}}$
+> Writing `if state["approved"]: return END` inside a Reflection critic without a `revisions >= N` backup causes no syntax warning. In production, a strict critic LLM can reject slight wording nuances forever until your step cap trips and throws an ugly exception to the end user instead of returning the best available draft! **Rule:** Always add a numeric revision ceiling (`or state["revisions"] >= 3`) that exits gracefully.
+
+---
+
+![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
+
+## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 ```python
-from langgraph.graph import StateGraph, START, END, MessagesState
-from langgraph.prebuilt import ToolNode, tools_condition, create_react_agent
+# --- Option A: Modern 2026 Default (create_agent + Call-Budget Middleware) ---
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware, ToolRetryMiddleware
 
-# --- Prebuilt (use first) ---
-agent = create_react_agent(llm, tools, prompt="...", checkpointer=cp)
+agent = create_agent(
+    model="openai:gpt-4o-mini",
+    tools=[my_tool],
+    system_prompt="Be concise.",
+    middleware=[
+        ModelCallLimitMiddleware(run_limit=8, exit_behavior="end"),
+        ToolRetryMiddleware(max_retries=2),
+    ],
+)
 
-# --- Manual ReAct cycle (when you need custom nodes) ---
+# --- Option B: Manual ReAct Cycle (When You Need Custom Nodes/Branches) ---
+from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
+
 b = StateGraph(MessagesState)
 b.add_node("agent", lambda s: {"messages": [llm.bind_tools(tools).invoke(s["messages"])]})
 b.add_node("tools", ToolNode(tools))
 b.add_edge(START, "agent")
 b.add_conditional_edges("agent", tools_condition)   # -> "tools" or END
-b.add_edge("tools", "agent")                        # the loop
+b.add_edge("tools", "agent")                        # Loop back!
 graph = b.compile()
+graph.invoke(inp, config={"recursion_limit": 12})   # Top-level safety cap!
 ```
 
-- **The loop = agent → (tool? ) → tools → back to agent.** The back-edge is what makes it an agent.
-- A **tool call** is structured JSON the model emits; your code runs it; the result returns as a
-  `ToolMessage`.
-- Patterns: **ReAct** (default) · **Reflection** (quality) · **Plan-execute** (long tasks) ·
-  **Error-recovery** (production).
-- Always cap iterations (`recursion_limit`) and write strong tool descriptions.
+### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
+* $\color{#2E7D32}\bullet$ **The Core Loop:** `agent -> (tool_calls?) -> tools -> back to agent`; exiting happens only when the LLM replies *without* `tool_calls`.
+* $\color{#2E7D32}\bullet$ **2026 Entry Point:** Prefer `from langchain.agents import create_agent` + `ModelCallLimitMiddleware` over deprecated `create_react_agent`.
+* $\color{#2E7D32}\bullet$ **Never Trust `10,007`:** Explicitly cap loops via `config={"recursion_limit": 15}` (top level, **not** inside `"configurable"`!) or middleware.
+* $\color{#2E7D32}\bullet$ **Pick the Right Shape:** ReAct (general) · Reflection (quality with max revisions) · Plan-and-Execute (long tasks with re-planner) · Error-Recovery (production).
 
 ---
 
-## 🛑 STOP — Self-Check
+![Stop Check](https://img.shields.io/badge/CHECKPOINT-STOP%20%26%20SELF%20CHECK-D32F2F?style=for-the-badge&logo=stop&logoColor=white)
 
-In the hand-built ReAct graph, you have `add_conditional_edges("agent", tools_condition)` and
-`add_edge("tools", "agent")`. A colleague "simplifies" it by replacing the conditional edge with a
-plain `add_edge("agent", "tools")`. **What breaks, and why?**
+## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
+
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (Spot the Silent Cost Bug)}}$
+An engineer deploys a custom LangGraph `1.2` ReAct agent with this call:
+```python
+result = react_graph.invoke(
+    {"messages": [HumanMessage(content="Check order 9999")]},
+    config={"configurable": {"recursion_limit": 6}},
+)
+```
+No error is raised on launch, yet when an external API glitches, the agent executes **450 LLM steps** before anyone notices. **Why did `recursion_limit: 6` fail to stop it?**
+
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 2 (Architecture Pattern Selection)}}$
+You are building two workflows:
+* **(A)** A support agent answering unpredictable 1–4 step questions about customer tickets and order totals.
+* **(B)** A legal contract generator where compliance accuracy is critical and every draft must be checked against 6 strict regulatory rules before delivery.
+
+**Which cyclical pattern fits (A) and (B), and what single guard is mandatory to stop (B) from hanging?**
 
 <details>
-<summary>Answer</summary>
+<summary><b>🔍 Click to Reveal the Answers and Architectural Fixes</b></summary>
 
-The agent **can never finish**. `tools_condition` is the exit door: it checks whether the model's last
-message contains a tool call — if **yes**, route to `tools`; if **no**, route to **`END`**. Replacing it
-with a fixed `add_edge("agent", "tools")` means *after every* agent step you go to the tools node
-unconditionally — even when the model produced a final answer and asked for **no** tool. The tools node
-then has nothing valid to run (or errors), loops back to the agent, and you spin until the recursion
-limit throws `GraphRecursionError`.
+<br/>
 
-The lesson: in a ReAct loop the **conditional edge is the stop condition**. The model signals "I'm done"
-by *not* requesting a tool, and only `tools_condition` (or an equivalent router) can detect that and
-route to `END`.
+### $\color{#D32F2F}\blacktriangleright\space\color{#B71C1C}{\textsf{Answer 1 — The Hidden `recursion_limit` Placement Bug:}}$
+1. **`recursion_limit` was nested inside `"configurable"` instead of top-level `config`!** LangGraph ignores unknown keys inside `"configurable"` without throwing an exception, silently falling back to LangGraph `1.2`'s default `recursion_limit` of **`10,007`**!
+2. **The Fix:** Put `recursion_limit` at the top level (`config={"recursion_limit": 6}`), **and** for `create_agent` add `ModelCallLimitMiddleware(run_limit=6, exit_behavior="end")` so hitting the cap finishes cleanly instead of crashing.
+
+### $\color{#2E7D32}\blacktriangleright\space\color{#1B5E20}{\textsf{Answer 2 — Matching Patterns to Tasks:}}$
+* **Workflow (A) $\rightarrow$ ReAct (`create_agent` + Middleware):** Best for short, open-ended lookups where you cannot predict which tools or how many steps are needed ahead of time.
+* **Workflow (B) $\rightarrow$ Reflection (`generate` $\rightarrow$ `critique` loop):** Separates drafting from compliance verification for maximum accuracy.
+* **Mandatory Guard on (B):** Always combine the approval check with a **hard `revisions` cap** (`if state["approved"] or state["revisions"] >= 3: return END`), otherwise a picky critic LLM will loop endlessly until hitting a recursion error.
+
 </details>
 
 ---
 
-⏭️ **Next:** Lesson 03 — **Memory & Persistence**: add a **checkpointer** so the State survives across
-turns (and crashes), giving your agent real short- and long-term memory.
+⏭️ **Ready for the next step?** Your agent can now loop, call tools, critique itself, and recover from errors — **and then immediately forgets the entire conversation the moment `invoke()` finishes.** Continue to [03 — Memory and Persistence →](03%20Memory%20and%20Persistence.md) when you type **`Next`**!

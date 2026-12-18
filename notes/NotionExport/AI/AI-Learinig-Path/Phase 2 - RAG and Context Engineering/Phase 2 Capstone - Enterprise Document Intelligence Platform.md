@@ -88,7 +88,7 @@ flowchart TB
 
 ![Stage 1](https://img.shields.io/badge/STAGE%20A-RUNNABLE%20CAPSTONE%20(MOCK__MODE)-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
-## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Complete Runnable Platform (MOCK\_MODE=true, \$0.00)}}$
+## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Complete Runnable Platform (}$`MOCK_MODE=true`$\Large\color{#00897B}{\textsf{, \$0.00)}}$
 
 ### $\large\color{#00695C}\blacktriangleright\space\color{#004D40}{\textsf{1. Database Schema (}}$ `sql/schema.sql` $\color{#004D40}{\textsf{— Live pgvector HNSW + tsvector Hybrid RRF)}}$
 
@@ -589,6 +589,8 @@ def test_full_capstone_lifecycle():
 FROM python:3.12-slim AS builder
 WORKDIR /build
 COPY pyproject.toml .
+COPY README.md .
+COPY app/ ./app/
 RUN pip install --no-cache-dir --prefix=/install .
 
 FROM python:3.12-slim
