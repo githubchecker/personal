@@ -281,6 +281,10 @@ The winning enterprise pattern combines **Pattern A + Pattern B** cleanly (which
 > * **Defer to Lesson `2.4.04` (`Milestone — Financial Report Analyser`):** Building and proving this exact Vision-beats-OCR workflow in runnable Python!
 > * **Defer to Phase 5 (`5.1`):** Azure AI Vision (`analyze_image`, Custom Vision) and deep Azure AI Document Intelligence custom models for AI-102.
 
+> [!TIP]
+> ### 🎬 $\color{#1B5E20}{\textsf{Optional Visual Background (Shared Text-Image Space via CLIP)}}$
+> * $\color{#FFB300}\bullet$ **[How do AI images and videos actually work? — Welch Labs](https://www.youtube.com/watch?v=iv-5mZ_9CPY)** *(first ~15 min covers CLIP)*: Visualizes how text and images get mapped into the **same vector neighborhood** using cosine similarity.
+
 ---
 
 ![Variations](https://img.shields.io/badge/COMPARISON-VARIATIONS%20%26%20WHEN%20TO%20USE-00838F?style=for-the-badge&logo=scales&logoColor=white)

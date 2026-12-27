@@ -15,6 +15,11 @@
 >
 > $\color{#00C853}\blacktriangleright$ New AI word? $\to$ **[AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md)**.
 
+> [!TIP]
+> ### 🎬 $\color{#1B5E20}{\textsf{Optional Visual Companion (3Blue1Brown Playlist)}}$
+> * $\color{#00C853}\blacktriangleright$ **Fast Track Core (4 Videos):** [Ch 1: Neural Networks](https://www.youtube.com/watch?v=aircAruvnKk) (`0.0.1` / `0.0.1b`) · [LLMs Explained Briefly (8 min)](https://www.youtube.com/watch?v=LPZh9BOjkQs) (`0.0.7`) · [Ch 5: Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) (`0.0.9`) · [Ch 6: Attention Step-by-Step](https://www.youtube.com/watch?v=eMlx5fFNoYc) (`0.0.9` / `0.0.10`)
+> * $\color{#FFB300}\blacktriangleright$ **Full Track Deep-Dives:** [Ch 2–3: Gradient Descent and Backprop](https://www.youtube.com/watch?v=IHZwWFHWa-w) (`0.0.14`) · [Ch 7: How LLMs Store Facts in MLPs](https://www.youtube.com/watch?v=9-Jl0dxWQs8) (`0.0.1b` / `0.0.9`) · [Diffusion and CLIP (Welch Labs)](https://www.youtube.com/watch?v=iv-5mZ_9CPY) (`0.0.1b`)
+
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{How to Navigate Phase 0.0 (Fast Track vs. Full Track)}}$
 > * $\color{#00C853}\blacktriangleright$ **Part A — Universal AI, Classical ML and Production Foundations (`0.0.1`–`0.0.5` · Mandatory):** AI domains, Supervised `X/y`, Linear/Logistic baselines, Ensembles (`XGBoost`), Bias–Variance, Transfer Learning, Unsupervised/RL/Time-Series traps, Data Leakage, Confusion Matrix (`Precision`/`Recall`), and Drift.

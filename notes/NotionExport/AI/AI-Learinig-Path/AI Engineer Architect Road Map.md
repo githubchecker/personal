@@ -192,7 +192,9 @@ JDs from TCS, NTT Data, Infosys, and Flexday AI explicitly require LangGraph, MC
 
 > **Resources for this phase:**
 - 🎬 [Karpathy — Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g) (1 hr) — the single best non-technical overview of how modern LLMs work
-- 🎬 [3Blue1Brown — But what is a neural network?](https://www.youtube.com/watch?v=aircAruvnKk) (19 min) — parameters and weights visualised perfectly
+- 🎬 [3Blue1Brown — Neural Networks & LLMs Visual Playlist](https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi):
+  - **Core (Fast Track):** [Ch 1: But what is a neural network?](https://www.youtube.com/watch?v=aircAruvnKk) (19 min) · [Large Language Models explained briefly](https://www.youtube.com/watch?v=LPZh9BOjkQs) (8 min) · [Ch 5: Transformers, the tech behind LLMs](https://www.youtube.com/watch?v=wjZofJX0v4M) (27 min) · [Ch 6: Attention in transformers](https://www.youtube.com/watch?v=eMlx5fFNoYc) (26 min)
+  - **Optional (Full Track Deep-Dive):** [Ch 2: Gradient descent](https://www.youtube.com/watch?v=IHZwWFHWa-w) (21 min) · [Ch 3: Backpropagation intuitively](https://www.youtube.com/watch?v=Ilg3gGewQ5U) (13 min) · [Ch 7: How LLMs store facts (MLP/FFN)](https://www.youtube.com/watch?v=9-Jl0dxWQs8) (23 min) · [AI images, Diffusion & CLIP (Welch Labs)](https://www.youtube.com/watch?v=iv-5mZ_9CPY) (37 min)
 - 🎬 [Karpathy — State of GPT (Microsoft Build 2023)](https://www.youtube.com/watch?v=bZQun8Y4L2A) (42 min) — complete model lifecycle from pre-training to RLHF
 - 📖 [The Illustrated Transformer — Jay Alammar](https://jalammar.github.io/illustrated-transformer/) — encoder/decoder and attention visualised step by step
 > 
