@@ -86,6 +86,7 @@ flowchart TD
 | $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Module}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Mental Models Unlocked}}$ |
 | :---: | :--- | :---: | :--- |
 | **0.0.1** | [The Big Picture: AI Domains, Learning Paths and Hardware](0.0.1%20The%20Big%20Picture%20-%20AI%20Domains%2C%20Learning%20Paths%20and%20Hardware.md) | `🟢 Core` | Narrow AI vs. AGI, AI Domain Tree (Vision/Speech/NLP/Robotics), rules vs. ML, 4 learning paths, Garbage-In/Out, neural nets, GPUs/VRAM. |
+| **0.0.1b** | [(Optional) Deep Learning Architectures Family Tree](0.0.1b%20Optional%20-%20Deep%20Learning%20Architectures%20Family%20Tree.md) | `🟡 Optional` | Full visual tree linking Classical ML, RL, ANN, CNN, RNN/LSTM, Autoencoder/VAE, GAN, Diffusion, Transformers and 4 Attention modes (+ ANN acronym trap). |
 | **0.0.2** | [Supervised ML Foundations: Labels, Regression and Baselines](0.0.2%20Supervised%20ML%20Foundations%20-%20Labels%2C%20Regression%20and%20Baselines.md) | `🟢 Core` | Features `X` vs. target `y`, Label-at-Test-Time trap, Classification vs. Regression, Decision Boundaries, Missing Features, Linear Regression (`y = mx + c`), Extrapolation, Baseline #1. |
 | **0.0.3** | [Core Classifiers, Ensembles and the Bias-Variance Trade-Off](0.0.3%20Core%20Classifiers%2C%20Ensembles%20and%20the%20Bias-Variance%20Trade-Off.md) | `🟢 Core` | Decision Trees, kNN (scaling trap), Logistic Regression (S-curve & thresholds), SVM, Bagging (`Random Forest`) vs. Boosting (`XGBoost`), Overfitting/Bias–Variance, Small Data Trap & Transfer Learning. |
 | **0.0.4** | [Beyond Labels: Unsupervised, RL and Time Series Traps](0.0.4%20Beyond%20Labels%20-%20Unsupervised%2C%20RL%20and%20Time%20Series%20Traps.md) | `🟢 Core` | Clustering & Association Mining (No-Answer-Key risk), RL loop & **Reward Hacking** (→ RLHF/Agents), Time Series & **"Never Shuffle Rows"** temporal leakage, Pre-Model Audit. |
@@ -120,6 +121,7 @@ flowchart TD
 ### $\Large\color{#1565C0}{\textsf{Study Checklist}}$
 
 - [ ] [0.0.1 The Big Picture — AI Domains, Learning Paths and Hardware](0.0.1%20The%20Big%20Picture%20-%20AI%20Domains%2C%20Learning%20Paths%20and%20Hardware.md)
+- [ ] *(Optional)* [0.0.1b Deep Learning Architectures Family Tree](0.0.1b%20Optional%20-%20Deep%20Learning%20Architectures%20Family%20Tree.md)
 - [ ] [0.0.2 Supervised ML Foundations — Labels, Regression and Baselines](0.0.2%20Supervised%20ML%20Foundations%20-%20Labels%2C%20Regression%20and%20Baselines.md)
 - [ ] [0.0.3 Core Classifiers, Ensembles and the Bias-Variance Trade-Off](0.0.3%20Core%20Classifiers%2C%20Ensembles%20and%20the%20Bias-Variance%20Trade-Off.md)
 - [ ] [0.0.4 Beyond Labels — Unsupervised, RL and Time Series Traps](0.0.4%20Beyond%20Labels%20-%20Unsupervised%2C%20RL%20and%20Time%20Series%20Traps.md)
