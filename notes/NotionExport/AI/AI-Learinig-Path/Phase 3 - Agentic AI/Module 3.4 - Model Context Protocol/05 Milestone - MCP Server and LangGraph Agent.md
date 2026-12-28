@@ -380,8 +380,15 @@ async def list_policy_docs() -> str:
     """List local backup policy docs."""
     return "['sla.md']"
 
-app = FastAPI(lifespan=lambda _: mcp_swap.session_manager.run())
-app.mount("/mcp", mcp_swap.streamable_http_app())
+mcp_asgi = mcp_swap.streamable_http_app()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with mcp_swap.session_manager.run():
+        yield
+
+app = FastAPI(title="Swapped Mock MCP Backend", lifespan=lifespan)
+app.mount("/mcp", mcp_asgi)
 ```
 
 Run `agent_client.py` again (passing no `auth=` in local unauthenticated swap test or preserving verifier) — the LangGraph agent seamlessly quotes **`ORD-7777`** and the **`$75 voucher`** with **zero code changes** in `langgraph_agent_host/`!

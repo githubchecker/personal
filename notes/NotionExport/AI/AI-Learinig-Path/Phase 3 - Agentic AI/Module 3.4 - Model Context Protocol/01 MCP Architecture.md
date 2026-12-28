@@ -37,7 +37,7 @@ Every term below is collected in the root [AI Terms — Plain-English Glossary](
 | `JSON-RPC 2.0` | The lightweight structured JSON message envelope (`method`, `params`, `id`, `result`) underneath every MCP call. |
 | `Mcp-Method` / `Mcp-Name` | New `2026-07-28` HTTP request headers stamping the JSON-RPC method and target tool name on HTTP calls so stateless Gateways route instantly. |
 | $\color{#4A148C}\mathbf{Server\space Primitives}$ | What a Server offers: **Tools** (model-triggered actions), **Resources** (app-fetched data), and **Prompts** (user-selected templates). |
-| $\color{#4A148C}\mathbf{Client\space Primitives}$ | Optional capabilities a Server can ask the Host for: **Roots** (allowed folders), **Sampling** (LLM completion), and **Elicitation** (ask user input). |
+| $\color{#4A148C}\mathbf{Elicitation}$ | Active stateless interaction mechanism allowing a Server to pause mid-tool and request missing confirmation or input from the user via the Host. |
 
 ---
 
@@ -91,7 +91,7 @@ flowchart TB
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
 > * $\color{#00C853}\blacktriangleright$ **Core (Daily MCP Architecture):** **Host vs. Client vs. Server**, **`Streamable HTTP` (Stateless `2026-07-28` default)** for cloud services vs **`stdio`** for local CLI/desktop tools, and **Tools vs. Resources vs. Prompts**.
 > * $\color{#FFB300}\blacktriangleright$ **Occasional (Gateways & Interactive Agents):** **`Mcp-Method` / `Mcp-Name`** HTTP routing headers and **Elicitation** (pausing for human/client input).
-> * $\color{#757575}\blacktriangleright$ **Legacy / Migrate Off:** Old dual-endpoint **`SSE`** transport (superseded by Streamable HTTP) and **SDK v1** `mcp.server.fastmcp` imports.
+> * $\color{#757575}\blacktriangleright$ **Legacy / Deprecated:** Old dual-endpoint **`SSE`** transport, **SDK v1** `mcp.server.fastmcp` imports, and `SEP-2577`-deprecated server-initiated `Roots`/`Sampling` calls.
 
 ---
 
@@ -122,7 +122,7 @@ flowchart TB
 #### (b) `🟢 Core` `Streamable HTTP` Transport (Remote / Production Default — `2026-07-28` Stateless Core)
 * **What and why:** Replaces legacy SSE with a **single unified HTTP endpoint** (e.g., `POST /mcp`). Clients send JSON-RPC requests via standard HTTP `POST`; the server responds either with a single `application/json` payload **or** upgrades that response to an `SSE` stream only when streaming progress updates!
 * **Key Features (Including `2026-07-28` Spec Upgrades):**
-  * **Stateless-by-Default (`stateless_http=True`):** Removes sticky-session requirements so Kubernetes, Azure Container Apps, and serverless auto-scalers can load-balance across N replicas cleanly!
+  * **Stateless-by-Default (`stateless_http=True`):** Removes sticky-session requirements so Kubernetes, cloud container apps, and serverless auto-scalers can load-balance across N replicas cleanly!
   * **`Mcp-Method` & `Mcp-Name` Headers:** Clients stamp the JSON-RPC method (`tools/call`) and tool name directly in HTTP headers, enabling **MCP Gateways (`Lesson 04`)**, rate limiters, and firewalls to inspect and route traffic without parsing the JSON body!
 * **✅ Use when:** Every new remote, containerized, multi-user, or cloud MCP deployment.
 * **🚫 Avoid when $\rightarrow$ use `stdio`:** Simple single-user local desktop tools on the same machine.
@@ -136,9 +136,9 @@ flowchart TB
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Deep Reference: Server Primitives (And Who Controls Each)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Deep Reference: Server Primitives and Stateless Interaction (}}}$ `SEP-2577` $\color{#BF360C}{\textsf{)}}$
 
-Notice the **control model** separating MCP's three server primitives — interviewers test this distinction constantly:
+Notice the **control model** separating MCP's three active server primitives — interviewers test this distinction constantly:
 
 | $\color{#4A148C}\textsf{\textbf{Primitive}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Who Controls It?}}$ | $\color{#00695C}\textsf{\textbf{HTTP Mental Equivalent}}$ | $\color{#BF360C}\textsf{\textbf{Concrete Example}}$ |
 | :--- | :---: | :--- | :---: | :--- |
@@ -146,11 +146,9 @@ Notice the **control model** separating MCP's three server primitives — interv
 | **Resources** (`resources/list`, `resources/read`) | `🟢 Core` | **Application-controlled** *(Host app fetches & injects)* | `GET` (Read-only URI data) | `postgres://orders/schema`, `blob://policies/sla.md` |
 | **Prompts** (`prompts/list`, `prompts/get`) | `🟡 Occasional` | **User-controlled** *(User picks from slash menu)* | Reusable Template | `/audit_delayed_order(order_id="ORD-4419")` |
 
-#### Quick Awareness: The 3 Client Primitives (`⚪ Reference / Reverse Direction`)
-Occasionally, a *Server* needs help from the *Host Client* mid-execution:
-1. **`Roots`:** Lists the allowed directories/URIs the Host authorizes a local Server to touch.
-2. **`Sampling`:** Lets an MCP Server ask the Host's LLM to generate a quick summary (so the Server needs zero LLM API keys of its own!).
-3. **`Elicitation`:** Lets an MCP Server pause mid-tool and request missing confirmation or input from the human user — which LangChain's `MCPAdapter` translates cleanly into a LangGraph `interrupt()` (`Module 3.5.02`)!
+#### What Changed Under `2026-07-28` (`SEP-2577` Stateless Core)
+1. **`Elicitation` / Multi-Round-Trip `Resolve` (`🟡 Active Stateless Pattern`):** When a Server tool needs extra user confirmation or missing input mid-execution, it emits an **Elicitation** pause payload back to the Host — which LangChain's `MCPAdapter` translates cleanly into a LangGraph `interrupt()` (`Module 3.5.02`)!
+2. **`Roots`, `Sampling`, and Server-Initiated `Logging` (`⚪ Deprecated in 2026-07-28 / SEP-2577`):** Earlier stateful MCP v1 drafts let Servers send spontaneous reverse requests back up to Clients (`roots/list` to ask local folders, or `sampling/createMessage` to call the Host's LLM). Because persistent reverse back-channels break stateless HTTP load balancing, **`SEP-2577` deprecated `Roots`, `Sampling`, and reverse `Logging`** in the `2026-07-28` Stateless Core revision (implemented in official SDK v2!).
 
 ---
 
@@ -239,8 +237,8 @@ Standardizing on **MCP (`2026-07-28` Stateless HTTP)** completely changes how en
 > Exposing a static 12-line database schema as a `@tool` wastes an extra LLM round-trip on every single query (`+500ms` latency); conversely, mutating records inside an app-fetched `@resource` violates read-only assumptions and skips model tool-approval gates! Keep read-only preloads in **`Resources`** and side effects/dynamic queries in **`Tools`**.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Treating `MCP` as Cross-Org Agent-to-Agent Collaboration}}$
-> MCP connects an agent down to **passive tools/data**. Trying to force two autonomous organizations' agents to communicate by pretending one entire agent is a stateless MCP tool strips away multi-turn `input-required` tasks and signed agent discovery — use **A2A `v1.0` (`Lesson 04`)** for peer agent collaboration!
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Relying on Deprecated Reverse `Sampling` or `Roots`}}$
+> Designing a stateless cloud MCP server that expects `sampling/createMessage` or `roots/list` from clients fails silently or throws unsupported-capability errors under the `2026-07-28` (`SEP-2577`) stateless core. Keep LLM calls inside the Host orchestrator and use **Elicitation** when user confirmation is needed!
 
 ---
 
@@ -251,7 +249,7 @@ Standardizing on **MCP (`2026-07-28` Stateless HTTP)** completely changes how en
 * $\color{#2E7D32}\bullet$ **Core Math:** $M$ agents $\times$ $N$ data sources = $M \times N$ custom integrations $\xrightarrow{\text{MCP}}$ **$M + N$** portable endpoints.
 * $\color{#2E7D32}\bullet$ **Topology:** **Host** (owns LLM + users) $\rightarrow$ **Client** (1-to-1 isolated session) $\rightarrow$ **Server** (exposes capabilities).
 * $\color{#2E7D32}\bullet$ **2026 Transports:** **`stdio`** (local subprocess; logs on `stderr`!) · **`Streamable HTTP`** (stateless `POST /mcp` + `Mcp-Method`/`Mcp-Name` headers; cloud default) · **`SSE`** (legacy; migrate off).
-* $\color{#2E7D32}\bullet$ **3 Primitives:** **Tools** (Model calls, actions) · **Resources** (App reads, URIs) · **Prompts** (User invokes, templates) — all over **JSON-RPC 2.0**.
+* $\color{#2E7D32}\bullet$ **Primitives:** **Tools** (Model calls, actions) · **Resources** (App reads, URIs) · **Prompts** (User invokes, templates) · **Elicitation** (Stateless mid-tool pause); note `Roots`/`Sampling` deprecated in `2026-07-28`.
 
 ---
 

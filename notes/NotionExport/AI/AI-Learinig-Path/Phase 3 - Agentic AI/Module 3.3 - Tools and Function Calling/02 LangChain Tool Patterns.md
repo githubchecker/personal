@@ -105,7 +105,7 @@ flowchart LR
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Which Tool Pattern to Reach For}}$
 > * $\color{#00C853}\blacktriangleright$ **Core (Daily AI Use — 85% of Tools):** **`@tool`** with clean type hints, tight docstrings, `async def` for I/O, and **`ToolRuntime`** / **`InjectedToolArg`** for caller identity.
 > * $\color{#FFB300}\blacktriangleright$ **Occasional (Strict Constraints or Wrapping Existing SDKs):** **`StructuredTool.from_function()`** with Pydantic `args_schema` (`Field(ge=..., pattern=...)`) + `coroutine=`.
-> * $\color{#757575}\blacktriangleright$ **Specialized (Stateful Clients / Pools):** **`BaseTool` subclass** holding long-lived `AsyncConnectionPool` or `httpx.AsyncClient` instances with `_run` + `_arun`.
+> * $\color{#757575}\blacktriangleright$ **Specialized (Stateful Clients / Pools):** **`BaseTool` subclass** holding long-lived `asyncpg` pools or `httpx.AsyncClient` instances with `_run` + `_arun`.
 
 ---
 
@@ -268,6 +268,7 @@ Python gives you **two clean mechanisms** depending on whether you build with `c
 Pass **`runtime: ToolRuntime[YourContext]`** directly on your `@tool` signature (with **no** separate `args_schema=`). LangChain hides `runtime` from the LLM completely and injects trusted per-request `context`, `state`, `store`, and `tool_call_id` automatically!
 
 ```python
+import os
 from dataclasses import dataclass
 from langchain.agents import create_agent
 from langchain.tools import ToolRuntime, tool
@@ -286,7 +287,7 @@ def get_my_invoices(limit: int, runtime: ToolRuntime[RequestContext]) -> str:
     return f"Tenant={tid} | User={uid} | Returned up to {min(limit, 10)} invoices."
 
 agent = create_agent(
-    model="openai:gpt-4o-mini",
+    model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"),
     tools=[get_my_invoices],
     context_schema=RequestContext,
 )
@@ -298,7 +299,7 @@ agent = create_agent(
 ```
 
 #### Mechanism B (`🟢 Core` Manual `StateGraph` + `ToolNode`): `InjectedToolArg`, `InjectedState`, `InjectedStore`, `InjectedToolCallId`
-When building a custom `StateGraph` with `ToolNode`, annotate injected fields with `Annotated[..., InjectedToolArg]` (or `InjectedState`, `InjectedStore`, `InjectedToolCallId`). Those annotated fields are **automatically stripped from the LLM's JSON Schema** while still accepting typed values from `State` or your `args_schema`!
+When building a custom `StateGraph` with `ToolNode`, annotate injected fields with `Annotated[..., InjectedToolArg]` (or `InjectedState`, `InjectedStore`, `InjectedToolCallId`). Those annotated fields are **automatically stripped from the LLM's JSON Schema** while still accepting typed values from `State` or explicit `args_schema` models!
 
 ```python
 from typing import Annotated
@@ -318,10 +319,12 @@ def read_state_audit_info(
 
 > [!CAUTION]
 > ### ⚠️ $\color{#B71C1C}{\textsf{The `args_schema` + `ToolRuntime` Conflict Gotcha}}$
-> If you write `@tool(args_schema=MyPydanticSchema)` on a function whose signature also takes `runtime: ToolRuntime`, `args_schema` overrides signature inspection and **hides `runtime` from injection**, crashing with `TypeError: missing 1 required positional argument: 'runtime'`!
+> If you write `@tool(args_schema=MyPydanticSchema)` on a function whose signature also takes `runtime: ToolRuntime`, `args_schema` overrides signature inspection and **prevents `runtime` from being injected**, crashing with `TypeError: missing 1 required positional argument: 'runtime'`!
+> And do **not** try putting `runtime: ToolRuntime` inside a standard Pydantic `BaseModel` either (Pydantic will reject `ToolRuntime` during schema generation)!
+>
 > **Two clean fixes:**
-> 1. When using `runtime: ToolRuntime`, omit `args_schema=` and attach Pydantic validation inline via **`Annotated[int, Field(ge=1, le=10)]`** directly on the function parameters (as shown in Section 2a)!
-> 2. When you *must* pass an explicit `args_schema=MySchema` class (e.g., on `BaseTool` or `StructuredTool`), declare `runtime: ToolRuntime` (or `Annotated[..., InjectedToolCallId]` / `InjectedState`) **as a field inside `MySchema` itself**!
+> 1. Whenever using `runtime: ToolRuntime` with `@tool`, **omit `args_schema=`** and apply Pydantic constraints inline via **`Annotated[int, Field(ge=1, le=10)]`** directly on the function parameters (as shown in Section 2a)!
+> 2. When you *must* pass an explicit `args_schema=MySchema` class (e.g., on `BaseTool` or `StructuredTool`), store dependencies on the `BaseTool` instance (`self.db_pool`) **or** use **`Annotated[..., InjectedToolArg]` / `InjectedState` / `InjectedToolCallId`** inside a `StateGraph` `ToolNode`!
 
 ---
 
@@ -366,7 +369,7 @@ In real production teams, ~85% of tools are **`@tool` functions** using `Annotat
 
 | $\color{#880E4F}\textsf{\textbf{Symptom / Error}}$ | $\color{#BF360C}\textsf{\textbf{Root Cause}}$ | $\color{#1B5E20}\textsf{\textbf{Exact Fix}}$ |
 | :--- | :--- | :--- |
-| `TypeError: missing 1 required positional argument: 'runtime'` | Attached `@tool(args_schema=...)` alongside `runtime: ToolRuntime`, OR called `tool.invoke()` directly outside agent/ToolNode. | Omit `args_schema=` and use `Annotated[..., Field(...)]` inline, **or** add `runtime: ToolRuntime` onto the `args_schema` class. |
+| `TypeError: missing 1 required positional argument: 'runtime'` | Attached `@tool(args_schema=...)` alongside `runtime: ToolRuntime`, OR called `tool.invoke()` directly outside agent/ToolNode. | Omit `args_schema=` and use `Annotated[..., Field(...)]` inline on `@tool` parameters. |
 | `NotImplementedError: StructuredTool does not support sync invocation` | Created `StructuredTool(coroutine=...)` with no `func=`, then ran sync `.invoke()`. | Always run async graphs via `await .ainvoke()`, or supply both `func=` and `coroutine=`. |
 | `PydanticUserError` on `BaseTool` `self.pool = ...` | Set an unannotated instance attribute on a Pydantic-backed `BaseTool` subclass. | Declare `db_pool: Any` as a typed class field on the subclass. |
 | `ValueError` when setting `parse_docstring=True` | A function parameter was omitted from the Google-style `Args:` block. | Document every non-injected parameter inside `Args:`, or omit `parse_docstring=True`. |
@@ -445,7 +448,7 @@ def check_order(order_id: str, runtime: ToolRuntime) -> str:
     """Check order status."""
     return f"{runtime.context.user_id}:{order_id}"
 ```
-When the agent runs, it crashes with `TypeError: check_order() missing 1 required positional argument: 'runtime'`. **Why did `runtime` fail to inject, and what are the two ways to fix it?**
+When the agent runs, it crashes with `TypeError: check_order() missing 1 required positional argument: 'runtime'`. **Why did `runtime` fail to inject, and what are the two clean ways to fix it?**
 
 <details>
 <summary><b>🔍 Click to Reveal the Answers and Fixes</b></summary>
@@ -458,10 +461,10 @@ When the agent runs, it crashes with `TypeError: check_order() missing 1 require
 * **Clean Error Recovery:** Raise **`ToolException("Order ID not found; verify format ORD-1234.")`** with `handle_tool_error=True` so the LLM self-corrects without crashing the workflow.
 
 ### $\color{#2E7D32}\blacktriangleright\space\color{#1B5E20}{\textsf{Answer 2 — Fixing the `args_schema` + `ToolRuntime` Conflict:}}$
-* **Why it crashed:** Passing an explicit `args_schema=OrderArgs` overrides signature scanning, so LangChain ignores `runtime: ToolRuntime` on the Python signature and never injects it!
+* **Why it crashed:** Passing an explicit `args_schema=OrderArgs` overrides signature scanning, so LangChain ignores `runtime: ToolRuntime` on the Python signature and never injects it! (And trying to declare `runtime: ToolRuntime` inside a standard Pydantic `BaseModel` triggers Pydantic schema generation errors!)
 * **Two Clean Fixes:**
-  1. **Omit `args_schema=`** and apply Pydantic constraints inline using `Annotated[str, Field(...)]` on `order_id` so `runtime: ToolRuntime` is auto-detected from the function signature.
-  2. **Or keep `args_schema=OrderArgs`** and declare `runtime: ToolRuntime` (or `Annotated[..., InjectedToolArg]`) directly as a field inside the `OrderArgs` Pydantic model!
+  1. **Keep `ToolRuntime` and omit `args_schema=`:** Apply Pydantic constraints directly inline on the `@tool` parameter using `order_id: Annotated[str, Field(pattern=r"^ORD-\d+$")]` so `runtime: ToolRuntime` is auto-detected from the function signature.
+  2. **Or keep `args_schema=OrderArgs` without `ToolRuntime`:** Store persistent clients on a **`BaseTool` subclass** or inject state/caller arguments cleanly via **`InjectedState` / `InjectedToolArg`** inside a `StateGraph` `ToolNode`!
 
 </details>
 

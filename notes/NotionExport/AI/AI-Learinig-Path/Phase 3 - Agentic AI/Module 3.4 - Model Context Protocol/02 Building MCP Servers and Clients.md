@@ -285,7 +285,7 @@ if __name__ == "__main__":
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Under the Hood: From Type Hints to Wire JSON-RPC}}$
-> When Python evaluates `@mcp.tool()`, the SDK inspects `inspect.signature()` + Pydantic's `TypeAdapter` + your function docstring (stripping out the injected `ctx: Context` parameter automatically!) to build the exact JSON Schema from `Module 3.3.01`. When `MCPAdapter.get_tools()` connects, it calls `tools/list` over JSON-RPC 2.0 and dynamically synthesizes async LangChain `StructuredTool` wrappers around every remote MCP tool — making remote tools indistinguishable from local `@tool` functions to `create_agent`!
+> When Python evaluates `@mcp.tool()`, the SDK inspects `inspect.signature()` + Pydantic's `TypeAdapter` + your function docstring (stripping out the injected `ctx: Context` parameter automatically!) to build the exact JSON Schema from `Module 3.3.01`. When `MCPAdapter.list_tools()` connects, it calls `tools/list` over JSON-RPC 2.0 and dynamically synthesizes async LangChain `StructuredTool` wrappers around every remote MCP tool — making remote tools indistinguishable from local `@tool` functions to `create_agent`!
 
 ---
 
@@ -379,7 +379,7 @@ def tmpl(q: str) -> str: return f"Review: {q}"
 
 # 3. LangGraph Client (`pip install "langchain[mcp]"`):
 # async with MCPAdapter({"svc": {"transport": "http", "url": "http://localhost:8000/mcp"}}) as adapter:
-#     tools = await adapter.get_tools()
+#     tools = await adapter.list_tools()
 #     agent = create_agent(model="openai:gpt-4o-mini", tools=tools)
 ```
 

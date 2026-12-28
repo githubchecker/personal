@@ -95,12 +95,19 @@ flowchart TB
 Notice how clean CrewAI `1.15+` is when combining a typed **`BaseTool`**, a **Task `guardrail=`** (preventing hallucinations before the next agent reads the result!), **Pydantic structured output**, and **native `mcps=`**:
 
 ```python
-# pip install "crewai>=1.15.0" pydantic
+# pip install "crewai>=1.15.0" pydantic python-dotenv
+import os
 from typing import Type
+
 from crewai import Agent, Crew, Process, Task
-from crewai.mcp import MCPServerHTTP, create_static_tool_filter
+from crewai.mcp import MCPServerHTTP
+from crewai.mcp.filters import create_static_tool_filter
 from crewai.tools import BaseTool
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field
+
+load_dotenv()
+MODEL_ID = os.getenv("CHAT_MODEL", "openai:gpt-6-luna")
 
 
 # --- 1) Custom CrewAI BaseTool (Typed Pydantic Schema) ---
@@ -141,6 +148,7 @@ investigator = Agent(
     role="Senior Support Investigator",
     goal="Gather exact order figures and SLA policy facts for {customer_request}",
     backstory="Meticulous enterprise analyst who never guesses numbers without tool proof.",
+    llm=MODEL_ID,
     tools=[LookupOrderTool()],
     # mcps=[policies_mcp],     # Uncomment when Module 3.4 local MCP server is running on :8000!
     max_iter=5,                # Safety loop limit so agent cannot spin endlessly
@@ -152,6 +160,7 @@ writer = Agent(
     role="Customer Communications Lead",
     goal="Turn verified facts into a crisp 3-bullet customer update.",
     backstory="Clear, empathetic executive communicator.",
+    llm=MODEL_ID,
     allow_delegation=False,
     verbose=True,
 )
@@ -205,12 +214,12 @@ if __name__ == "__main__":
 * **Syntax:** `Crew(agents=[...], tasks=[t1, t2], process=Process.sequential)`
 * **✅ Use when:** Fixed multi-step pipelines (research $\rightarrow$ analyze $\rightarrow$ draft $\rightarrow$ review) — **90% of CrewAI builds**.
 * **🚫 Avoid when $\rightarrow$ use `Process.hierarchical` or `Flow`:** The next specialist depends unpredictably on what Task 1 uncovers.
-* **⚠️ Gotcha:** Leaving `allow_delegation=True` (older default behaviors) or forgetting explicit `context=[t1]` makes tasks skip upstream findings or bounce back unexpectedly.
+* **⚠️ Gotcha:** Leaving `allow_delegation=True` or forgetting explicit `context=[t1]` makes tasks skip upstream findings or bounce back unexpectedly.
 
 #### (b) `🟡 Occasional` `Process.hierarchical`
 * **What and why:** Creates an overarching **Manager** LLM (`manager_llm=` or custom `manager_agent=`) that reads all tasks, picks which worker executes what, reviews their drafts, and delegates follow-ups dynamically.
 * **Key Features:** Mirrors a LangGraph Supervisor (`Module 3.1.04`) with minimal setup code.
-* **Syntax:** `Crew(agents=[sql_agent, doc_agent, api_agent], tasks=[main_task], process=Process.hierarchical, manager_llm="openai:gpt-4o-mini")`
+* **Syntax:** `Crew(agents=[sql_agent, doc_agent, api_agent], tasks=[main_task], process=Process.hierarchical, manager_llm=MODEL_ID)`
 * **✅ Use when:** Open-ended investigations where you cannot pre-determine which specialist goes first.
 * **🚫 Avoid when $\rightarrow$ use `Process.sequential` or LangGraph:** Cost-sensitive production workloads or strict deterministic workflows!
 * **⚠️ Gotcha:** The Manager LLM re-reads worker descriptions and intermediate outputs on *every* delegation cycle — routinely burning **`2×–4×` more tokens** than sequential crews or an explicit LangGraph `Command` supervisor!
@@ -332,7 +341,8 @@ Your battle-tested architect workflow for CrewAI:
 
 | $\color{#880E4F}\textsf{\textbf{Symptom / Error}}$ | $\color{#BF360C}\textsf{\textbf{Root Cause}}$ | $\color{#1B5E20}\textsf{\textbf{Exact Fix}}$ |
 | :--- | :--- | :--- |
-| `ValidationError: manager_llm or manager_agent required` | Enabled `process=Process.hierarchical` without providing `manager_llm`. | Pass `manager_llm="openai:gpt-4o-mini"` (or a custom `manager_agent`) to `Crew(...)`. |
+| `ValidationError: manager_llm or manager_agent required` | Enabled `process=Process.hierarchical` without providing `manager_llm`. | Pass `manager_llm=MODEL_ID` (or a custom `manager_agent`) to `Crew(...)`. |
+| `ImportError: cannot import name 'create_static_tool_filter'` | Tried importing `create_static_tool_filter` directly from `crewai.mcp`. | Import `from crewai.mcp.filters import create_static_tool_filter`. |
 | `KeyError` or literal `{topic}` left inside output | Task description used `{topic}`, yet `kickoff(inputs={...})` omitted `"topic"`. | Match every `{placeholder}` key inside `kickoff(inputs={"topic": ...})`. |
 | `Guardrail` stops failing silently / crashes on bad return type | Guardrail function returned a bare `bool` or string instead of a `(bool, Any)` tuple. | Always return `(True, validated_output)` or `(False, "Clear retry feedback")`. |
 
@@ -359,7 +369,8 @@ Your battle-tested architect workflow for CrewAI:
 ```python
 from crewai import Agent, Crew, Process, Task
 from crewai.flow.flow import Flow, listen, router, start
-from crewai.mcp import MCPServerHTTP, create_static_tool_filter
+from crewai.mcp import MCPServerHTTP
+from crewai.mcp.filters import create_static_tool_filter
 
 # 1. Agent + Native Filtered MCP + Bounded Iterations
 a = Agent(role="Analyst", goal="...", backstory="...", max_iter=5, allow_delegation=False,
@@ -380,7 +391,7 @@ res = Crew(agents=[a], tasks=[t], process=Process.sequential).kickoff(inputs={"q
 * $\color{#2E7D32}\bullet$ **Crews = Autonomy (`role`/`goal`/`backstory`); Flows = Control (`@start`, `@router`, `@listen`, `@persist`).**
 * $\color{#2E7D32}\bullet$ **Default to `Process.sequential` + `allow_delegation=False`:** Reserve `Process.hierarchical` for genuinely dynamic delegation and monitor `result.token_usage`.
 * $\color{#2E7D32}\bullet$ **Gate Every Critical Task:** Attach `guardrail=` + `output_pydantic` so hallucinations fail early before downstream agents polish them.
-* $\color{#2E7D32}\bullet$ **Modern MCP:** Prefer native `Agent(mcps=[MCPServerHTTP(..., tool_filter=...)])` in `1.15+`.
+* $\color{#2E7D32}\bullet$ **Modern MCP:** Prefer native `Agent(mcps=[MCPServerHTTP(..., tool_filter=...)])` in `1.15+` (importing filters from `crewai.mcp.filters`).
 
 ---
 
