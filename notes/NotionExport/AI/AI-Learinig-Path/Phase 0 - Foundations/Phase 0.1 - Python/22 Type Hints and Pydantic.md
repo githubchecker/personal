@@ -66,7 +66,7 @@ flowchart LR
 > * $\color{#FFB300}\blacktriangleright$ **Occasional (Constrained and Validated Fields):** `Literal["gpt-4o", "claude-3-5-sonnet"]` (restricting model strings), `Field(ge=0, le=1)` (bounding temperature), custom `@field_validator`.
 > * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive Typing):** `TypeVar`, `Generic[T]`, `Protocol` (structural subtyping), `TypedDict` (superseded by Pydantic in modern AI stacks).
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{13.1 Basic type hints}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{22.1 Basic type hints}}$
 
 ```python
 name: str = "Ada"          # annotate a variable
@@ -82,7 +82,7 @@ Important: Python does **not** stop you from breaking a hint — `age: int = "oo
 value comes from tools (VS Code, type checkers like `mypy`) flagging the mismatch, and from humans
 reading clearer code.
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{13.2 Collections and optional values}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{22.2 Collections and optional values}}$
 
 ```python
 scores: list[int] = [90, 75]              # a list of ints
@@ -96,7 +96,7 @@ def find_user(uid: int) -> dict | None:   # returns a dict, or None if not found
     ...
 ```
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{13.3 A couple of handy typing tools}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{22.3 A couple of handy typing tools}}$
 
 | Annotation Pattern | Syntax (Python 3.10+) | Production Priority | Real-World AI Application |
 | :--- | :--- | :--- | :--- |
@@ -117,7 +117,7 @@ set_mode("fast")        # ok
 # set_mode("turbo")     # a type checker flags this — not an allowed value
 ```
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{13.4 Pydantic — validation at runtime}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{22.4 Pydantic — validation at runtime}}$
 
 ```diff
 # Parsing external JSON from LLM or Web API
@@ -172,7 +172,7 @@ print(u.model_dump_json())   # -> JSON string (ready to send over an API)
 restored = User(**u.model_dump())   # rebuild from a dict
 ```
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{13.5 Settings from environment variables}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{22.5 Settings from environment variables}}$
 
 ```python
 # pip install pydantic-settings

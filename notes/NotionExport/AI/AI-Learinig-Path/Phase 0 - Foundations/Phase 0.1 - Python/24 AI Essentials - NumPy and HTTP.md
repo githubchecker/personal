@@ -47,6 +47,23 @@ flowchart TD
     style Pillar2 fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C
 ```
 
+---
+
+![Key Terms](https://img.shields.io/badge/KEY%20TERMS-GLOSSARY-7B1FA2?style=for-the-badge&logo=book&logoColor=white)
+
+## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{New Terms (Plain English)}}$
+
+| $\color{#4A148C}\textsf{\textbf{Term}}$ | $\color{#00695C}\textsf{\textbf{One-Line Plain-English Meaning}}$ |
+| :--- | :--- |
+| `ndarray` | NumPy's fast, fixed-type multi-dimensional array stored tightly in memory (much faster than Python lists for math). |
+| $\color{#00695C}\mathbf{Vectorization}$ | Running math across an entire array at once in compiled C speed instead of a slow Python `for` loop. |
+| $\color{#0D47A1}\mathbf{Embedding}$ | A list/array of numbers representing the meaning of text so computers can measure similarity mathematically. |
+| $\color{#4A148C}\mathbf{Cosine\space Similarity}$ | A score (from `-1` to `1`) measuring how closely two vectors point in the same direction. |
+| $\color{#E65100}\mathbf{HTTP\space Client}$ | A library (`httpx` / `requests`) that sends web requests (like JSON prompts) and reads responses from APIs. |
+| $\color{#D32F2F}\mathbf{Timeout}$ | The maximum time your HTTP client waits for a slow server before raising an error instead of hanging forever. |
+
+---
+
 ![Stage 1](https://img.shields.io/badge/STAGE%201-THE%20SIMPLE%20IDEA-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
 ## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea }}$

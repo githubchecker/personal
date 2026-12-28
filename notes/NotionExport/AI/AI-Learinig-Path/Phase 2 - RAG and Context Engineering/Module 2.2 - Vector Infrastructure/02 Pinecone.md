@@ -238,6 +238,7 @@ async def search_modern_document_index(query_vec: list[float], tenant_ns: str) -
 > [!TIP]
 > ### $\color{#1B5E20}{\textsf{Migration Bridge (Why Knowing Both Matters)}}$
 > Existing enterprise codebases (built 2024–early 2026) widely run `pc.create_index(..., dimension=..., spec=ServerlessSpec(...))` + `index.upsert` / `index.query`, while fresh late-2026 deployments adopt `v10/v11` `schema=` + `index.documents.search(...)`. Always pin your `pinecone` major version in `pyproject.toml` so a `pip upgrade` never breaks method names!
+> * **Dec 2026 Currency (`pinecone>=11.1.0`):** Replaced `orjson` with `msgspec` for JSON serialization and supports native server-side fusion (`rank={"rerank": ...}` / multi-query fusion) inside `index.documents.search(...)`.
 
 ---
 

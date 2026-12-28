@@ -140,6 +140,11 @@ Bookmark this table — it summarizes **all of Module 2.2** for system design in
 
 > **$\color{#00C853}\blacksquare\ \textsf{Production Rule of Thumb:}$** Default to **`pgvector`** if you already run Postgres; step up to **`Pinecone`** (zero-ops managed) or **`Qdrant`** (open-source + quantization + self-host/cloud) when vectors become a dedicated tier. Reach for **Weaviate** only when its batteries-included hybrid/schema features clearly simplify your team's workflow.
 
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{Where Do FAISS and Chroma From Older Tutorials Fit?}}$
+> * **`FAISS` (Meta):** An ultra-fast C++ similarity search library — **not a database** (no built-in SQL metadata filters, ACID transactions, backups, or multi-user API). Great for offline research arrays; use `pgvector` or `Qdrant` in production.
+> * **`Chroma`:** Lightweight embedded store popularized in 2023 tutorials — great for fast laptop notebooks, while enterprise production teams standardize on **`pgvector`** (Postgres ACID + joins), **`Pinecone`** (zero-ops serverless), or **`Qdrant`** (Rust + `INT8` quantization + `is_tenant=True` + `:memory:` tests).
+
 ---
 
 ![Errors](https://img.shields.io/badge/DEBUGGING-COMMON%20TRAPS%20%26%20DRIFT-C2185B?style=for-the-badge&logo=debug&logoColor=white)

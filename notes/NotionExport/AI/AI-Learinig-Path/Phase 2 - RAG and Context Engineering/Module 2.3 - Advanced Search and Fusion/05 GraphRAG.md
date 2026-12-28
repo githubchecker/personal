@@ -1,7 +1,7 @@
 # $\Huge\color{#0D47A1}{\textsf{05 — GraphRAG (Optional Architect Awareness)}}$
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Curriculum](https://img.shields.io/badge/Roadmap-Phase%202.2-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
+[![Curriculum](https://img.shields.io/badge/Roadmap-Phase%202.3-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
 [![Priority](https://img.shields.io/badge/Priority-OPTIONAL%20%E2%80%94%20ARCHITECT%20AWARENESS%20(~40%25%20JD)-757575?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/Track-Mandatory%20Concept%20%2F%20Optional%20Build-00838F?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 

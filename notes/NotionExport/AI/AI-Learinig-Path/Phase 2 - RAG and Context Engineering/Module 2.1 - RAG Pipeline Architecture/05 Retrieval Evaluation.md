@@ -179,7 +179,15 @@ def ndcg_at_k(retrieved: list[Hashable], relevance_grades: dict[Hashable, float]
     def _dcg(scores: list[float]) -> float:
         return sum(rel / math.log2(rank + 1) for rank, rel in enumerate(scores[:k], start=1))
 
-    actual_scores = [relevance_grades.get(item, 0.0) for item in retrieved[:k]]
+    # Deduplicate retrieved items in rank order so 2 chunks from the same page cannot push NDCG > 1.0!
+    seen: set[Hashable] = set()
+    unique_top_k: list[Hashable] = []
+    for item in retrieved[:k]:
+        if item not in seen:
+            seen.add(item)
+            unique_top_k.append(item)
+
+    actual_scores = [relevance_grades.get(item, 0.0) for item in unique_top_k]
     ideal_scores = sorted(relevance_grades.values(), reverse=True)[:k]
     idcg = _dcg(ideal_scores)
     return _dcg(actual_scores) / idcg if idcg > 0 else 0.0

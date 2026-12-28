@@ -5,7 +5,7 @@
 [![Priority](https://img.shields.io/badge/Priority-MUST%20KNOW%20(75%25%20JD)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/LangGraph-v1.2%2B%20Core-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 1 of 6** · [Phase 3 Index](../README.md) · [Next: 02 Cyclical Agent Patterns →](02%20Cyclical%20Agent%20Patterns.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 1 of 7** · [← Prev: 00 LangChain Core Foundations](00%20LangChain%20Core%20Foundations%20for%20LangGraph.md) · [Phase 3 Index](../README.md) · [Next: 02 Cyclical Agent Patterns →](02%20Cyclical%20Agent%20Patterns.md)
 
 ---
 
@@ -520,15 +520,15 @@ Every production RAG assistant, SQL analyst, and automated operations pipeline y
 > Beginners often write `state["audit_trail"].append("done")` and return `{}` instead of returning `{"audit_trail": ["done"]}`. In a simple linear run, Python lets you mutate that list in memory without throwing an exception! **Why it destroys production:** it bypasses LangGraph's Pregel channel merge, corrupts time-travel snapshots (`Lesson 03`), loses updates in async/distributed workers, and causes unpredictable race conditions in parallel nodes. **Rule:** Treat `state` passed into a node as **strictly read-only** — always return new delta values!
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 2: Returning `{**state, ...}` Instead of Partial Updates}}$
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 2: Returning}}$ `{**state, ...}` $\color{#D84315}{\textsf{Instead of Partial Updates}}$
 > Returning the entire `state` dictionary from a node feels safe, yet silently **breaks parallel execution** (because LangGraph thinks your node wrote to *every* key in `TicketState`, triggering `InvalidUpdateError` on unrelated keys) and causes **`add_messages` or `operator.add` fields to double-append** existing history! **Rule:** Return **only** the keys this specific node changed.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Blocking Sync I/O Inside `async def` Nodes}}$
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Blocking Sync I/O Inside}}$ `async def` $\color{#D84315}{\textsf{Nodes}}$
 > Defining `async def classify_ticket(state):` so you can run `graph.astream(...)`, then accidentally calling synchronous `llm.invoke(...)` or `requests.get(...)` inside it throws **zero errors** during testing — yet stalls Python's event loop so 100 concurrent users freeze behind one slow LLM call. **Rule:** Inside `async def` nodes, always use `await llm.ainvoke(...)` and `httpx.AsyncClient`.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 4: Unbounded `add_messages` / `operator.add` Growth}}$
+> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 4: Unbounded}}$ `add_messages` / `operator.add` $\color{#D84315}{\textsf{Growth}}$
 > Accumulating reducers append indefinitely without error. Once multi-turn runs grow long, huge histories silently bloat token costs, trigger "Lost in the Middle" reasoning drops, and slow state serialization before finally hitting an unexpected provider context-length `400` error. **Rule:** Cap non-chat lists with a custom sliding-window reducer and manage chat history lengths deliberately (`Lesson 03`).
 
 ---

@@ -1,11 +1,11 @@
 # $\Huge\color{#0D47A1}{\textsf{Phase 3 — Agentic AI and Stateful Multi-Agent Systems}}$
 
-[![Track](https://img.shields.io/badge/Course-Phase%203%20(21%20Lessons)-3776AB?style=for-the-badge&logo=python&logoColor=white)](#)
+[![Track](https://img.shields.io/badge/Course-Phase%203%20(22%20Lessons)-3776AB?style=for-the-badge&logo=python&logoColor=white)](#)
 [![Priority](https://img.shields.io/badge/Signal-HIGHEST%20FOR%20LEAD%20%2F%20ARCHITECT-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Timeline](https://img.shields.io/badge/Fast%20Track-Weeks%2014--19-0288D1?style=for-the-badge&logo=clockify&logoColor=white)](../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Currency](https://img.shields.io/badge/Standards-Late%202026%20Verified-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3 Index** · [AI Engineer Architect Road Map](../AI%20Engineer%20Architect%20Road%20Map.md) · [Plain-English Glossary](../AI%20Terms%20-%20Plain%20English%20Glossary.md) · [Start Lesson 1: LangGraph Fundamentals →](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/01%20LangGraph%20Fundamentals.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3 Index** · [AI Engineer Architect Road Map](../AI%20Engineer%20Architect%20Road%20Map.md) · [Plain-English Glossary](../AI%20Terms%20-%20Plain%20English%20Glossary.md) · [Start Lesson 0: LangChain Core Foundations →](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/00%20LangChain%20Core%20Foundations%20for%20LangGraph.md)
 
 ---
 
@@ -17,11 +17,11 @@
 
 ![Course Arc](https://img.shields.io/badge/CURRICULUM%20ARC-UDEMY%20STORYLINE-0288D1?style=for-the-badge&logo=gitbook&logoColor=white)
 
-## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{How Phase 3 Flows (6 Modules, 21 Continuous Lessons)}}$
+## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{How Phase 3 Flows (6 Modules, 22 Continuous Lessons)}}$
 
 ```mermaid
 flowchart LR
-    M1["🔵 <b>3.1 LangGraph</b><br/><code>Graphs · ReAct · Memory · Teams</code><br/><i>Lessons 1–6 (Capstone 1)</i>"]:::mBlue --> M2["🟢 <b>3.2 Frameworks</b><br/><code>Matrix · CrewAI · MAF/SK · OAI</code><br/><i>Lessons 7–10</i>"]:::mGreen
+    M1["🔵 <b>3.1 LangGraph</b><br/><code>Graphs · ReAct · Memory · Teams</code><br/><i>Lessons 0–6 (Capstone 1)</i>"]:::mBlue --> M2["🟢 <b>3.2 Frameworks</b><br/><code>Matrix · CrewAI · MAF/SK · OAI</code><br/><i>Lessons 7–10</i>"]:::mGreen
     M2 --> M3["🟠 <b>3.3 Tools & Contracts</b><br/><code>JSON Schema · ToolRuntime · 5 Tools</code><br/><i>Lessons 11–13</i>"]:::mOrange
     M3 --> M4["🟣 <b>3.4 MCP & A2A</b><br/><code>2026-07-28 · OAuth · Gateway · A2A</code><br/><i>Lessons 14–18 (Capstone 2)</i>"]:::mPurple
     M4 --> M5["🔴 <b>3.5 Safety & HITL</b><br/><code>E2B/Docker · interrupt() · Audits</code><br/><i>Lessons 19–20</i>"]:::mRed
@@ -40,6 +40,7 @@ flowchart LR
 > * $\color{#0288D1}\blacktriangleright$ **LangGraph `1.2+` & LangChain `1.x`:** Uses `from langchain.agents import create_agent` + middleware (replacing deprecated `create_react_agent`), Subagents-as-Tools / explicit `Command` + `Send()` (replacing archived `langgraph-supervisor`), durability modes (`sync`/`async`/`exit`), and **LangSmith Deployment** (formerly LangGraph Platform).
 > * $\color{#0288D1}\blacktriangleright$ **Framework Landscape (`2026`):** Covers **CrewAI `1.15+`** (Crews + Flows + native `mcps=`), **Microsoft Agent Framework `1.0+ GA`** (unifying retired AutoGen + Semantic Kernel across Python and C#), **OpenAI Agents SDK `0.24+`**, and **Google ADK `2.x`**.
 > * $\color{#0288D1}\blacktriangleright$ **MCP & A2A (`2026`):** Covers the **`2026-07-28` Stateless Core** spec (Linux Foundation AAIF), official **`mcp>=2` `MCPServer`** & standalone **`FastMCP 4`**, **`langchain.mcp.MCPAdapter`** (`list_tools()`), OAuth 2.1 audience security (`CVE-2026-116684`), and **A2A `v1.0`**.
+> * $\color{#0288D1}\blacktriangleright$ **Model Rotation Note:** Phase 3 scripts default to `"openai:gpt-4o-mini"` for readability; production builds load `CHAT_MODEL` from `.env` (matching Phase 2's rotation policy ahead of OpenAI's Jan 14, 2027 `gpt-4o` retirement).
 
 ---
 
@@ -51,6 +52,7 @@ flowchart LR
 
 | $\color{#4A148C}\textsf{\textbf{Lesson}}$ | $\color{#0D47A1}\textsf{\textbf{Title and Direct Link}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#546E7A}\textsf{\textbf{What You Master}}$ |
 | :---: | :--- | :---: | :---: | :--- |
+| **3.1.00** | [LangChain Core Foundations for LangGraph](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/00%20LangChain%20Core%20Foundations%20for%20LangGraph.md) | `🔴 MUST` | Bridge | `langchain-core` schemas, `Runnable`/LCEL, `init_chat_model`, `trim_messages`, legacy Rosetta Stone |
 | **3.1.01** | [LangGraph Fundamentals](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/01%20LangGraph%20Fundamentals.md) | `🔴 MUST` | ~75% | `StateGraph`, `TypedDict`, reducers, edges, streaming modes |
 | **3.1.02** | [Cyclical Agent Patterns](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/02%20Cyclical%20Agent%20Patterns.md) | `🔴 MUST` | ~75% | `create_agent` + middleware, ReAct, Reflection, Plan-Execute |
 | **3.1.03** | [Memory and Persistence](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/03%20Memory%20and%20Persistence.md) | `🔴 MUST` | ~60% | `PostgresSaver`/`RedisSaver`, `durability`, Time Travel, `Store` |

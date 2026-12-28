@@ -238,6 +238,10 @@ out = production_agent.invoke(
 print(out["messages"][-1].content)
 ```
 
+> [!WARNING]
+> ### $\color{#D84315}{\textsf{ToolRetryMiddleware Default Trap — Never Retry Non-Idempotent Writes!}}$
+> Instantiating `ToolRetryMiddleware(max_retries=2)` **without** `tools=[...]` retries **every** tool on failure by default. Never leave `tools=` unfiltered on agents holding non-idempotent write tools (`issue_refund`, `send_email`, SQL `INSERT`/`UPDATE`), because a network timeout *after* the server executes will silently **double-execute the write**! Always pass `tools=["safe_read_only_tool"]` explicitly.
+
 > [!TIP]
 > ### $\color{#1B5E20}{\textsf{How Middleware Hooks Work Under the Hood}}$
 > In `create_agent`, middleware runs at two layers around the exact same `agent -> tools -> agent` Pregel cycle:

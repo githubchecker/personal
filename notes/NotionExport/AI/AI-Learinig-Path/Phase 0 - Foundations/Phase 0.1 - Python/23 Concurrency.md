@@ -78,14 +78,14 @@ flowchart TD
 > * $\color{#FFB300}\blacktriangleright$ **Occasional (CPU Heavy and Rate Limiting):** `multiprocessing` for CPU-bound tasks (tokenization, local vector embeddings), `asyncio.Semaphore(max_concurrent)` for preventing 429 rate limit errors from API providers.
 > * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Low-Level):** `asyncio.Queue`, `asyncio.Lock`, manual `threading.Thread` lifecycle management, process IPC pipes.
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{14.1 The GIL (one microphone)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{23.1 The GIL (one microphone)}}$
 
 The **GIL (Global Interpreter Lock)** is a rule in standard Python: only **one thread runs Python
 code at a time** — like a room with a single microphone. This means threads don't speed up pure
 Python *computation*. But while a thread **waits** on I/O, it drops the microphone, so other work
 proceeds — which is why waiting-heavy work *can* still benefit.
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{14.2 Async — async / await (the main one for AI)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{23.2 Async — async / await (the main one for AI)}}$
 
 ```mermaid
 flowchart LR
@@ -147,7 +147,7 @@ The waits **overlap**, so three 2-second calls finish in ~2 seconds. Key pieces:
 # async for chunk in stream: ...   # e.g. consuming a streamed LLM response
 ```
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{14.3 Threads — for blocking I/O you can't await}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{23.3 Threads — for blocking I/O you can't await}}$
 
 ```python
 from concurrent.futures import ThreadPoolExecutor
@@ -163,7 +163,7 @@ with ThreadPoolExecutor(max_workers=3) as pool:   # run several at once
 
 Use threads when a library is **blocking** (no `async` version) but the work is I/O-bound.
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{14.4 Processes — for CPU-bound work}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{23.4 Processes — for CPU-bound work}}$
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
@@ -178,7 +178,7 @@ with ProcessPoolExecutor() as pool:   # separate processes -> real parallel CPU 
 Each process has its **own** Python interpreter and GIL, so they truly run in parallel across CPU
 cores — the right tool for number-crunching that isn't already handled by a library like NumPy.
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{14.5 Choosing — the decision rule}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{23.5 Choosing — the decision rule}}$
 
 | Concurrency Model | Primary Mechanism | Production Priority | Memory Footprint | Bottleneck Target | Real-World AI Application |
 | :--- | :--- | :--- | :--- | :--- | :--- |

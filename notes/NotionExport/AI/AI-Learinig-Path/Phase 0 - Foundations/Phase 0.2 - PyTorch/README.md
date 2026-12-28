@@ -12,13 +12,13 @@
 > [!NOTE]
 > **Enough practical PyTorch to read any model card, run leak-free GPU/CPU inference, size VRAM accurately, quantise open-weight LLMs, and build fast embedding pipelines.** Builds directly on [Phase 0.1 — Python](../Phase%200.1%20-%20Python/README.md) (especially NumPy, OOP, and error handling) and [Phase 0.0 — Conceptual Foundations](../Phase%200.0%20-%20Conceptual%20Foundations/README.md).
 >
-> $\color{#00C853}\blacktriangleright$ New AI word? $\to\$ **[AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md)** · [← Back to Phase 0 Index](../README.md)
+> $\color{#00C853}\blacktriangleright$ New AI word? $\to$ **[AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md)** · [← Back to Phase 0 Index](../README.md)
 
 > [!IMPORTANT]
-> ###  \$\color{#00C853}{\textsf{How to Navigate Phase 0.2 (Core 80/20 vs. Architect vs. Optional)}}$
-> * $\color{#00C853}\blacktriangleright\$ ** Core Track (`0.2.1`–`0.2.6` + `0.2 Milestone` · Mandatory):** Tensors, shapes/dtypes (`bfloat16`), slicing/matmul/broadcasting, attention-mask mean pooling, `F.normalize()`, portable CUDA/MPS/CPU devices, `VRAM × 1.25` sizing, OOM recovery, `model.eval()`, `torch.inference_mode()`, dynamic batching, and Hugging Face Encoders/Decoders.
-> * \$\color{#FFB300}\blacktriangleright\$ ** Architect Track (`0.2.5` ONNX + `0.2.7` Quantisation & Multi-GPU · High-ROI):** ONNX Runtime CPU acceleration, `torch.compile()`, and loading 7B–70B open-weight LLMs via `bitsandbytes` 4-bit/8-bit + `accelerate` (`device_map="auto"`).
-> * \$\color{#757575}\blacktriangleright$ **⚪ Optional / Reference (`0.2.7` §7.4 + Marked Reference Items):** Raw `nn.Module` & the 15-line `autograd` training loop (`[OPTIONAL]` — safe to skip on Fast Track; revisited via `SFTTrainer` in Phase 4), plus low-level `stride()`, `TorchScript`, `pin_memory`, and gradient checkpointing awareness.
+> ###  $\color{#00C853}{\textsf{How to Navigate Phase 0.2 (Core 80/20 vs. Architect vs. Optional)}}$
+> * $\color{#00C853}\blacktriangleright$ ** Core Track (`0.2.1`–`0.2.6` + `0.2 Milestone` · Mandatory):** Tensors, shapes/dtypes (`bfloat16`), slicing/matmul/broadcasting, attention-mask mean pooling, `F.normalize()`, portable CUDA/MPS/CPU devices, `VRAM × 1.25` sizing, OOM recovery, `model.eval()`, `torch.inference_mode()`, dynamic batching, and Hugging Face Encoders/Decoders.
+> * $\color{#FFB300}\blacktriangleright$ ** Architect Track (`0.2.5` ONNX + `0.2.7` Quantisation & Multi-GPU · High-ROI):** ONNX Runtime CPU acceleration, `torch.compile()`, and loading 7B–70B open-weight LLMs via `bitsandbytes` 4-bit/8-bit + `accelerate` (`device_map="auto"`).
+> * $\color{#757575}\blacktriangleright$ **⚪ Optional / Reference (`0.2.7` §7.4 + Marked Reference Items):** Raw `nn.Module` & the 15-line `autograd` training loop (`[OPTIONAL]` — safe to skip on Fast Track; revisited via `SFTTrainer` in Phase 4), plus low-level `stride()`, `TorchScript`, `pin_memory`, and gradient checkpointing awareness.
 
 ---
 
@@ -52,7 +52,7 @@ flowchart LR
 
 ### $\Large\color{#1565C0}{\textsf{Curriculum Roadmap (8 Continuous Episodes)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Episode}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Production Traps Covered}}\$ |
+| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Episode}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Production Traps Covered}}$ |
 | :---: | :--- | :---: | :--- |
 | **0.2.1** | [What Is a Tensor? Setup, Shapes, Dtypes and NumPy](0.2.1%20What%20Is%20a%20Tensor%20-%20Setup%2C%20Shapes%2C%20Dtypes%20and%20NumPy.md) | ` Core` | CUDA vs. CPU install trap, 0D–4D tensors, Bracket & `dim` rules, `bfloat16` vs. `float16` overflow, `torch.tensor` vs. zero-copy `from_numpy` aliasing. |
 | **0.2.2** | [Tensor Operations: Slicing, Shapes, Math and Broadcasting](0.2.2%20Tensor%20Operations%20-%20Slicing%2C%20Shapes%2C%20Math%20and%20Broadcasting.md) | `🟢 Core` | `logits[:, -1, :]` slicing, boolean masks, `unsqueeze`/`squeeze(dim)` batch-1 trap, `cat` vs. `stack`, `stride`/`view` vs. `reshape`, `@` matmul, Broadcasting explosion trap. |
@@ -65,7 +65,7 @@ flowchart LR
 
 ---
 
-### \$\Large\color{#1565C0}{\textsf{Study Checklist}}$
+### $\Large\color{#1565C0}{\textsf{Study Checklist}}$
 
 - [ ] [0.2.1 What Is a Tensor — Setup, Shapes, Dtypes and NumPy](0.2.1%20What%20Is%20a%20Tensor%20-%20Setup%2C%20Shapes%2C%20Dtypes%20and%20NumPy.md)
 - [ ] [0.2.2 Tensor Operations — Slicing, Shapes, Math and Broadcasting](0.2.2%20Tensor%20Operations%20-%20Slicing%2C%20Shapes%2C%20Math%20and%20Broadcasting.md)

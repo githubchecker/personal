@@ -158,7 +158,7 @@ def fetch_fx_rate(currency_pair: str) -> str:
 # =====================================================================
 worker_guardrails = [
     ModelCallLimitMiddleware(run_limit=5, exit_behavior="end"),
-    ToolRetryMiddleware(max_retries=2),
+    ToolRetryMiddleware(max_retries=2, tools=["query_sales_sql", "search_company_docs", "fetch_fx_rate"]),  # Always scope retries strictly to read-only/idempotent tools!
 ]
 
 sql_worker = create_agent(
@@ -333,7 +333,8 @@ async def _execute_turns(app):
     # TURN 2: Follow-up relying on persisted memory (NO repeat of "ACME Corp"!)
     q2 = "Remind me which PDF clause gave them that rebate?"
     print(f"\n🧑 TURN 2: {q2}")
-    res2 = await app.ainvoke({"messages": [HumanMessage(content=q2)]}, config=cfg)
+    # Reset hop_count=0 for every NEW user turn (NEVER pass hop_count=0 when resuming via None / Command!)
+    res2 = await app.ainvoke({"messages": [HumanMessage(content=q2)], "hop_count": 0}, config=cfg)
     print("🤖 Answer:", res2["messages"][-1].content)
 
     # Inspect saved checkpoint audit trail!
@@ -431,7 +432,7 @@ Look closely at **Turn 2** inside `_execute_turns(app)` in our code above:
 ```python
 res2 = await app.ainvoke({"messages": [HumanMessage(content=q2)]}, config=cfg)
 ```
-Suppose Turn 1 took **4 supervisor hops** (`hop_count = 4`), and then the user asks **3 more short follow-up questions** on that same `thread_id`. **What subtle bug hits on Turn 3, and how do you fix it cleanly in one line?**
+Suppose Turn 1 took **4 supervisor hops** (`hop_count = 4`), and then the user asks **3 more short follow-up questions** on that same `thread_id`. **Why did we explicitly pass `"hop_count": 0` when starting Turn 2 inside `_execute_turns`, what silent bug happens if you omit it on Turn 3, AND why must you NOT pass `"hop_count": 0` when resuming from a crash or HITL pause?**
 
 <details>
 <summary><b>🔍 Click to Reveal the Answer and Fix</b></summary>

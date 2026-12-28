@@ -303,6 +303,12 @@ async def search_chunks(
 
   -- Option 2: Expression index on existing vector(3072) column (keep full precision for re-scoring!)
   CREATE INDEX ON document_chunks USING hnsw ((embedding::halfvec(3072)) halfvec_cosine_ops);
+  -- CRITICAL: Your SELECT ORDER BY MUST repeat the exact ::halfvec(3072) cast,
+  -- otherwise PostgreSQL silently ignores the expression index and runs a slow Seq Scan!
+  SELECT id, source, page, chunk_text
+  FROM document_chunks
+  ORDER BY (embedding::halfvec(3072)) <=> ($1::halfvec(3072))
+  LIMIT 5;
   ```
 * **Binary Quantization (`bit` — `🟡 Occasional` for 10M+ vectors):** Compresses each float to `1` single bit (`32×` smaller!) for lightning-fast candidate retrieval, then re-scores the top `50` candidates with full vectors in a subquery!
 

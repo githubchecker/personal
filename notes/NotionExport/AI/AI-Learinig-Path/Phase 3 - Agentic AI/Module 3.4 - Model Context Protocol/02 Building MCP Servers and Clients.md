@@ -248,19 +248,22 @@ from langchain.mcp import MCPAdapter
 
 
 async def run_mcp_agent():
+    # Option 1 (Single Streamable HTTP server): pass URL string (or authenticated fastmcp.Client)
+    # Option 2 (Multiple servers): wrap connections inside {"mcpServers": {...}}!
     server_connections = {
-        "orders_remote": {
-            "transport": "http",                    # Connects to FastAPI Streamable HTTP!
-            "url": "http://localhost:8000/mcp",
-            # Pass auth headers per request/user in production (Lesson 03!)
-        },
-        # You can mix remote HTTP + local stdio servers seamlessly in ONE adapter:
-        # "local_files": {"transport": "stdio", "command": "python", "args": ["files_mcp.py"]},
+        "mcpServers": {
+            "orders_remote": {
+                "url": "http://localhost:8000/mcp",   # MCPAdapter infers Streamable HTTP from URL!
+                # Pass per-user headers / auth via fastmcp.Client in production (Lesson 03 & 05!)
+            },
+            # Mix remote HTTP + local stdio seamlessly in ONE adapter:
+            # "local_files": {"command": "python", "args": ["files_mcp.py"]},
+        }
     }
 
     async with MCPAdapter(server_connections) as adapter:
-        # Pull all tools across connected servers (or scope with adapter.load_tools("orders_remote"))
-        mcp_tools = await adapter.get_tools()
+        # Pull tools across connected servers via list_tools() (replaces deprecated get_tools()!)
+        mcp_tools = await adapter.list_tools()
 
         agent = create_agent(
             model="openai:gpt-4o-mini",
@@ -278,7 +281,7 @@ if __name__ == "__main__":
     asyncio.run(run_mcp_agent())
 ```
 
-*(Bonus: `MCPAdapter` also exposes `await adapter.get_prompt(...)` and `await adapter.get_resources(...)` — and translates MCP server **Elicitation** prompts cleanly into LangGraph **`interrupt()`** pauses!)*
+*(Note: `langchain.mcp.MCPAdapter` converts MCP **Tools** via `await adapter.list_tools()` and translates MCP server **Elicitation** prompts cleanly into LangGraph **`interrupt()`** pauses. To read MCP **Resources** or **Prompts**, pass an authenticated `fastmcp.Client` into `MCPAdapter(client)` and call `await client.read_resource(...)` / `await client.get_prompt(...)` directly, as demonstrated in Lesson 05!)*
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Under the Hood: From Type Hints to Wire JSON-RPC}}$
