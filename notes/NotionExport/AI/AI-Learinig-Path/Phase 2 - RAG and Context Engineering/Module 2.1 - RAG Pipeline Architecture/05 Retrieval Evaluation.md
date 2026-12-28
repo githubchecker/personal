@@ -401,7 +401,7 @@ Retrieval metrics prove the right chunks entered the prompt. To also measure whe
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Part B — Silent Production Failure Modes (Zero Exceptions, Invalid Benchmarks)}}$
 
 > [!CAUTION]
-> ### 🚨 $\color{#B71C1C}{\textsf{Silent Trap 1 — Chunk-ID Evaluation Leakage (The #1 RAG Benchmark Bug!)}}$
+> ### 🚨 $\color{#B71C1C}{\textsf{Silent Trap 1 — Chunk-ID Evaluation Leakage (The Number 1 RAG Benchmark Bug!)}}$
 > Suppose you generate synthetic QA pairs from **Chunker A (`chunk_size=1000`)**, storing `relevant_id = 3`. Then you re-chunk the same PDF with **Chunker B (`chunk_size=400`)** and check `if item["relevant_id"] in top_chunk_ids`. Zero error is raised — **yet the benchmark is mathematically garbage!** `chunk_id = 3` in Chunker B is completely different text on an earlier page than `chunk_id = 3` in Chunker A! **Fix:** Always anchor ground truth to invariant `(source, page, evidence_span)` text coordinates, NEVER array indices!
 
 > [!WARNING]

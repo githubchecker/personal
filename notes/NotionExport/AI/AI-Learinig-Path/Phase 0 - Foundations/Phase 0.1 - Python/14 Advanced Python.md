@@ -577,7 +577,7 @@ def compute_attention_scores(query_dim: int, key_dim: int):
 print(compute_attention_scores(768, 768))
 ```
 
-#### $\color{#C62828}\blacktriangleright\space\color{#B71C1C}{\textsf{2. The \#1 Production Trap: The -O Flag Disables Assertions!}}$
+#### $\color{#C62828}\blacktriangleright\space\color{#B71C1C}{\textsf{2. The Number 1 Production Trap: The -O Flag Disables Assertions!}}$
 When Python is executed in **optimized mode** via the command-line flag `python -O script.py`, Python **completely removes and ignores all `assert` statements** at compile time!
 
 ```python
