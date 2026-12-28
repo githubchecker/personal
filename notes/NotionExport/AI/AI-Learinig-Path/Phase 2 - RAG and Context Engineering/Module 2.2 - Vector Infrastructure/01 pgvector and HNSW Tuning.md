@@ -49,6 +49,11 @@
 
 Imagine searching a **1-million-book national library** for the 5 books closest in topic to your question:
 
+> [!NOTE]
+> ### $\color{#0D47A1}{\textsf{Ground-Up: Why Normal SQL Indexes Fail at Semantic Search}}$
+> Standard relational databases store **scalar values** (single numbers, dates, or strings) sorted cleanly in a **1-dimensional B-tree** (`10 < 25 < 100` or `A → Z`), letting SQL jump straight to matching rows in microseconds.
+> A meaning embedding has **`1,536` dimensions at once** (`[0.04, -0.21, ..., 0.19]`) — there is **no single left-to-right line** that keeps all "nearby meanings" adjacent! Without specialized multi-dimensional indexes (**HNSW**, **IVFFlat**, or **DiskANN**), a normal database has no choice but to compare the query against every single row one by one (`O(n)`).
+
 * **No Index (Exact Search):** You walk past every single shelf and read all `1,000,000` book spines one by one. Guaranteed `100%` accurate — and takes forever!
 * **IVFFlat (Zip-Code Buckets):** First, librarians sort all books into `1,000` themed rooms (`lists`). When you arrive, you check the directory, walk into only the `10` closest rooms (`probes`), and read only the books inside those `10` rooms. Fast to organize, light on floor space — though if a great book landed just across a room boundary, you might miss it unless you check more rooms.
 * **HNSW (Expressway-to-Local-Street Graph):** You fly across a sparse **top-layer expressway** (`Layer 2`) in giant leaps straight to the right city, drop onto **regional highways** (`Layer 1`) to reach the right neighborhood, and finally stroll down **local streets** (`Layer 0`) to inspect the closest few houses! You visit only a few hundred nodes out of `1,000,000` in milliseconds.

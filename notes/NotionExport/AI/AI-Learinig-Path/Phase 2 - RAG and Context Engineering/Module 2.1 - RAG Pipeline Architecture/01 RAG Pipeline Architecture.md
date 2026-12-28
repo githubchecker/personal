@@ -66,6 +66,18 @@ Notice what did **not** happen: nobody performed brain surgery on Student B. You
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
 
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.0 Ground-Up Intuition — Why Semantic Search Exists}}$
+
+Before wiring any LLM, understand the **exact two walls** that traditional **Lexical (Keyword) Search** hits when a user types a normal question like *"How much is the new laptop?"*:
+
+1. **Keyword Noise (Low Precision):** Searching literally for *"new"* and *"laptop"* matches 500 documents mentioning those words in passing (IT asset disposal policies, old press releases) even when none discuss pricing.
+2. **Synonym Blindness (Missed Intent):** Keyword matching checks spelling, not **intent**. A document reading *"Upcoming Notebook Pricing: $1,199"* has **zero matching words** for *"How much"* (`cost/price`) or *"new laptop"* (`upcoming notebook`) — so keyword search misses it completely!
+
+**Semantic Search** solves both by encoding **meaning, context, and relationships between words** into numeric vectors (`Phase 0.3.2`) so *"How much is the new laptop?"* lands right next to *"Upcoming Notebook Pricing"* in vector space.
+
+* $\color{#0288D1}\blacktriangleright$ **Contextual / Personalized Intent (Awareness):** Modern search apps also pass **user context** (past queries, role, department, or preferences — which you will store across sessions in **Phase 3 `Module 3.1.03 Store`**) so a vague query like *"running shoes"* or *"billing rules"* surfaces results tailored to that user's department or profile.
+* $\color{#4A148C}\blacktriangleright$ **Extractive Reader vs. Generative LLM (Why Modern RAG Uses Decoders):** Older pre-LLM search systems (like early BERT QA readers) used an **Extractive Reader** that highlighted a raw copied sentence span (`[char 120 : char 210]`) directly from a document — zero hallucination, yet choppy whenever an answer spanned two paragraphs. Modern RAG uses a **Decoder LLM** to synthesize fluent, multi-passage answers with citations (`Module 0.0.10`), while modern rerankers (`Module 2.3.03`) can still surface exact highlighted spans alongside it!
+
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.1 The Old / Painful Way vs. The RAG Way}}$
 
 Before RAG became the enterprise standard, teams tried three painful shortcuts whenever they needed an LLM to answer from private documents:
@@ -399,6 +411,7 @@ What you built in Section 2.4 is **Naive RAG** — clean and essential for learn
 >   * *Multi-Query Decomposition* — splitting one complex question into 3 focused sub-queries and merging results.
 >   * *Step-Back Prompting* — asking a broader background question first so context isn't missed.
 >   * *HyDE (Hypothetical Document Embeddings)* — asking an LLM to draft a *fake ideal answer*, embedding **that fake answer**, and searching with it (answers often sit closer to real passages in vector space than short questions do).
+>   * *Doc2Query / Question Generation (Index-Time Twin of HyDE)* — asking an LLM at index time to generate `3–5` likely user questions per chunk and embedding those questions alongside the chunk (or surfacing them as **auto-suggested starter questions** in your search UI) so short user queries match dense prose cleanly.
 > * $\color{#4A148C}\blacktriangleright$ **Hierarchical Indexing (Awareness):** **RAPTOR** — recursively summarizing clusters of chunks into a tree so both detailed and high-level questions have matching nodes.
 > * $\color{#D32F2F}\blacktriangleright$ **Self-Correcting / Agentic RAG (Built in Phase 3):** **Self-RAG** (the model decides *whether* to retrieve and critiques its own answer) and **CRAG (Corrective RAG)** (grades retrieved chunks; if weak, rewrites the query or falls back to web search).
 
