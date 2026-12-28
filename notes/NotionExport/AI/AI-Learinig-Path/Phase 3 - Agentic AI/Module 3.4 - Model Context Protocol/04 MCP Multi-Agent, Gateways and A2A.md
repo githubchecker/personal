@@ -133,7 +133,7 @@ if __name__ == "__main__":
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Inside the A2A Protocol (`v1.0`, Linux Foundation AAIF)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Inside the A2A Protocol (}$`v1.0`$\large\color{#BF360C}\textsf{, Linux Foundation AAIF)}$
 
 In 2026, IBM's ACP merged with Google's A2A under the Linux Foundation / AAIF, stabilizing into **A2A `v1.0`** (`pip install a2a-sdk`). Here are its **three core pillars**:
 
@@ -254,7 +254,7 @@ Remember **all three communication layers** cleanly so you never over-engineer o
 > Mounting 8 backend MCP servers into a Gateway and forwarding *every* tool in `tools/list` causes zero errors — while silently inflating every prompt turn by **26,000–50,000 tokens** and ruining LLM tool accuracy! **Fix:** Enforce **role-scoped namespace views** or a **Tool-Search discovery pattern** at the Gateway so each agent loads only 3–6 tools.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Unverified `AgentCard` Spoofing in A2A}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Unverified}$ `AgentCard` $\color{#D84315}\textsf{Spoofing in A2A}$
 > Fetching `/.well-known/agent-card.json` from unverified URLs without checking JWS cryptographic signatures or domain allowlists lets malicious endpoints masquerade as trusted internal agents (`"FinanceAuditAgent"`)! Always verify JWS card signatures and pin trusted domains.
 
 > [!WARNING]

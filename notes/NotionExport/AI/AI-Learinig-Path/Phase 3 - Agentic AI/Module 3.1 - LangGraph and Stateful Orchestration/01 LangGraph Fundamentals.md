@@ -6,6 +6,8 @@
 [![Status](https://img.shields.io/badge/LangGraph-v1.2%2B%20Core-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
 > $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 1 of 7** · [← Prev: 00 LangChain Core Foundations](00%20LangChain%20Core%20Foundations%20for%20LangGraph.md) · [Phase 3 Index](../README.md) · [Next: 02 Cyclical Agent Patterns →](02%20Cyclical%20Agent%20Patterns.md)
+>
+> *Skipped ahead?* Check the [Minimum Prerequisites list in Lesson 00 →](00%20LangChain%20Core%20Foundations%20for%20LangGraph.md) for the short `Phase 0.0 / 0.1 / 0.3` reading links before continuing.
 
 ---
 
@@ -128,136 +130,77 @@ Before LangGraph, engineers wired multi-step AI logic using raw Python loops and
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. The 5-Step Build: A Complete Runnable Support Triage Graph}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Ground-Up Progression (Pure Python, Zero LLM,}}$ `$0.00` $\large\color{#BF360C}{\textsf{)}}$
 
-Every LangGraph application follows the exact same **five-step recipe**:
-1. **Define the State** (`TypedDict` + reducers)
-2. **Write the Nodes** (functions taking `state` and returning partial `dict` updates)
-3. **Wire the Graph** (`StateGraph`, `add_node`, `add_edge`, `add_conditional_edges`)
-4. **Compile** (`builder.compile()`)
-5. **Run** (`invoke` / `stream` / `ainvoke` / `astream`)
+Instead of throwing LLMs, reducers, messages, and routing at you all at once, let us snap **one LangGraph brick at a time** in plain Python — **no API key needed**:
 
-Here is a complete, runnable Python script for our **Support Ticket Triage** workflow (swap in any OpenAI/Anthropic/Ollama chat model from Phase 1 inside the helper, or run it right away with `ChatOpenAI`):
-
+#### Brick 1 — A 12-Line Linear Graph (`State`, `Node`, `add_edge`, `compile`, `invoke`)
 ```python
-# pip install langgraph langchain-openai langchain-core
-import operator
-from typing import Annotated, Literal, TypedDict
-
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
+# pip install langgraph   (zero LLM packages, zero API key!)
+from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
-from langgraph.graph.message import add_messages
 
-# Initialize any LLM from Phase 1 (set OPENAI_API_KEY in your environment)
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+class CounterState(TypedDict):
+    count: int
 
+def add_one(state: CounterState) -> dict:
+    return {"count": state["count"] + 1}     # Return ONLY the changed key!
 
-# --- STEP 1: Define the State (the "Clipboard" schema) ---
-class TicketState(TypedDict):
-    # Append new chat messages safely using LangGraph's built-in message reducer
-    messages: Annotated[list, add_messages]
-    # Plain fields without Annotated use OVERWRITE (last write replaces old value)
-    ticket_text: str
-    priority: Literal["URGENT", "NORMAL", "UNSET"]
-    # Accumulate audit notes across nodes using list concatenation (+)
-    audit_trail: Annotated[list[str], operator.add]
-    final_draft: str
-
-
-# --- STEP 2: Write Nodes (each reads State and returns ONLY changed keys) ---
-def classify_ticket(state: TicketState) -> dict:
-    prompt = [
-        SystemMessage(
-            content="Classify this support ticket. Reply with ONLY one word: URGENT or NORMAL."
-        ),
-        HumanMessage(content=state["ticket_text"]),
-    ]
-    response = llm.invoke(prompt)
-    # Normalize text defensively so routing never breaks on extra whitespace/casing
-    label = "URGENT" if "URGENT" in response.content.upper() else "NORMAL"
-
-    return {
-        "priority": label,
-        "messages": [response],
-        "audit_trail": [f"Classified ticket as {label}"],
-    }
-
-
-def draft_escalation(state: TicketState) -> dict:
-    reply = llm.invoke(
-        [
-            SystemMessage(content="Write a concise urgent SLA response promising 15-min triage."),
-            HumanMessage(content=state["ticket_text"]),
-        ]
-    )
-    return {
-        "final_draft": reply.content,
-        "messages": [reply],
-        "audit_trail": ["Generated urgent escalation draft"],
-    }
-
-
-def draft_standard(state: TicketState) -> dict:
-    reply = llm.invoke(
-        [
-            SystemMessage(content="Write a polite, helpful standard support reply."),
-            HumanMessage(content=state["ticket_text"]),
-        ]
-    )
-    return {
-        "final_draft": reply.content,
-        "messages": [reply],
-        "audit_trail": ["Generated standard reply"],
-    }
-
-
-# --- STEP 3: Write the Conditional Router (State in -> Next Node Name out) ---
-def route_by_priority(state: TicketState) -> Literal["draft_escalation", "draft_standard"]:
-    if state["priority"] == "URGENT":
-        return "draft_escalation"
-    return "draft_standard"
-
-
-# --- STEP 4: Assemble & Compile the Graph ---
-builder = StateGraph(TicketState)
-
-builder.add_node("classify", classify_ticket)
-builder.add_node("draft_escalation", draft_escalation)
-builder.add_node("draft_standard", draft_standard)
-
-builder.add_edge(START, "classify")
-builder.add_conditional_edges("classify", route_by_priority)
-builder.add_edge("draft_escalation", END)
-builder.add_edge("draft_standard", END)
-
+builder = StateGraph(CounterState)
+builder.add_node("add_one", add_one)
+builder.add_edge(START, "add_one")
+builder.add_edge("add_one", END)
 graph = builder.compile()
 
+print(graph.invoke({"count": 0}))            # -> {'count': 1}
+```
+Notice how clean that is: **a State dictionary, one Python function, two arrows, `compile()`, `invoke()`.**
 
-# --- STEP 5: Inspect and Run ---
-if __name__ == "__main__":
-    # Bonus: print an ASCII/Mermaid diagram of your compiled graph anytime!
-    print(graph.get_graph().draw_mermaid())
+#### Brick 2 — Add One Conditional Edge (Pure Python Branching)
+```python
+from typing import Literal, TypedDict
+from langgraph.graph import END, START, StateGraph
 
-    initial_input: TicketState = {
-        "messages": [HumanMessage(content="Production checkout API is returning HTTP 500!")],
-        "ticket_text": "Production checkout API is returning HTTP 500!",
-        "priority": "UNSET",
-        "audit_trail": ["Ticket received"],
-        "final_draft": "",
-    }
+class ScoreState(TypedDict):
+    score: int
+    tier: str
 
-    final_state = graph.invoke(initial_input)
-    print("Priority:", final_state["priority"])
-    print("Audit Trail:", final_state["audit_trail"])
-    print("Draft:\n", final_state["final_draft"])
+def route_by_score(state: ScoreState) -> Literal["vip", "standard"]:
+    return "vip" if state["score"] >= 80 else "standard"
+
+b = StateGraph(ScoreState)
+b.add_node("vip", lambda s: {"tier": "VIP"})
+b.add_node("standard", lambda s: {"tier": "STANDARD"})
+b.add_conditional_edges(START, route_by_score)
+b.add_edge("vip", END)
+b.add_edge("standard", END)
+
+print(b.compile().invoke({"score": 92, "tier": ""}))   # -> {'score': 92, 'tier': 'VIP'}
 ```
 
-#### Line-by-Line Walkthrough (What Each Part Does and Why)
-* $\color{#D84315}\blacktriangleright$ **Lines 15–23 (`TicketState`):** Declares every field on the shared clipboard. Notice how `messages` uses `add_messages` and `audit_trail` uses `operator.add`, while `priority` and `final_draft` have no `Annotated` wrapper (meaning new writes overwrite old values).
-* $\color{#D84315}\blacktriangleright$ **Lines 27–39 (`classify_ticket`):** Notice the return dictionary! It does **not** return `ticket_text` or `final_draft`. In LangGraph, **nodes return partial updates (deltas)**, and the engine merges them for you.
-* $\color{#D84315}\blacktriangleright$ **Lines 67–70 (`route_by_priority`):** A router function **never writes to state**; it only reads `state` and returns the string name of the destination node (or `END`). Using `Literal[...]` lets LangGraph validate destinations and draw arrows accurately in `draw_mermaid()`.
-* $\color{#D84315}\blacktriangleright$ **Lines 74–83 (`builder.compile()`):** Locks the graph topology and verifies there are no dangling nodes before returning an executable `CompiledStateGraph`.
+#### Brick 3 — Prove Why Parallel Writes Need a Reducer (`operator.add`)
+Two branches run side-by-side in the same step. A plain `list[str]` crashes with `InvalidUpdateError`; adding `operator.add` merges both lists cleanly:
+```python
+import operator
+from typing import Annotated, TypedDict
+from langgraph.graph import END, START, StateGraph
+
+class ParallelState(TypedDict):
+    # ❌ Change to `notes: list[str]` to watch LangGraph raise InvalidUpdateError!
+    notes: Annotated[list[str], operator.add]
+
+p = StateGraph(ParallelState)
+p.add_node("branch_a", lambda s: {"notes": ["from A"]})
+p.add_node("branch_b", lambda s: {"notes": ["from B"]})
+p.add_edge(START, "branch_a")
+p.add_edge(START, "branch_b")
+p.add_edge("branch_a", END)
+p.add_edge("branch_b", END)
+
+print(p.compile().invoke({"notes": []}))               # -> {'notes': ['from A', 'from B']}
+```
+
+Now that you have *felt* `State`, `Node`, `add_edge`, `add_conditional_edges`, and `operator.add` in plain Python, let us unpack all three building blocks thoroughly before adding an LLM in **Section 6**.
 
 ---
 
@@ -436,7 +379,160 @@ if __name__ == "__main__":
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{6. Under the Hood: Pregel Super-Steps and Channels}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{6. The 5-Step Build: Full Support Triage Graph (Stage A Mock + Stage B Live)}}$
+
+Now let us combine **every brick from Sections 2–5** into our complete **Support Ticket Triage** workflow — following the exact **five-step recipe**:
+1. **Define the State** (`TypedDict` + reducers)
+2. **Write the Nodes** (functions taking `state` and returning partial `dict` updates)
+3. **Wire the Graph** (`StateGraph`, `add_node`, `add_edge`, `add_conditional_edges`)
+4. **Compile** (`builder.compile()`)
+5. **Run** (`invoke` / `stream` / `ainvoke` / `astream`)
+
+* **Stage A (`$0.00` Offline Mock — Default if no `OPENAI_API_KEY` or `USE_MOCK=1`):** Uses `FakeListChatModel` from `langchain_core.language_models.fake_chat_models` so you can run the entire graph offline right away!
+* **Stage B (Live Cloud — `.env`):** Set `OPENAI_API_KEY` (and optional `CHAT_MODEL`, defaulting to `"openai:gpt-6-luna"` via `init_chat_model` from `Lesson 00`).
+
+```python
+# Stage A (offline $0.00): pip install langgraph langchain-core
+# Stage B (live cloud):    pip install langgraph "langchain[openai]" python-dotenv
+import operator
+import os
+from typing import Annotated, Literal, TypedDict
+
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+
+
+# --- LLM Factory: Stage A ($0.00 Offline) vs Stage B (Live .env) ---
+def get_llm():
+    if os.getenv("USE_MOCK") == "1" or not os.getenv("OPENAI_API_KEY"):
+        print("Running Stage A: $0.00 Offline FakeListChatModel (set OPENAI_API_KEY for live mode)")
+        return FakeListChatModel(
+            responses=[
+                "URGENT",
+                "We are escalating this HTTP 500 outage right now; expect an update within 15 minutes.",
+            ]
+        )
+    from langchain.chat_models import init_chat_model
+
+    model_id = os.getenv("CHAT_MODEL", "openai:gpt-6-luna")
+    return init_chat_model(model_id, temperature=0)
+
+
+llm = get_llm()
+
+
+# --- STEP 1: Define the State (the "Clipboard" schema) ---
+class TicketState(TypedDict):
+    # Append new chat messages safely using LangGraph's built-in message reducer
+    messages: Annotated[list, add_messages]
+    # Plain fields without Annotated use OVERWRITE (last write replaces old value)
+    ticket_text: str
+    priority: Literal["URGENT", "NORMAL", "UNSET"]
+    # Accumulate audit notes across nodes using list concatenation (+)
+    audit_trail: Annotated[list[str], operator.add]
+    final_draft: str
+
+
+# --- STEP 2: Write Nodes (each reads State and returns ONLY changed keys) ---
+def classify_ticket(state: TicketState) -> dict:
+    prompt = [
+        SystemMessage(
+            content="Classify this support ticket. Reply with ONLY one word: URGENT or NORMAL."
+        ),
+        HumanMessage(content=state["ticket_text"]),
+    ]
+    response = llm.invoke(prompt)
+    # Normalize text defensively so routing never breaks on extra whitespace/casing
+    label = "URGENT" if "URGENT" in response.content.upper() else "NORMAL"
+
+    return {
+        "priority": label,
+        "messages": [response],
+        "audit_trail": [f"Classified ticket as {label}"],
+    }
+
+
+def draft_escalation(state: TicketState) -> dict:
+    reply = llm.invoke(
+        [
+            SystemMessage(content="Write a concise urgent SLA response promising 15-min triage."),
+            HumanMessage(content=state["ticket_text"]),
+        ]
+    )
+    return {
+        "final_draft": reply.content,
+        "messages": [reply],
+        "audit_trail": ["Generated urgent escalation draft"],
+    }
+
+
+def draft_standard(state: TicketState) -> dict:
+    reply = llm.invoke(
+        [
+            SystemMessage(content="Write a polite, helpful standard support reply."),
+            HumanMessage(content=state["ticket_text"]),
+        ]
+    )
+    return {
+        "final_draft": reply.content,
+        "messages": [reply],
+        "audit_trail": ["Generated standard reply"],
+    }
+
+
+# --- STEP 3: Write the Conditional Router (State in -> Next Node Name out) ---
+def route_by_priority(state: TicketState) -> Literal["draft_escalation", "draft_standard"]:
+    if state["priority"] == "URGENT":
+        return "draft_escalation"
+    return "draft_standard"
+
+
+# --- STEP 4: Assemble & Compile the Graph ---
+builder = StateGraph(TicketState)
+
+builder.add_node("classify", classify_ticket)
+builder.add_node("draft_escalation", draft_escalation)
+builder.add_node("draft_standard", draft_standard)
+
+builder.add_edge(START, "classify")
+builder.add_conditional_edges("classify", route_by_priority)
+builder.add_edge("draft_escalation", END)
+builder.add_edge("draft_standard", END)
+
+graph = builder.compile()
+
+
+# --- STEP 5: Inspect and Run ---
+if __name__ == "__main__":
+    # Bonus: print an ASCII/Mermaid diagram of your compiled graph anytime!
+    print(graph.get_graph().draw_mermaid())
+
+    initial_input: TicketState = {
+        "messages": [HumanMessage(content="Production checkout API is returning HTTP 500!")],
+        "ticket_text": "Production checkout API is returning HTTP 500!",
+        "priority": "UNSET",
+        "audit_trail": ["Ticket received"],
+        "final_draft": "",
+    }
+
+    final_state = graph.invoke(initial_input)
+    print("Priority:", final_state["priority"])
+    print("Audit Trail:", final_state["audit_trail"])
+    print("Draft:\n", final_state["final_draft"])
+```
+
+#### Line-by-Line Walkthrough (What Each Part Does and Why)
+* $\color{#D84315}\blacktriangleright$ **`get_llm()` (Stage A vs. Stage B):** Runs `FakeListChatModel` offline at `$0.00` by default when no `OPENAI_API_KEY` is set, and swaps seamlessly to `init_chat_model(os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), temperature=0)` when your `.env` key is configured.
+* $\color{#D84315}\blacktriangleright$ **`TicketState` (Step 1):** Declares every field on the shared clipboard. Notice how `messages` uses `add_messages` and `audit_trail` uses `operator.add`, while `priority` and `final_draft` have no `Annotated` wrapper (meaning new writes overwrite old values).
+* $\color{#D84315}\blacktriangleright$ **`classify_ticket` (Step 2):** Notice the return dictionary! It does **not** return `ticket_text` or `final_draft`. In LangGraph, **nodes return partial updates (deltas)**, and the engine merges them for you.
+* $\color{#D84315}\blacktriangleright$ **`route_by_priority` (Step 3):** A router function **never writes to state**; it only reads `state` and returns the string name of the destination node (or `END`). Using `Literal[...]` lets LangGraph validate destinations and draw arrows accurately in `draw_mermaid()`.
+* $\color{#D84315}\blacktriangleright$ **`builder.compile()` (Step 4):** Locks the graph topology and verifies there are no dangling nodes before returning an executable `CompiledStateGraph`.
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{7. Under the Hood: Pregel Super-Steps and Channels}}$
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Under the Hood: Why LangGraph Works This Way}}$

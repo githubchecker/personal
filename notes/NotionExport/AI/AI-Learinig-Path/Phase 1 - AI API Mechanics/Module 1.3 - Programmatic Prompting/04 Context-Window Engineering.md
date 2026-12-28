@@ -38,7 +38,7 @@
 | $\color{#D32F2F}\mathbf{Lost\text{-}in\text{-}the\text{-}Middle}$ | LLMs attend sharpest to facts near the **beginning and end** of a long prompt, and worst to facts buried in the middle. |
 | $\color{#E65100}\mathbf{Reasoning\space Models\space (o3,\space DeepSeek\text{-}R1)}$ | Models that spend hidden internal thinking tokens before answering—stronger on hard logic, **5–20× pricier and slower**. |
 
-*(Anything unfamiliar? Check the shared [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain-English%20Glossary.md).)*
+*(Anything unfamiliar? Check the shared [AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md).)*
 
 ---
 
@@ -116,7 +116,18 @@ def trim_to_token_budget(messages: list[dict], max_history_tokens: int = 2000) -
 
 > [!WARNING]
 > ### $\color{#D84315}{\textsf{SILENT TOOL-PAIR TRUNCATION CRASH}}$
-> If your chat history contains **tool calls (`1.2.06`)**, never slice right *between* an assistant's `tool_calls` message and its matching `role="tool"` response—the API immediately rejects the orphaned message with **`400 BadRequestError`**! Always keep each `(assistant tool_calls + all matching tool results)` grouped as one atomic block when trimming!
+> If your chat history contains **tool calls (`1.2.06`)**, never slice right *between* an assistant's `tool_calls` message and its matching `role="tool"` response—the API immediately rejects the orphaned message with **`400 BadRequestError`**! Always keep each `(assistant tool_calls + all matching tool results)` grouped as one atomic block when trimming:
+> ```python
+> def trim_tool_safe(messages: list[dict], keep_last_user_groups: int = 3) -> list[dict]:
+>     """Slice strictly on 'user' boundaries so tool_calls + tool replies stay intact!"""
+>     sys_msgs = [m for m in messages if m["role"] == "system"]
+>     turns = [m for m in messages if m["role"] != "system"]
+>     user_starts = [i for i, m in enumerate(turns) if m["role"] == "user"]
+>     if len(user_starts) <= keep_last_user_groups:
+>         return messages
+>     cut = user_starts[-keep_last_user_groups]
+>     return sys_msgs + turns[cut:]  # Always starts cleanly on a user turn!
+> ```
 
 ---
 

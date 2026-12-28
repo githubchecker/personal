@@ -5,7 +5,7 @@
 [![Priority](https://img.shields.io/badge/Priority-MUST%20KNOW%20(60%25%20JD)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/LangGraph-v1.2%2B%20Durable-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 3 of 6** · [← Prev: 02 Cyclical Agent Patterns](02%20Cyclical%20Agent%20Patterns.md) · [Phase 3 Index](../README.md) · [Next: 04 Supervisor-Worker Multi-Agent →](04%20Supervisor-Worker%20Multi-Agent.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 3 of 7** · [← Prev: 02 Cyclical Agent Patterns](02%20Cyclical%20Agent%20Patterns.md) · [Phase 3 Index](../README.md) · [Next: 04 Supervisor-Worker Multi-Agent →](04%20Supervisor-Worker%20Multi-Agent.md)
 
 ---
 
@@ -103,6 +103,26 @@ Look at why a stateless agent breaks on turn 2, and how **two lines** fix it:
 ```
 
 *(Note: `MemorySaver` is kept as an alias in LangGraph `1.2+`, though `InMemorySaver` is the modern canonical name.)*
+
+#### 12-Line Runnable Starter (`InMemorySaver` — `$0.00`, Zero LLM, Zero Database)
+Feel `thread_id` persistence in plain Python before comparing database backends below:
+```python
+from typing import TypedDict
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+
+class Counter(TypedDict):
+    total: int
+
+b = StateGraph(Counter)
+b.add_node("add", lambda s: {"total": s["total"] + 1})
+b.add_edge(START, "add"); b.add_edge("add", END)
+g = b.compile(checkpointer=InMemorySaver())
+
+cfg_a = {"configurable": {"thread_id": "user-a"}}
+print(g.invoke({"total": 0}, cfg_a)["total"])     # -> 1
+print(g.get_state(cfg_a).values["total"])         # -> 1 (saved under thread "user-a"!)
+```
 
 ---
 
@@ -213,7 +233,7 @@ Because every checkpointer shares the exact same `compile(checkpointer=...)` con
 
 ---
 
-### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}{\textsf{3. Durability Modes (`sync` vs `async` vs `exit`) and Crash Recovery}}$
+### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}\textsf{3. Durability Modes (}$`sync` $\large\color{#BF360C}\textsf{vs}$ `async` $\large\color{#BF360C}\textsf{vs}$ `exit`$\large\color{#BF360C}\textsf{) and Crash Recovery}$
 
 In LangGraph `1.2+`, you control **when** checkpoints hit your database using the `durability` argument on `invoke`, `ainvoke`, `stream`, or `astream`:
 
@@ -255,7 +275,7 @@ Steps 1 and 2 are **not re-executed** — execution resumes cleanly right at the
 
 ---
 
-### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}{\textsf{4. Inspecting History and Time Travel (`get_state`, `update_state`)}}$
+### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}\textsf{4. Inspecting History and Time Travel (}$`get_state`$\large\color{#BF360C}\textsf{,}$ `update_state`$\large\color{#BF360C}\textsf{)}$
 
 Every checkpoint forms an immutable linked chain (`thread_id` $\rightarrow$ `checkpoint_id`), letting you inspect live state, rewind to an earlier turn, edit a corrupted field, and branch forward:
 
@@ -285,28 +305,44 @@ replayed = graph.invoke(None, branched_cfg)
 
 ---
 
-### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}{\textsf{5. Long-Term Cross-Thread Memory: `Store` and Entity Memory}}$
+### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}\textsf{5. Long-Term Cross-Thread Memory:}$ `Store` $\large\color{#BF360C}\textsf{and Entity Memory}$
 
 A Checkpointer only knows **this thread**. What if Sam tells your agent in Thread #1: *"Always format reports as 3 bullet points, and I manage the EMEA region"* — and returns next week in Thread #99? That requires a **Store** (`InMemoryStore` locally, **`PostgresStore`** in production) organized by `(namespace, key)`.
 
 ```python
-# pip install langgraph-store-postgres (included with langgraph-checkpoint-postgres)
-from langchain.embeddings import init_embeddings
+# Stage A (offline $0.00): pip install langgraph langchain-core
+# Stage B (live cloud):    pip install langgraph "langchain[openai]" langgraph-store-postgres
+import os
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
-from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.store.base import BaseStore
 from langgraph.store.memory import InMemoryStore
 # Production drop-in replacement:
 # from langgraph.store.postgres import PostgresStore
 
-# Enable semantic similarity search across stored user facts
-store = InMemoryStore(
-    index={
-        "dims": 1536,
-        "embed": init_embeddings("openai:text-embedding-3-small"),
-        "fields": ["fact"],
-    }
-)
+# Standalone LLM & Store init: Stage A ($0.00 offline) vs Stage B (live .env + semantic index)
+if os.getenv("USE_MOCK") == "1" or not os.getenv("OPENAI_API_KEY"):
+    llm = FakeListChatModel(
+        responses=["Got it — I saved your preference for 3-bullet summaries!"]
+    )
+    store = InMemoryStore()
+    HAS_VECTOR_INDEX = False
+else:
+    from langchain.chat_models import init_chat_model
+    from langchain.embeddings import init_embeddings
+
+    llm = init_chat_model(os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), temperature=0)
+    store = InMemoryStore(
+        index={
+            "dims": 1536,
+            "embed": init_embeddings("openai:text-embedding-3-small"),
+            "fields": ["fact"],
+        }
+    )
+    HAS_VECTOR_INDEX = True
 
 def personalized_agent(state: MessagesState, config: RunnableConfig, *, store: BaseStore) -> dict:
     user_id = config["configurable"]["user_id"]
@@ -314,7 +350,11 @@ def personalized_agent(state: MessagesState, config: RunnableConfig, *, store: B
 
     # 1) READ Entity Memory relevant to the current message across ALL past threads
     latest_text = state["messages"][-1].content
-    recalled = store.search(namespace, query=latest_text, limit=3)
+    recalled = (
+        store.search(namespace, query=latest_text, limit=3)
+        if HAS_VECTOR_INDEX
+        else store.search(namespace, limit=3)
+    )
     profile_notes = "\n".join(f"- {item.value['fact']}" for item in recalled) or "None yet."
 
     # 2) USE recalled entity facts in your LLM prompt
@@ -327,11 +367,18 @@ def personalized_agent(state: MessagesState, config: RunnableConfig, *, store: B
 
     return {"messages": [reply]}
 
-# Compile with BOTH layers: Checkpointer (this chat) + Store (forever across chats)!
-app = builder.compile(checkpointer=InMemorySaver(), store=store)
+# Assemble standalone graph & compile with BOTH layers: Checkpointer + Store!
+store_builder = StateGraph(MessagesState)
+store_builder.add_node("agent", personalized_agent)
+store_builder.add_edge(START, "agent")
+store_builder.add_edge("agent", END)
+app = store_builder.compile(checkpointer=InMemorySaver(), store=store)
 
 # Call with BOTH thread_id (conversation) and user_id (long-term identity):
 cfg = {"configurable": {"thread_id": "new-week-thread-99", "user_id": "sam_88"}}
+res = app.invoke({"messages": [HumanMessage(content="Please always use bullet points.")]}, config=cfg)
+print(res["messages"][-1].content)
+print("Saved entity items:", [x.value for x in store.search(("entity_profiles", "sam_88"))])
 ```
 
 > [!TIP]
@@ -407,15 +454,15 @@ Most importantly, **Human-in-the-Loop approvals** (`Module 3.5`) only work becau
 > LangGraph **never auto-deletes PostgreSQL checkpoints**, and `add_messages` appends every user message and verbose tool JSON forever. Over weeks of active use, Postgres storage silently mushrooms to tens of gigabytes while loading a 50-turn thread silently exceeds your LLM context window or tanks latency! **Fix:** Pair `trim_messages` / summarization inside your agent node with a scheduled Postgres checkpoint pruning job (or `AsyncRedisSaver` with TTL / `ShallowRedisSaver`).
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: `InMemorySaver` Split-Brain in Multi-Worker Deployments}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2:}$ `InMemorySaver` $\color{#B71C1C}\textsf{Split-Brain in Multi-Worker Deployments}$
 > Locally with 1 worker, `InMemorySaver` works flawlessly. Deploy behind a load balancer with 4 Uvicorn workers and turn 1 lands on Worker A while turn 2 lands on Worker B — users experience mysterious random amnesia with **zero error logs**! **Fix:** Always use `AsyncPostgresSaver` or `AsyncRedisSaver` in any multi-worker or containerized environment.
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 3: Missing Security Patch on `RedisSaver` (`CVE-2026-27022`)}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 3: Missing Security Patch on}$ `RedisSaver` $\color{#B71C1C}\textsf{(}$`CVE-2026-27022`$\color{#B71C1C}\textsf{)}$
 > Unpatched versions of `langgraph-checkpoint-redis` allowed RediSearch filter-query injection via unsanitized metadata filters inside `.list()` calls, letting attackers read checkpoints belonging to **other `thread_id`s** without raising an error! **Fix:** Keep `langgraph-checkpoint-redis` patched to latest, and **never** pass raw user strings straight into checkpointer search filters.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 4: Store Missing `index={...}` Silently Disables Semantic Search}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 4: Store Missing}$ `index={...}` $\color{#D84315}\textsf{Silently Disables Semantic Search}$
 > Calling `InMemoryStore()` or `PostgresStore` without the `index={"dims": ..., "embed": ...}` dictionary raises **no error** when you call `store.search(ns, query="...")` — semantic matching is simply skipped! **Fix:** Always configure `index` when semantic recall is needed, and verify `pgvector` is installed in PostgreSQL.
 
 ---
@@ -463,7 +510,7 @@ You deploy an enterprise assistant behind 3 FastAPI containers using `InMemorySa
 
 **Identify both root causes and the exact two production components required to fix them.**
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 2 (Durability & Crash Recovery)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 2 (Durability and Crash Recovery)}$
 Your agent runs a 5-step financial reconciliation graph (`fetch_ledger -> check_taxes -> compute_payout -> send_alert -> finalize`) with `durability="exit"`. Midway through `compute_payout`, the Python worker container gets killed by an out-of-memory restart. What happens when you call `await graph.ainvoke(None, config)` after the container boots back up — and what single parameter change prevents losing Steps 1 and 2 next time?
 
 <details>
@@ -475,7 +522,7 @@ Your agent runs a 5-step financial reconciliation graph (`fetch_ledger -> check_
 1. **Why Turn 2 randomly forgets Turn 1:** `InMemorySaver` stores checkpoints in **process RAM** inside a single container. When Turn 1 hits Container #1 and Turn 2 routes to Container #2 (or after a container restart), Container #2 has an empty dictionary! **Fix:** Switch to a shared, durable **`AsyncPostgresSaver`** (with `psycopg_pool`, `autocommit=True`, and `asetup()`), reusing the same `thread_id` per conversation.
 2. **Why new chats next week forget preferences:** A checkpointer is strictly scoped to a single `thread_id`. A new chat next week gets a fresh `thread_id`, so it naturally starts clean! **Fix:** Add a **`PostgresStore`** (`store=...`) namespaced by `("entity_profiles", user_id)` to persist durable user preferences across all threads.
 
-### $\color{#2E7D32}\blacktriangleright\space\color{#1B5E20}{\textsf{Answer 2 — Durability `"exit"` vs `"sync"` Trap:}}$
+### $\color{#2E7D32}\blacktriangleright\space\color{#1B5E20}\textsf{Answer 2 — Durability}$ `"exit"` $\color{#1B5E20}\textsf{vs}$ `"sync"` $\color{#1B5E20}\textsf{Trap:}$
 * **What happens on recovery:** With `durability="exit"`, LangGraph **never wrote checkpoints during Steps 1 and 2** — it only writes when a run finishes, errors gracefully, or pauses on an interrupt. Because the container was hard-killed mid-run, **nothing was persisted**, so `ainvoke(None, config)` finds no saved intermediate steps (all work from Step 1 onward is lost)!
 * **The Fix:** Switch critical, expensive, or financial runs to **`durability="sync"`** (`await graph.ainvoke(..., config=cfg, durability="sync")`), guaranteeing every completed super-step is durably flushed to Postgres *before* the next step starts.
 

@@ -113,7 +113,9 @@ def query_readonly_analytics(sql_query: str) -> str:
         raise ToolException("Rejected: only one SELECT statement per call is allowed.")
     if not cleaned.upper().startswith("SELECT") or FORBIDDEN_SQL.search(cleaned):
         raise ToolException("Rejected: strictly read-only SELECT queries allowed.")
-    # Enforce hard row cap if model omitted LIMIT
+    # Enforce single SELECT + allowlisted tables (orders/invoices) + hard row cap
+    if not re.search(rf"\b({'|'.join(ALLOWED_TABLES)})\b", cleaned, re.I):
+        raise ToolException(f"Rejected: query must target allowlisted tables {sorted(ALLOWED_TABLES)}.")
     if not re.search(r"\bLIMIT\s+\d+", cleaned, re.I):
         cleaned = f"{cleaned} LIMIT 50"
 
@@ -129,7 +131,7 @@ def query_readonly_analytics(sql_query: str) -> str:
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. REST API Tool — Authenticated `httpx`, Retries and Anti-SSRF Guard}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. REST API Tool — Authenticated}$ `httpx`$\large\color{#BF360C}\textsf{, Retries and Anti-SSRF Guard}$
 
 * **What and why:** Calls external services lacking an official Python SDK.
 * **Three Non-Negotiable Guards:**
@@ -138,6 +140,7 @@ def query_readonly_analytics(sql_query: str) -> str:
   3. **Timeouts + Retries + Env Secrets:** Use `httpx.AsyncClient(timeout=5.0)` wrapped in `tenacity` exponential backoff (`Phase 1`), reading tokens from `os.environ` (never passed by the LLM!).
 
 ```python
+import asyncio
 import ipaddress
 import os
 import socket
@@ -149,12 +152,13 @@ from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_ex
 
 ALLOWED_API_HOSTS = {"api.exchangerate.host", "api.github.com"}
 
-def _validate_safe_https_url(url: str) -> None:
+async def _validate_safe_https_url(url: str) -> None:
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED_API_HOSTS:
         raise ToolException(f"Blocked host '{parsed.hostname}'. Allowed: {sorted(ALLOWED_API_HOSTS)}")
-    # Resolve DNS & block loopback / private / link-local cloud metadata ranges!
-    resolved_ip = ipaddress.ip_address(socket.gethostbyname(parsed.hostname))
+    # Resolve DNS off the event loop (non-blocking!) & block private/loopback/metadata IPs
+    ip_str = await asyncio.to_thread(socket.gethostbyname, parsed.hostname)
+    resolved_ip = ipaddress.ip_address(ip_str)
     if resolved_ip.is_private or resolved_ip.is_loopback or resolved_ip.is_link_local:
         raise ToolException("Blocked private or internal IP target (SSRF defense).")
 
@@ -173,7 +177,7 @@ async def _get_with_retry(url: str, headers: dict[str, str]) -> httpx.Response:
 @tool
 async def call_partner_rest_api(endpoint_url: str) -> str:
     """Fetch JSON data from approved HTTPS partner REST APIs."""
-    _validate_safe_https_url(endpoint_url)
+    await _validate_safe_https_url(endpoint_url)
     token = os.environ.get("PARTNER_API_TOKEN", "")
     try:
         resp = await _get_with_retry(endpoint_url, {"Authorization": f"Bearer {token}"})
@@ -355,15 +359,15 @@ Yet notice one major scaling pain right now: every tool we wrote above is wrappe
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Major Security/Cost Breaches)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: `str.startswith()` Path Prefix Escape}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1:}$ `str.startswith()` $\color{#B71C1C}\textsf{Path Prefix Escape}$
 > Checking `resolved_str.startswith("/tmp/agent")` lets `../agent_secrets/prod.env` pass silently because `"/tmp/agent_secrets/prod.env"` literally begins with `"/tmp/agent"`! **Rule:** Always check `Path.resolve().is_relative_to(ROOT.resolve())` — Python's path component comparison prevents sibling-folder prefix bypasses and symlink escapes!
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: SSRF Bypass via HTTP `302` Redirects}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: SSRF Bypass via HTTP}$ `302` $\color{#B71C1C}\textsf{Redirects}$
 > Checking `urlparse(url).hostname in ALLOWED_HOSTS` while using `httpx.AsyncClient(follow_redirects=True)` throws zero errors — yet lets a redirect endpoint forward your backend straight into `http://169.254.169.254`! **Rule:** Always disable auto-redirects (`follow_redirects=False`) on agent HTTP clients.
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 3: "Restricted `exec()`" Escape Leaks All Secrets}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 3: "Restricted}$ `exec()`$\color{#B71C1C}\textsf{" Escape Leaks All Secrets}$
 > Passing `exec(code, {"__builtins__": {}})` fails silently as a security fence — Python introspection chains (`().__class__.__base__.__subclasses__()`) walk straight back to `os.environ` and steal `OPENAI_API_KEY` and `DATABASE_URL`! **Rule:** Never run model-generated Python inside your backend process (`Module 3.5.01`).
 
 > [!WARNING]

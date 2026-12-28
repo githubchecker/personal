@@ -51,7 +51,7 @@ flowchart LR
 | **0.3.1** | [Tokenomics: How AI Reads, Counts and Bills Text](0.3.1%20Tokenomics.md) | `🟢 Core` | BPE / WordPiece / SentencePiece, `tiktoken` + HF tokenizers, code/JSON token-inflation trap, input vs. 3–5× output cost math, output-token budget squeeze. |
 | **0.3.2** | [Embedding Vectors: Meaning Space, Distance and Families](0.3.2%20Embedding%20Vectors.md) | `🟢 Core` | 384D–3072D intuition & RAM math, Cosine vs. Euclidean length-bias proof, normalized dot shortcut, `text-embedding-3` / `BGE` / `E5` / `Nomic` (+ prefix traps!), Matryoshka `dimensions=`. |
 | **0.3.3** | [LLM API Fundamentals: Messages, Dials, Streaming and Tools](0.3.3%20LLM%20API%20Fundamentals.md) | `🟢 Core` | Stateless `messages` memory, `temperature`/`top_p`/`top_k`/`max_tokens`, OpenAI + Anthropic + Azure OpenAI side-by-side, live `stream=True` delta loop, tool-calling JSON Schema (`None` content trap). |
-| **0.3 M** | [Milestone: Token-Aware PDF Document Splitter](0.3%20Milestone%20-%20Document%20Splitter.md) | `🟢 Core` | 2-Stage build — Stage A (~35 lines): `tiktoken` text splitter; Stage B: `pymupdf` PDF reader, sliding overlap, scanned-page warning, and context-window overflow guard. |
+| **0.3 M** | [Milestone: Token-Aware PDF Document Splitter](0.3.4%20Milestone%20-%20Document%20Splitter.md) | `🟢 Core` | 2-Stage build — Stage A (~35 lines): `tiktoken` text splitter; Stage B: `pymupdf` PDF reader, sliding overlap, scanned-page warning, and context-window overflow guard. |
 
 ---
 
@@ -60,7 +60,7 @@ flowchart LR
 - [ ] [0.3.1 Tokenomics — How AI Reads, Counts and Bills Text](0.3.1%20Tokenomics.md)
 - [ ] [0.3.2 Embedding Vectors — Meaning Space, Distance and Families](0.3.2%20Embedding%20Vectors.md)
 - [ ] [0.3.3 LLM API Fundamentals — Messages, Dials, Streaming and Tools](0.3.3%20LLM%20API%20Fundamentals.md)
-- [ ] [0.3 Milestone — Token-Aware PDF Document Splitter](0.3%20Milestone%20-%20Document%20Splitter.md)
+- [ ] [0.3 Milestone — Token-Aware PDF Document Splitter](0.3.4%20Milestone%20-%20Document%20Splitter.md)
 
 ---
 

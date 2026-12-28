@@ -50,6 +50,30 @@ Pinecone and Qdrant are specialized warehouses: you hand them a query vector and
 
 That feels super convenient for fast prototypes — yet in large enterprise systems, letting your database clerk call external LLMs directly bypasses your API gateway's retries, security filters, and cost controls!
 
+```mermaid
+flowchart LR
+    Q["💬 <b>User Query</b><br/><code>'leave policy ORA-00942'</code>"]:::qBlue --> DB
+
+    subgraph DB["🗄️ Weaviate Single Collection (Dual Index)"]
+        direction TB
+        KW["🔤 <b>Inverted Keyword Index</b><br/><code>BM25 Exact Match (alpha = 0.0)</code>"]:::kwAmb
+        VEC["🧭 <b>HNSW Vector Index</b><br/><code>Semantic Meaning (alpha = 1.0)</code>"]:::vecTeal
+        FUSE["⚖️ <b>Native Fusion</b><br/><code>query.hybrid(alpha = 0.5)</code>"]:::fusePurp
+        KW --> FUSE
+        VEC --> FUSE
+    end
+
+    FUSE -- "🟢 Recommended Enterprise Path" --> API["⚡ <b>Your FastAPI Gateway</b><br/><code>Retries · PII DLP · Guardrails · SSE</code>"]:::apiGreen
+    FUSE -. "🟡 Built-In Convenience (Tighter Coupling)" .-> GEN["🤖 <b>generate.near_text()</b><br/><code>DB calls LLM directly</code>"]:::genRed
+
+    classDef qBlue fill:#E1F5FE,stroke:#0288D1,stroke-width:2px,color:#01579B
+    classDef kwAmb fill:#FFF3E0,stroke:#D84315,stroke-width:2px,color:#BF360C
+    classDef vecTeal fill:#E0F2F1,stroke:#00695C,stroke-width:2px,color:#004D40
+    classDef fusePurp fill:#EDE7F6,stroke:#512DA8,stroke-width:2px,color:#311B92
+    classDef apiGreen fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+    classDef genRed fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#B71C1C
+```
+
 > [!IMPORTANT]
 > ### $\color{#512DA8}{\textsf{The "Aha!" Insight}}$
 > **Weaviate's pitch is "batteries-included RAG inside the database"** (typed schema + native hybrid `alpha` + one-hop generation). Its trade-off is tighter DB-to-LLM coupling and running yet another standalone cluster when `pgvector` or `Qdrant` may already cover your stack.

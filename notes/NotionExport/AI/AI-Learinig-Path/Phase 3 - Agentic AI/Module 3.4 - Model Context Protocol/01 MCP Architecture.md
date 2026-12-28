@@ -110,7 +110,7 @@ flowchart TB
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Deep Reference: MCP Transports (`2026-07-28` Spec)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Deep Reference: MCP Transports (}$`2026-07-28` $\large\color{#BF360C}\textsf{Spec)}$
 
 #### (a) `🟢 Core` `stdio` Transport (Local Same-Machine Processes)
 * **What and why:** The Host spawns the MCP server as a local child subprocess and exchanges newline-delimited JSON-RPC messages over **`stdin` and `stdout`**.
@@ -133,6 +133,10 @@ flowchart TB
 * **✅ Use when:** Connecting to an older un-migrated third-party server only.
 * **🚫 Avoid when $\rightarrow$ use Streamable HTTP:** Any new build (`Streamable HTTP` handles both instant JSON and streaming in one stateless endpoint).
 * **⚠️ Gotcha:** Stateful long-lived `GET /sse` connections break behind serverless autoscaling and standard round-robin load balancers!
+
+#### (d) `⚪ Optional / Non-Core` `WebSocket` Transport (Custom Bidirectional Note)
+* **What and why:** You will occasionally see `WebSocket` mentioned in early MCP discussions for persistent full-duplex connections. The core MCP specification (`2026-07-28`) standardizes on **`stdio`** (local) and **`Streamable HTTP`** (remote) rather than WebSockets, because stateless HTTP works cleanly through enterprise firewalls, OAuth 2.1 proxies, and Kubernetes load balancers.
+* **✅ Use when:** Only inside custom internal real-time bridges where both client and server agree on a non-standard WebSocket adapter — prefer `Streamable HTTP` for all interoperable MCP deployments.
 
 ---
 
@@ -229,15 +233,15 @@ Standardizing on **MCP (`2026-07-28` Stateless HTTP)** completely changes how en
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Broken Architecture)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Building New Cloud Servers on Legacy Dual-Endpoint `SSE`}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: Building New Cloud Servers on Legacy Dual-Endpoint}$ `SSE`
 > Legacy `SSE` keeps persistent stateful `GET /sse` streams pinned in server RAM. The moment you deploy 2 replicas behind a cloud load balancer without sticky sessions, `POST /messages?session_id=...` lands on Pod B while the open SSE stream lives on Pod A — dropping replies silently! **Rule:** Always build remote servers on **Stateless `Streamable HTTP` (`2026-07-28`)**.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 2: Mixing Up `Tools` and `Resources`}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 2: Mixing Up}$ `Tools` $\color{#D84315}\textsf{and}$ `Resources`
 > Exposing a static 12-line database schema as a `@tool` wastes an extra LLM round-trip on every single query (`+500ms` latency); conversely, mutating records inside an app-fetched `@resource` violates read-only assumptions and skips model tool-approval gates! Keep read-only preloads in **`Resources`** and side effects/dynamic queries in **`Tools`**.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Relying on Deprecated Reverse `Sampling` or `Roots`}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Relying on Deprecated Reverse}$ `Sampling` $\color{#D84315}\textsf{or}$ `Roots`
 > Designing a stateless cloud MCP server that expects `sampling/createMessage` or `roots/list` from clients fails silently or throws unsupported-capability errors under the `2026-07-28` (`SEP-2577`) stateless core. Keep LLM calls inside the Host orchestrator and use **Elicitation** when user confirmation is needed!
 
 ---
@@ -257,7 +261,7 @@ Standardizing on **MCP (`2026-07-28` Stateless HTTP)** completely changes how en
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (Protocol Decoupling & Transport Selection)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 1 (Protocol Decoupling and Transport Selection)}$
 You have **5 AI applications** (LangGraph, CrewAI, Microsoft Agent Framework, OpenAI SDK, and a desktop IDE) that all need the **same 5 internal systems** (Postgres, Blob Storage, SharePoint, Jira, Billing), deployed on auto-scaling Kubernetes pods.
 1. Why does MCP reduce **25** integrations down to **10**?
 2. Which **transport** (`stdio`, `Streamable HTTP`, or `SSE`) should your Kubernetes MCP servers use, and why would legacy `SSE` fail behind a standard load balancer?
@@ -273,7 +277,7 @@ On a single Order Management MCP Server, classify each capability as a **`Tool`*
 
 <br/>
 
-### $\color{#0D47A1}\blacktriangleright\space\color{#1565C0}{\textsf{Answer 1 — Decoupling Math & Stateless Transport:}}$
+### $\color{#0D47A1}\blacktriangleright\space\color{#1565C0}\textsf{Answer 1 — Decoupling Math and Stateless Transport:}$
 1. **5 + 5 = 10 Instead of 25:** You build **5 MCP Servers** (one per backend system) and use **1 MCP Client adapter** in each of the 5 agent hosts. Because every host and server speaks the exact same JSON-RPC contract, any agent talks to any data server with zero bespoke per-pair glue!
 2. **Use `Streamable HTTP` (`2026-07-28` Stateless Core):** Single `POST /mcp` endpoint supporting `stateless_http=True` + `Mcp-Method`/`Mcp-Name` routing headers, scaling cleanly across any replica count. Legacy `SSE` relies on sticky stateful `GET /sse` streams paired with `POST /messages` calls — which silently break whenever round-robin load balancers route the `POST` to a different pod!
 

@@ -10,7 +10,7 @@
 ---
 
 > [!NOTE]
-> ### 📖 $\color{#0D47A1}{\textsf{Scope Badge: `[ARCHITECT AWARENESS]` — Read Well, Build Lightly}}$
+> ### 📖 $\color{#0D47A1}\textsf{Scope Badge:}$ `[ARCHITECT AWARENESS]` $\color{#0D47A1}\textsf{— Read Well, Build Lightly}$
 > On the Fast Track, this lesson is **mandatory awareness** (`~35%` JD signal, rising alongside LangGraph). Know all four core primitives, its built-in hosted tools, its **exact limitations compared to LangGraph**, and when to recommend it. Only invest in deep hands-on coding here if your target company builds exclusively on OpenAI APIs!
 
 ---
@@ -127,9 +127,12 @@ class SafetyDecision(BaseModel):
     reason: str
 
 
+import os
+MODEL_NAME = os.getenv("CHAT_MODEL_NAME", "gpt-6-luna")
+
 guardrail_checker = Agent(
     name="SafetyGate",
-    model="gpt-4o-mini",
+    model=MODEL_NAME,
     instructions="Set is_blocked=True if the user asks for private passwords or illegal tasks.",
     output_type=SafetyDecision,
 )
@@ -147,7 +150,7 @@ async def safety_guardrail(ctx, agent, user_input):
 # --- 3) Specialist Agents + OpenAI Hosted Tools ---
 research_agent = Agent(
     name="WebAndFileResearcher",
-    model="gpt-4o-mini",
+    model=MODEL_NAME,
     instructions="Research live web updates or uploaded corporate policies. Cite sources.",
     tools=[
         WebSearchTool(),                                     # Hosted live internet search
@@ -158,7 +161,7 @@ research_agent = Agent(
 
 orders_agent = Agent(
     name="OrdersSpecialist",
-    model="gpt-4o-mini",
+    model=MODEL_NAME,
     instructions="Help customers inspect delayed orders accurately.",
     tools=[lookup_order],
 )
@@ -167,7 +170,7 @@ orders_agent = Agent(
 # --- 4) Triage Agent Using Handoffs + Manager-Style `as_tool()` + Guardrail ---
 triage_agent = Agent(
     name="FrontDeskTriage",
-    model="gpt-4o",
+    model=MODEL_NAME,
     instructions="Route order issues to OrdersSpecialist, or consult the Research tool for policies.",
     handoffs=[handoff(orders_agent)],        # Control transfers to OrdersSpecialist
     tools=[
@@ -208,7 +211,7 @@ if __name__ == "__main__":
 * $\color{#757575}\blacktriangleright$ **2026 `SandboxAgent` (`⚪ Awareness`):** Added in 2026 to mount persistent workspace sandboxes (E2B, Modal, Cloudflare, Docker) for long multi-hour coding runs with file edits and shell commands.
 
 > [!NOTE]
-> ### $\color{#0D47A1}{\textsf{Under the Hood: The `Runner` Loop}}$
+> ### $\color{#0D47A1}\textsf{Under the Hood: The}$ `Runner` $\color{#0D47A1}\textsf{Loop}$
 > `Runner.run()` executes a clean ReAct loop automatically:
 > 1. Run `input_guardrails` (in parallel when `run_in_parallel=True`) and call the current `Agent`'s model.
 > 2. If the model returns final structured/text output and zero tool/handoff calls $\rightarrow$ run `output_guardrails`, save `Session`, and exit with `RunResult.final_output`.
@@ -258,18 +261,18 @@ Remember the architectural boundary so you ace interviews cleanly:
 | `InputGuardrailTripwireTriggered` | An `@input_guardrail` flagged `tripwire_triggered=True` on unsafe input. | Catch `InputGuardrailTripwireTriggered` around `Runner.run()` and return a polite policy refusal. |
 | Hosted tool fails with non-OpenAI LiteLLM model | Used `WebSearchTool` / `FileSearchTool` while swapping `model="litellm/claude-..."`. | Hosted tools require OpenAI's Responses API; swap to `@function_tool` or MCP for other providers. |
 
-### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Latency & Lock-In Traps)}}$
+### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{2. Silent Production Failure Modes (Zero Exceptions, Latency and Lock-In Traps)}$
 
 > [!CAUTION]
 > ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Output Guardrail Latency Stacking (No Parallel Flag)}}$
 > Unlike `@input_guardrail(run_in_parallel=True)` (which checks user input *concurrently* alongside the model call), **output guardrails execute strictly sequentially** after the answer finishes! Stacking 3 LLM-based `@output_guardrail` checks silently **adds 3× extra LLM latency** to every user response. Keep output guardrails lean and deterministic wherever possible!
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 2: Silent Lock-In Behind `WebSearchTool` and `FileSearchTool`}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 2: Silent Lock-In Behind}$ `WebSearchTool` $\color{#D84315}\textsf{and}$ `FileSearchTool`
 > Teams adopt OpenAI Agents SDK thinking *"we can always flip models via LiteLLM later."* Six months later, `Phase 4` demands an Anthropic fallback during an OpenAI outage — only to discover core flows depend on `FileSearchTool` and `CodeInterpreterTool`, which **cannot run on non-OpenAI models**!
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Leaving `max_turns=None` on Open Loops}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Leaving}$ `max_turns=None` $\color{#D84315}\textsf{on Open Loops}$
 > Disabling `max_turns` removes your safety brake — a stuck tool loop burns budget indefinitely with zero circuit breaker. Always keep `max_turns` tightly bounded!
 
 ---
@@ -307,7 +310,7 @@ main = Agent(name="Main", instructions="...", handoffs=[handoff(sub)], tools=[pi
 ### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (OpenAI SDK vs. LangGraph)}}$
 A fast-moving B2B startup asks: *"We are 100% committed to GPT-4o, need web search + PDF search working by tomorrow, and only need simple triage into 2 specialists. Should we use LangGraph or OpenAI Agents SDK — and what single architectural condition would flip that recommendation later?"*
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 2 (`handoffs` vs `as_tool()`)}}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 2 (}$`handoffs` $\color{#D32F2F}\textsf{vs}$ `as_tool()`$\color{#D32F2F}\textsf{)}$
 You want your `FrontDesk` agent to query a `ComplianceChecker` agent, review its answer alongside billing numbers, and **write the final blended response itself**. Should you register `ComplianceChecker` via `handoffs=[ComplianceChecker]` or `ComplianceChecker.as_tool()`?
 
 <details>

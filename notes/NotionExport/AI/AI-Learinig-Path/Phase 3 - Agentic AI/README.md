@@ -40,7 +40,7 @@ flowchart LR
 > * $\color{#0288D1}\blacktriangleright$ **LangGraph `1.2+` & LangChain `1.x`:** Uses `from langchain.agents import create_agent` + middleware (replacing deprecated `create_react_agent`), Subagents-as-Tools / explicit `Command` + `Send()` (replacing archived `langgraph-supervisor`), durability modes (`sync`/`async`/`exit`), and **LangSmith Deployment** (formerly LangGraph Platform).
 > * $\color{#0288D1}\blacktriangleright$ **Framework Landscape (`2026`):** Covers **CrewAI `1.15+`** (Crews + Flows + native `mcps=`), **Microsoft Agent Framework `1.0+ GA`** (unifying retired AutoGen + Semantic Kernel across Python and C#), **OpenAI Agents SDK `0.24+`**, and **Google ADK `2.x`**.
 > * $\color{#0288D1}\blacktriangleright$ **MCP & A2A (`2026`):** Covers the **`2026-07-28` Stateless Core** spec (Linux Foundation AAIF), official **`mcp>=2` `MCPServer`** & standalone **`FastMCP 4`**, **`langchain.mcp.MCPAdapter`** (`list_tools()`), OAuth 2.1 audience security (`CVE-2026-116684`), and **A2A `v1.0`**.
-> * $\color{#0288D1}\blacktriangleright$ **Model Rotation Note:** Phase 3 scripts default to `"openai:gpt-4o-mini"` for readability; production builds load `CHAT_MODEL` from `.env` (matching Phase 2's rotation policy ahead of OpenAI's Jan 14, 2027 `gpt-4o` retirement).
+> * $\color{#0288D1}\blacktriangleright$ **Model Rotation & Offline Mode Note:** Phase 3 scripts default to `CHAT_MODEL` (`"openai:gpt-6-luna"`, or `"gpt-6-luna"` for raw provider SDKs) matching Phase 2's rotation policy ahead of OpenAI's Jan 14, 2027 `gpt-4o` retirement. **`Module 3.1` starts with pure Python plus a `$0.00` offline mock mode (`FakeListChatModel` / `GenericFakeChatModel`)** so you can run every LangGraph lesson without a paid API key.
 
 ---
 
@@ -52,7 +52,7 @@ flowchart LR
 
 | $\color{#4A148C}\textsf{\textbf{Lesson}}$ | $\color{#0D47A1}\textsf{\textbf{Title and Direct Link}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#546E7A}\textsf{\textbf{What You Master}}$ |
 | :---: | :--- | :---: | :---: | :--- |
-| **3.1.00** | [LangChain Core Foundations for LangGraph](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/00%20LangChain%20Core%20Foundations%20for%20LangGraph.md) | `🔴 MUST` | Bridge | `langchain-core` schemas, `Runnable`/LCEL, `init_chat_model`, `trim_messages`, legacy Rosetta Stone |
+| **3.1.00** | [LangChain Core Foundations for LangGraph](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/00%20LangChain%20Core%20Foundations%20for%20LangGraph.md) | `🔴 MUST` | Bridge | Min prereq links, `langchain-core`, `Runnable`/LCEL, `init_chat_model`, `trim_messages`, `$0` fakes |
 | **3.1.01** | [LangGraph Fundamentals](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/01%20LangGraph%20Fundamentals.md) | `🔴 MUST` | ~75% | `StateGraph`, `TypedDict`, reducers, edges, streaming modes |
 | **3.1.02** | [Cyclical Agent Patterns](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/02%20Cyclical%20Agent%20Patterns.md) | `🔴 MUST` | ~75% | `create_agent` + middleware, ReAct, Reflection, Plan-Execute |
 | **3.1.03** | [Memory and Persistence](Module%203.1%20-%20LangGraph%20and%20Stateful%20Orchestration/03%20Memory%20and%20Persistence.md) | `🔴 MUST` | ~60% | `PostgresSaver`/`RedisSaver`, `durability`, Time Travel, `Store` |

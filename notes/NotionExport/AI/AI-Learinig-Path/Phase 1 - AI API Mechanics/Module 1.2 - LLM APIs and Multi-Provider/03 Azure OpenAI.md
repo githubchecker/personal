@@ -192,7 +192,7 @@ async def safe_azure_chat(prompt: str) -> str:
     return choice.message.content or ""
 ```
 
-#### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(b) Azure AI Foundry & VNet Private Endpoints}}$
+#### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(b) Azure AI Foundry and VNet Private Endpoints}}$
 * **Azure AI Foundry:** Your single portal to deploy **`GPT-4o`**, **`GPT-4.1`**, **`text-embedding-3-large`**, and open-weight models (`Llama`, `Mistral`, `Phi`) under named endpoints with custom rate limits (TPM/RPM).
 * **Private Endpoints (VNet):** Assigns your Azure OpenAI resource a private internal IP inside your Virtual Network so prompts and documents **never touch the public internet**—eliminating public egress charges and satisfying strict compliance audits.
 

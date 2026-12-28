@@ -124,6 +124,7 @@ dependencies = [
     "pgvector>=0.3.6",
     "azure-storage-blob>=12.24.0",
     "azure-identity>=1.19.0",
+    "aiohttp>=3.11.0",                 # Required by azure.storage.blob.aio / azure.identity.aio!
 ]
 
 [project.optional-dependencies]
@@ -408,15 +409,17 @@ class DocumentStore:
             self.doc_hashes[doc_id] = content_hash
             return {"status": "indexed", "chunks_indexed": len(chunks)}
 
-        # Live pgvector ACID transaction: skip if hash unchanged, else DELETE + INSERT with image_uri!
+        # Live pgvector ACID transaction: CHECK content_hash FIRST so unchanged PDFs burn $0.00!
+        async with self.pool.acquire() as conn:
+            existing = await conn.fetchval(
+                "SELECT content_hash FROM document_chunks WHERE doc_id = $1 LIMIT 1", doc_id
+            )
+            if existing == content_hash:
+                return {"status": "skipped_unchanged", "chunks_indexed": 0}
+
         vecs = await self.embed_batch([c["chunk_text"] for c in chunks])
         async with self.pool.acquire() as conn:
             async with conn.transaction():
-                existing = await conn.fetchval(
-                    "SELECT content_hash FROM document_chunks WHERE doc_id = $1 LIMIT 1", doc_id
-                )
-                if existing == content_hash:
-                    return {"status": "skipped_unchanged", "chunks_indexed": 0}
                 await conn.execute("DELETE FROM document_chunks WHERE doc_id = $1", doc_id)
                 await conn.executemany(
                     """
@@ -575,6 +578,18 @@ async def ingest_pdf(
     content_hash = hashlib.sha256(pdf_bytes).hexdigest()
     doc_id = f"pdf:{file.filename}"
     store: DocumentStore = request.app.state.store
+
+    # COST GUARD: Check content_hash BEFORE calling Vision VLMs or embedding APIs!
+    if store.cfg.mock_mode:
+        if store.doc_hashes.get(doc_id) == content_hash:
+            return {"doc_id": doc_id, "content_hash": content_hash[:12], "status": "skipped_unchanged", "chunks_indexed": 0}
+    else:
+        async with store.pool.acquire() as conn:
+            existing = await conn.fetchval(
+                "SELECT content_hash FROM document_chunks WHERE doc_id = $1 LIMIT 1", doc_id
+            )
+            if existing == content_hash:
+                return {"doc_id": doc_id, "content_hash": content_hash[:12], "status": "skipped_unchanged", "chunks_indexed": 0}
 
     pages = await asyncio.to_thread(_extract_pdf_pages_sync, pdf_bytes)
     splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(

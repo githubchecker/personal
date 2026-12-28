@@ -5,7 +5,7 @@
 [![Priority](https://img.shields.io/badge/Priority-MUST%20KNOW%20(75%25%20JD)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/LangChain-1.x%20%2B%20LangGraph%201.2-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 2 of 6** · [← Prev: 01 LangGraph Fundamentals](01%20LangGraph%20Fundamentals.md) · [Phase 3 Index](../README.md) · [Next: 03 Memory and Persistence →](03%20Memory%20and%20Persistence.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 2 of 7** · [← Prev: 01 LangGraph Fundamentals](01%20LangGraph%20Fundamentals.md) · [Phase 3 Index](../README.md) · [Next: 03 Memory and Persistence →](03%20Memory%20and%20Persistence.md)
 
 ---
 
@@ -99,7 +99,7 @@ flowchart LR
 > 3. **`ToolNode`** inspects `tool_calls`, executes `check_order_status(order_id="4419")` inside **your Python process**, and appends a **`ToolMessage(content=..., tool_call_id="call_abc123")`** into `state["messages"]`.
 > 4. On the next loop iteration, the LLM reads both its own request and the matching `ToolMessage` observation, then either requests another tool or writes the final user answer!
 
-*(Note: Right now we use clean 5-line `@tool` functions so you master the **loop mechanics**. In **Module 3.3**, you will dive deep into strict JSON Schemas, `StructuredTool`, `BaseTool`, and hardened SQL/REST/Graph tools.)*
+*(Note: Right now we use clean 5-line `@tool` functions so you master the **loop mechanics**. Want to see the raw JSON Schema contract underneath `@tool` first? Jump briefly to [Module 3.3 Lesson 01](../Module%203.3%20-%20Tools%20and%20Function%20Calling/01%20JSON%20Schema%20Tool%20Contracts.md) — then deep-dive `StructuredTool` and `BaseTool` in `Module 3.3.02–03`.)*
 
 ---
 
@@ -108,10 +108,12 @@ flowchart LR
 Here is the complete, runnable manual `StateGraph` ReAct agent for an **Order Support Investigator**:
 
 ```python
-# pip install langgraph langchain-openai langchain-core
-from langchain_core.messages import HumanMessage, SystemMessage
+# Stage A (offline $0.00): pip install langgraph langchain-core
+# Stage B (live cloud):    pip install langgraph "langchain[openai]"
+import os
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
@@ -138,8 +140,25 @@ def calculate_sla_credit(delay_days: int) -> str:
 
 tools = [check_order_status, calculate_sla_credit]
 
-# 2) Attach the tool menu to the LLM (so it knows they exist)
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+# 2) Attach the tool menu to the LLM (Stage A $0.00 offline mock vs Stage B live .env)
+class _MockToolModel(GenericFakeChatModel):
+    def bind_tools(self, tools, **kwargs):
+        return self  # No-op for offline testing; scripted AIMessages already contain tool_calls
+
+def get_tool_llm():
+    if os.getenv("USE_MOCK") == "1" or not os.getenv("OPENAI_API_KEY"):
+        return _MockToolModel(
+            messages=iter([
+                AIMessage(content="", tool_calls=[{"name": "check_order_status", "args": {"order_id": "4419"}, "id": "call_1"}]),
+                AIMessage(content="", tool_calls=[{"name": "calculate_sla_credit", "args": {"delay_days": 4}, "id": "call_2"}]),
+                AIMessage(content="Order 4419 is delayed by 4 days; you qualify for a $40 USD SLA credit."),
+            ])
+        )
+    from langchain.chat_models import init_chat_model
+
+    return init_chat_model(os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), temperature=0)
+
+llm = get_tool_llm()
 llm_with_tools = llm.bind_tools(tools)
 
 
@@ -184,7 +203,7 @@ if __name__ == "__main__":
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. The Modern 2026 Shortcut: `create_agent` + Middleware}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. The Modern 2026 Shortcut:}$ `create_agent` $\large\color{#BF360C}\textsf{+ Middleware}$
 
 Notice how 90% of standard ReAct agents repeat that exact `agent -> tools_condition -> tools -> agent` wiring. In **LangChain 1.x / LangGraph 1.2+**, the legacy `langgraph.prebuilt.create_react_agent` helper was **deprecated** in favor of **`from langchain.agents import create_agent`**, which builds the same LangGraph runtime loop underneath while adding composable **Middleware** (call limits, retries, fallbacks, PII filters).
 
@@ -199,7 +218,7 @@ Notice how 90% of standard ReAct agents repeat that exact `agent -> tools_condit
 + from langchain.agents.middleware import ModelCallLimitMiddleware, ToolRetryMiddleware
 +
 + agent = create_agent(
-+     model="openai:gpt-4o-mini",
++     model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"),
 +     tools=tools,
 +     system_prompt="You are an order support investigator.",
 +     middleware=[
@@ -211,6 +230,7 @@ Notice how 90% of standard ReAct agents repeat that exact `agent -> tools_condit
 
 ```python
 # Complete runnable modern shortcut using create_agent + production middleware
+import os
 from langchain.agents import create_agent
 from langchain.agents.middleware import (
     ModelCallLimitMiddleware,
@@ -218,8 +238,10 @@ from langchain.agents.middleware import (
     ToolRetryMiddleware,
 )
 
+MODEL_ID = os.getenv("CHAT_MODEL", "openai:gpt-6-luna")
+
 production_agent = create_agent(
-    model="openai:gpt-4o-mini",
+    model=MODEL_ID,
     tools=[check_order_status, calculate_sla_credit],
     system_prompt="You are an order support investigator. Verify status before computing credit.",
     middleware=[
@@ -288,7 +310,7 @@ flowchart TB
 * **Key Features:**
   * Handles unpredictable, open-ended user requests with zero hard-coded step count.
   * Built in one line via `create_agent` or manually via `ToolNode` + `tools_condition`.
-* **Syntax:** `agent = create_agent(model="openai:gpt-4o-mini", tools=[...], middleware=[ModelCallLimitMiddleware(run_limit=8)])`
+* **Syntax:** `agent = create_agent(model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), tools=[...], middleware=[ModelCallLimitMiddleware(run_limit=8)])`
 * **✅ Use when:** General Q&A with database/API lookups, dynamic troubleshooting, or short-to-medium (1–8 step) interactive tasks.
 * **🚫 Avoid when $\rightarrow$ use Plan-and-Execute:** The request requires 10+ structured steps where a single ReAct model starts drifting or losing track of earlier sub-goals.
 * **⚠️ Gotcha:** Without a tight `ModelCallLimitMiddleware` or `recursion_limit`, a confused model can keep calling the same tool repeatedly.
@@ -300,9 +322,26 @@ flowchart TB
   * Enforces a mandatory `revision_count` ceiling so the critic cannot nitpick forever.
 * **Syntax (Complete Runnable Reflection Graph):**
   ```python
+  import os
   from typing import Literal, TypedDict
+  from langchain_core.language_models.fake_chat_models import FakeListChatModel
   from langchain_core.messages import HumanMessage, SystemMessage
   from langgraph.graph import END, START, StateGraph
+
+  # Standalone LLM init: Stage A ($0.00 offline mock) vs Stage B (live .env)
+  if os.getenv("USE_MOCK") == "1" or not os.getenv("OPENAI_API_KEY"):
+      ref_llm = FakeListChatModel(
+          responses=[
+              "We apologize for the delay and are looking into your order.",
+              "Mention a concrete 15-minute callback SLA.",
+              "We sincerely apologize for the delay. Our specialist will call you back within 15 minutes with a confirmed fix.",
+              "PASS",
+          ]
+      )
+  else:
+      from langchain.chat_models import init_chat_model
+
+      ref_llm = init_chat_model(os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), temperature=0)
 
   class ReflectionState(TypedDict):
       task: str
@@ -313,14 +352,14 @@ flowchart TB
 
   def generate_node(state: ReflectionState) -> dict:
       feedback = f"\nFix this critique: {state['critique']}" if state["critique"] else ""
-      reply = llm.invoke([
+      reply = ref_llm.invoke([
           SystemMessage(content="Write a clear 3-sentence customer SLA apology."),
           HumanMessage(content=f"Task: {state['task']}{feedback}"),
       ])
       return {"draft": reply.content, "revisions": state["revisions"] + 1}
 
   def critique_node(state: ReflectionState) -> dict:
-      check = llm.invoke([
+      check = ref_llm.invoke([
           SystemMessage(content="Reply PASS if polite and mentions a 15-min callback; else give 1-line fix."),
           HumanMessage(content=state["draft"]),
       ])
@@ -340,6 +379,11 @@ flowchart TB
   ref_builder.add_edge("generate", "critique")
   ref_builder.add_conditional_edges("critique", route_reflection)
   reflection_graph = ref_builder.compile()
+
+  out = reflection_graph.invoke(
+      {"task": "Order 4419 delayed 4 days", "draft": "", "critique": "", "approved": False, "revisions": 0}
+  )
+  print(f"Approved={out['approved']} (revisions={out['revisions']}):\n{out['draft']}")
   ```
 * **✅ Use when:** Quality outweighs latency and token cost — customer policies, Python/SQL code synthesis, legal summaries.
 * **🚫 Avoid when $\rightarrow$ use plain ReAct:** Simple factual lookups or latency-sensitive chat where multiplying LLM calls feels slow.
@@ -469,11 +513,11 @@ Right now, however, every cycle you just built suffers from **complete amnesia**
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Catastrophic Spend)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: LangGraph 1.2's `recursion_limit = 10,007` Default}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: LangGraph 1.2's}$ `recursion_limit = 10,007` $\color{#B71C1C}\textsf{Default}$
 > Older tutorials warn that LangGraph halts runaway loops at 25 steps. In **LangGraph 1.2.x**, the default `recursion_limit` jumped to **`10,007`**! A loop stuck repeating a broken search query will **not** fail fast — it will quietly burn thousands of model calls and hundreds of dollars before `GraphRecursionError` ever triggers. **Rule:** Always pass an explicit top-level `config={"recursion_limit": 15}` (on custom `StateGraph`s) **and** add `ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")` (on `create_agent`).
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: Putting `recursion_limit` Inside `config["configurable"]`}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: Putting}$ `recursion_limit` $\color{#B71C1C}\textsf{Inside}$ `config["configurable"]`
 > Passing `config={"configurable": {"recursion_limit": 10}}` throws **no error and no warning** — LangGraph silently ignores it and falls back to the `10,007` default! (The same trap hits `max_concurrency`.) **Rule:** Execution limits belong at the **top level** of `config`: `{"recursion_limit": 10}`, whereas session keys like `thread_id` (`Lesson 03`) go inside `"configurable"`.
 
 > [!WARNING]
@@ -492,7 +536,7 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware, ToolRetryMiddleware
 
 agent = create_agent(
-    model="openai:gpt-4o-mini",
+    model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"),
     tools=[my_tool],
     system_prompt="Be concise.",
     middleware=[
@@ -549,7 +593,7 @@ You are building two workflows:
 
 <br/>
 
-### $\color{#D32F2F}\blacktriangleright\space\color{#B71C1C}{\textsf{Answer 1 — The Hidden `recursion_limit` Placement Bug:}}$
+### $\color{#D32F2F}\blacktriangleright\space\color{#B71C1C}\textsf{Answer 1 — The Hidden}$ `recursion_limit` $\color{#B71C1C}\textsf{Placement Bug:}$
 1. **`recursion_limit` was nested inside `"configurable"` instead of top-level `config`!** LangGraph ignores unknown keys inside `"configurable"` without throwing an exception, silently falling back to LangGraph `1.2`'s default `recursion_limit` of **`10,007`**!
 2. **The Fix:** Put `recursion_limit` at the top level (`config={"recursion_limit": 6}`), **and** for `create_agent` add `ModelCallLimitMiddleware(run_limit=6, exit_behavior="end")` so hitting the cap finishes cleanly instead of crashing.
 

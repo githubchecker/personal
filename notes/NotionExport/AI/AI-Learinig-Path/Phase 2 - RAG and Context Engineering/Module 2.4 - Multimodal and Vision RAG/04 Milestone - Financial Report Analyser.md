@@ -188,7 +188,7 @@ def ingest_multimodal_pages(pdf_path: Path, vlm_describe_fn=None) -> list[dict]:
 
 
 # ==============================================================================
-# 3. WORKING PAGE RETRIEVER (FIXES ORIGINAL UNDEFINED `retrieve_top_page` BUG!)
+# 3. WORKING PAGE RETRIEVER (STAGE A TOKEN-OVERLAP STAND-IN)
 # ==============================================================================
 TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 

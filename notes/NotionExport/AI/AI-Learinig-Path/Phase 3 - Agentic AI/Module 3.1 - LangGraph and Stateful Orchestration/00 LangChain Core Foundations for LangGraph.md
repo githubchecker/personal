@@ -5,7 +5,16 @@
 [![Priority](https://img.shields.io/badge/Priority-BRIDGE%20FOUNDATION-00897B?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/Stack-LangChain%201.x%20%2B%20Core-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 0 of 6 (Bridge)** · [← Prev: Phase 2 Capstone](../../Phase%202%20-%20RAG%20and%20Context%20Engineering/Phase%202%20Capstone%20-%20Enterprise%20Document%20Intelligence%20Platform.md) · [Phase 3 Index](../README.md) · [Next: 01 LangGraph Fundamentals →](01%20LangGraph%20Fundamentals.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 0 of 7 (Bridge)** · [← Prev: Phase 2 Capstone](../../Phase%202%20-%20RAG%20and%20Context%20Engineering/Phase%202%20Capstone%20-%20Enterprise%20Document%20Intelligence%20Platform.md) · [Phase 3 Index](../README.md) · [Next: 01 LangGraph Fundamentals →](01%20LangGraph%20Fundamentals.md)
+
+> [!TIP]
+> ### $\color{#1B5E20}{\textsf{Minimum Prerequisites (If You Only Know Plain Python)}}$
+> Skip repeating fundamentals here — read these existing short lessons first (~2–3 hours total) if you have not covered Phases 0–1 yet:
+> * $\color{#0288D1}\blacktriangleright$ **AI Mental Models (`Phase 0.0`):** [0.0.7 Core Vocabulary and Inference](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.7%20Core%20Vocabulary%20and%20How%20Inference%20Works.md) · [0.0.10 Encoder vs Decoder](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.10%20Encoder%20vs%20Decoder%20-%20The%20Split%20That%20Powers%20RAG.md) · [0.0.11 Model Lifecycle](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.11%20The%20Model%20Lifecycle%20and%20Adaptation%20Ladder.md) · [0.0.12 Model Selection](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.12%20The%20AI%20Landscape%20-%20Unified%20Model%20Selection%20Guide.md)
+> * $\color{#0288D1}\blacktriangleright$ **Python Prerequisites (`Phase 0.1`):** [22 Type Hints and Pydantic](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/22%20Type%20Hints%20and%20Pydantic.md) (`BaseModel`, `Field`, `Literal`, `TypedDict`, `Annotated`) · [23 Concurrency](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/23%20Concurrency.md) (`async def`, `await`)
+> * $\color{#0288D1}\blacktriangleright$ **Core AI Constructs (`Phase 0.3`):** [0.3.1 Tokenomics](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.1%20Tokenomics.md) · [0.3.2 Embedding Vectors](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.2%20Embedding%20Vectors.md) · [0.3.3 LLM API Fundamentals](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.3%20LLM%20API%20Fundamentals.md)
+> * $\color{#757575}\blacktriangleright$ **Optional Deep Context (`Phase 1`):** [1.2.01 OpenAI SDK](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.2%20-%20LLM%20APIs%20and%20Multi-Provider/01%20OpenAI%20SDK%20-%20Chat%20Completions%20and%20Responses.md) · [1.3.01 Structured Outputs](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.3%20-%20Programmatic%20Prompting/01%20Structured%20Outputs%20with%20Pydantic%20and%20Instructor.md)
+> * $\color{#2E7D32}\bullet$ **No Paid API Key Needed in Module 3.1:** Every LangGraph lesson ahead starts with pure Python or a `$0.00` offline mock mode (`FakeListChatModel` / `GenericFakeChatModel`) before optional live `.env` cloud calls.
 
 ---
 
@@ -164,7 +173,8 @@ print(tag.priority, "|", tag.department)
 ```
 
 * **`init_chat_model("provider:model")` (`🟢 Core Default`):** Cleanest way to stay model-agnostic via `.env` (`"openai:..."`, `"anthropic:..."`, `"ollama:..."`).
-* **`ChatOpenAI(model=...)` (`🟡 Occasional`):** Direct provider class (`from langchain_openai import ChatOpenAI`) — you will also see it in `Lessons 01–04` when provider-specific options are passed.
+* **`ChatOpenAI(model=...)` (`🟡 Occasional`):** Direct provider class (`from langchain_openai import ChatOpenAI`) when passing OpenAI-specific options.
+* **Offline `$0.00` Testing (`FakeListChatModel` / `GenericFakeChatModel`):** Built into `langchain_core.language_models.fake_chat_models` — used throughout Module 3.1's Stage A mock examples so you can run every graph with zero API key or cost!
 
 ---
 
@@ -277,15 +287,15 @@ You now recognize every building block that Lessons `01`–`06` immediately use:
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Broken Output)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Using `str(ai_message)` Instead of `ai_message.content`}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: Using}$ `str(ai_message)` $\color{#B71C1C}\textsf{Instead of}$ `ai_message.content`
 > Passing `str(llm.invoke("Hi"))` into downstream strings or databases throws **zero error** — yet saves `"content='Hello!' additional_kwargs={...}"` instead of `"Hello!"`! Always extract `.content` (or end LCEL chains with `StrOutputParser()`).
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: Expecting `trim_messages` to Shrink Saved Checkpoints}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: Expecting}$ `trim_messages` $\color{#B71C1C}\textsf{to Shrink Saved Checkpoints}$
 > `trim_messages(...)` returns a **temporary shortened copy** for one LLM call — it does **not** shrink the history stored inside Postgres! Use `SummarizationMiddleware` or `RemoveMessage` when saved state itself needs compacting.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Blocking `async def` Endpoints With Sync `.invoke()`}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Blocking}$ `async def` $\color{#D84315}\textsf{Endpoints With Sync}$ `.invoke()`
 > Calling synchronous `llm.invoke(...)` inside an `async def` FastAPI route or async LangGraph node works in single-user tests, then silently stalls the entire server for concurrent users! Always use **`await .ainvoke(...)`** and **`async for ... in .astream(...)`** inside async backends.
 
 ---

@@ -80,7 +80,7 @@ flowchart TB
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Two Ways to Add HITL in 2026 (`create_agent` Middleware vs. Custom `interrupt()`)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Two Ways to Add HITL in 2026 (}$`create_agent` $\large\color{#BF360C}\textsf{Middleware vs. Custom}$ `interrupt()`$\large\color{#BF360C}\textsf{)}$
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Choosing Your HITL Integration}}$
@@ -89,6 +89,7 @@ flowchart TB
 
 #### Option A: `HumanInTheLoopMiddleware` (Fastest Inside `create_agent`)
 ```python
+import os
 from langchain.agents import create_agent
 from langchain.agents.middleware import HumanInTheLoopMiddleware
 from langchain_core.tools import tool
@@ -106,7 +107,7 @@ def send_external_refund(order_id: str, amount_usd: float) -> str:
     return f"Transferred ${amount_usd} refund for {order_id}."
 
 agent = create_agent(
-    model="openai:gpt-4o-mini",
+    model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"),
     tools=[search_customer_history, send_external_refund],
     middleware=[
         HumanInTheLoopMiddleware(
@@ -135,7 +136,7 @@ if "__interrupt__" in paused:
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Production `StateGraph` HITL: Threshold Triggers, Webhooks and Audit Log}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Production}$ `StateGraph` $\large\color{#BF360C}\textsf{HITL: Threshold Triggers, Webhooks and Audit Log}$
 
 When you need **dollar thresholds**, **confidence triggers**, **custom audit logging**, and **asynchronous HTTP webhooks**, wire `interrupt()` explicitly inside a `StateGraph`!
 
@@ -311,7 +312,7 @@ if __name__ == "__main__":
 * $\color{#D84315}\blacktriangleright$ **`durability="sync"` (`Module 3.1.03`):** Always flush pause checkpoints with `"sync"` durability so a fast pod restart right after sending the Slack notification never loses the paused thread!
 
 > [!NOTE]
-> ### $\color{#0D47A1}{\textsf{Under the Hood: How `interrupt()` Works Without Blocking Threads}}$
+> ### $\color{#0D47A1}\textsf{Under the Hood: How}$ `interrupt()` $\color{#0D47A1}\textsf{Works Without Blocking Threads}$
 > Inside LangGraph, calling `interrupt(payload)` raises an internal Python control-flow signal (`GraphInterrupt`) carrying your JSON payload. LangGraph's Pregel engine intercepts `GraphInterrupt`, writes the current checkpoint row to Postgres with `next = ("approval_gate",)`, attaches your payload to `result["__interrupt__"]`, and returns control cleanly! When `Command(resume=val)` arrives later on that same `thread_id`, LangGraph restores the saved state and re-runs `approval_gate` from line 1 — except this time `interrupt(...)` immediately returns `val` instead of raising `GraphInterrupt`!
 
 ---
@@ -362,11 +363,11 @@ In interviews, emphasize **risk-tiered escalation triggers** over *"we put human
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Catastrophic Impact)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Pre-`interrupt()` Side Effects Executing Twice on Resume}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: Pre-}$`interrupt()` $\color{#B71C1C}\textsf{Side Effects Executing Twice on Resume}$
 > Because LangGraph re-runs the interrupted node **from line 1** when `Command(resume=...)` executes, any API call, DB insert, email send, or Slack ping written *before* `interrupt()` inside the same node fires **twice** with zero errors! **Fix:** Keep everything before `interrupt()` strictly read-only, and move all mutating side effects into a dedicated downstream node *after* `interrupt()` returns!
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: Swallowing `GraphInterrupt` Inside `try / except Exception:`}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: Swallowing}$ `GraphInterrupt` $\color{#B71C1C}\textsf{Inside}$ `try / except Exception:`
 > Calling `interrupt()` inside a broad `try: ... except Exception as e:` block catches `GraphInterrupt` silently as an error! The pause checkpoint fails to trigger cleanly and the node executes your fallback `except` branch instead. **Rule:** Never wrap `interrupt()` inside `except Exception:` (or explicitly re-raise `GraphInterrupt`!).
 
 > [!WARNING]
@@ -435,7 +436,7 @@ Your CFO wants to approve vendor payouts over `$1,000` via Slack even if they do
 
 <br/>
 
-### $\color{#D32F2F}\blacktriangleright\space\color{#B71C1C}{\textsf{Answer 1 — Two Critical `interrupt()` Bugs Caught:}}$
+### $\color{#D32F2F}\blacktriangleright\space\color{#B71C1C}\textsf{Answer 1 — Two Critical}$ `interrupt()` $\color{#B71C1C}\textsf{Bugs Caught:}$
 1. **`try / except Exception:` Swallows `GraphInterrupt`:** `interrupt()` works by raising an internal `GraphInterrupt` exception for LangGraph's engine to catch! Wrapping it inside `except Exception:` catches the pause signal silently and prevents the graph from suspending cleanly!
 2. **Pre-`interrupt()` Node Replay (`log_payment_initiated_in_billing_db`):** When `Command(resume=True)` arrives later, LangGraph re-runs `pay_vendor_node` from **line 1**, executing `log_payment_initiated_in_billing_db()` a **second time**! **Fix:** Remove `try/except Exception:` around `interrupt()`, keep the gate node strictly read-only, and execute `log_payment_initiated` + `wire_funds` in a separate downstream `execute_payment` node *after* `interrupt()` returns!
 

@@ -10,7 +10,7 @@
 ---
 
 > [!NOTE]
-> ### 📖 $\color{#0D47A1}{\textsf{Scope Badge: `[OPTIONAL — Mandatory Architect Awareness + 2–3 Hr Quickstart]`}}$
+> ### 📖 $\color{#0D47A1}\textsf{Scope Badge:}$ `[OPTIONAL — Mandatory Architect Awareness + 2–3 Hr Quickstart]`
 > Per the Road Map, **knowing what n8n is, when it beats LangGraph, and how to connect it securely to a Python FastAPI backend via webhooks is mandatory architect awareness**. Fast Track learners should read this lesson carefully and spend **2–3 hours** connecting a quick local n8n container to one FastAPI webhook — then move directly into **Phase 4 (LLMOps & Production)**!
 
 ---

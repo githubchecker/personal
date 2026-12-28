@@ -14,10 +14,11 @@
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
 * $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** At the end of Phase 1, you built a fast, streaming, JSON-validated AI API gateway. Now ask that gateway a simple business question: *"How many vacation days do new hires get under our 2026 Employee Handbook?"* It has **never seen your company's private handbook**. Because a language model's knowledge is frozen at its **training cutoff date**, it will either refuse to answer or — much worse — invent a confident, completely wrong policy (a **hallucination**). And you cannot retrain a massive AI model every time HR edits a PDF.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
-  * **Module 0.0 (Conceptual Foundations):** Encoder models turn text into meaning-vectors; Decoder models generate answers; model weights stay frozen during RAG.
-  * **Module 0.3 (Core AI Constructs):** Token counting, embedding vectors, and cosine similarity (measuring how close two meanings are).
-  * **Modules 1.2 and 1.3 (API Integration and Prompting):** Async API calls (`AsyncOpenAI`), XML prompt boundaries (`<user_doc>`) for injection safety, and the **Lost-in-the-Middle** problem in long prompts.
+* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on (Minimum Prerequisites — Click If You Only Know Python):}}$**
+  * **Conceptual (`Phase 0.0`):** [0.0.7 Core Vocabulary and Inference](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.7%20Core%20Vocabulary%20and%20How%20Inference%20Works.md) · [0.0.10 Encoder vs Decoder](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.10%20Encoder%20vs%20Decoder%20-%20The%20Split%20That%20Powers%20RAG.md) (Encoders create meaning-vectors; Decoders generate answers; weights stay frozen during RAG).
+  * **Python (`Phase 0.1`):** [22 Type Hints and Pydantic](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/22%20Type%20Hints%20and%20Pydantic.md) · [23 Concurrency](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/23%20Concurrency.md) (`async def`, `await`).
+  * **Core AI Constructs (`Phase 0.3`):** [0.3.1 Tokenomics](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.1%20Tokenomics.md) · [0.3.2 Embedding Vectors](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.2%20Embedding%20Vectors.md) · [0.3.3 LLM API Fundamentals](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.3%20LLM%20API%20Fundamentals.md).
+  * **APIs and Prompting (`Phase 1`):** [1.2.01 OpenAI SDK](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.2%20-%20LLM%20APIs%20and%20Multi-Provider/01%20OpenAI%20SDK%20-%20Chat%20Completions%20and%20Responses.md) (`AsyncOpenAI`) · [1.3.02 Prompt Templates](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.3%20-%20Programmatic%20Prompting/02%20Prompt%20Templates%20and%20Versioning.md) (XML `<user_doc>` boundaries) · [1.3.04 Context-Window Engineering](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.3%20-%20Programmatic%20Prompting/04%20Context-Window%20Engineering.md) (Lost-in-the-Middle).
 * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Every single lesson in Phase 2 is one deep-dive box inside the pipeline you learn today — **Document Ingestion** (Lesson 02), **Chunking** (Lesson 03), **Embedding Selection** (Lesson 04), **Retrieval Evaluation** (Lesson 05), **Vector Databases** (Module 2.2), **Hybrid Search and Reranking** (Module 2.3), and **Vision RAG** (Module 2.4).
 * $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **RAG (Retrieval-Augmented Generation)** appears in **~85–90% of AI Engineer and AI Architect job descriptions**. "Build a RAG system over our company documents" is the #1 first project teams ship in production. Master this clean two-phase mental model now, and every advanced retrieval technique you meet later snaps effortlessly into place.
 
@@ -306,11 +307,15 @@ if __name__ == "__main__":
 > * **Raise `k` (e.g., `8–10`) ONLY** when questions genuinely require combining facts spread across multiple sections — and pair it with a reranker (Module 2.3) so top slots stay sharp.
 > * **Never stuff `k = 20+` blindly:** More chunks dilute the signal, burn money on every call, and trigger **Lost-in-the-Middle** (Module 1.3), where the LLM overlooks facts buried in the center of a bloated prompt.
 
+> [!TIP]
+> ### $\color{#1B5E20}{\textsf{Quick Bridge for Multi-Turn Chat (Query Rewriting)}}$
+> Phase 2 examples run **single-turn** questions. In multi-turn chat (`Phase 3`), when a user asks *"What about managers?"* after *"How many vacation days do new hires get?"*, run a tiny LLM step first to rewrite *"What about managers?"* → *"How many vacation days do managers get?"* **before** embedding and searching!
+
 ---
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Under the Hood: Why Does RAG Work Without Touching Weights?}}$
-> Two separate transformer families cooperate here (connecting straight back to **Module 0.0.3**):
+> Two separate transformer families cooperate here (connecting straight back to **Module `0.0.10`**):
 > 1. **The Encoder (Embedding Model)** maps every passage into a high-dimensional coordinate space where *similar meanings land in the same neighborhood*. That is why *"vacation days"* finds *"annual leave"* with zero shared keywords. Most modern embeddings are scaled to length `1.0` (**normalized**), which makes cosine similarity mathematically identical to a fast dot product.
 > 2. **The Decoder (Chat LLM)** never *learns* your documents permanently. Your retrieved chunks live only in its **in-context working memory** for that single API call. That is why deleting an outdated PDF from your vector store removes it from the AI's answers **instantly** — zero retraining required.
 

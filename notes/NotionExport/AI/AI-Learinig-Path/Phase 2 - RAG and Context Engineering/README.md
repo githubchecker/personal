@@ -95,7 +95,7 @@ flowchart TB
 
 | $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Deliverable}}$ | $\color{#00695C}\textsf{\textbf{Track}}$ | $\color{#1B5E20}\textsf{\textbf{What It Ships}}$ |
 | :---: | :--- | :---: | :--- |
-| **22** | [Phase 2 Capstone — Enterprise Document Intelligence Platform](Phase%202%20Capstone%20-%20Enterprise%20Document%20Intelligence%20Platform.md) | `🟢 PORTFOLIO 1` | Dual-mode (`MOCK_MODE=true` + Live Azure) FastAPI SSE gateway, `pgvector` HNSW + `tsvector` SQL RRF, Cohere v5.0 rerank fallback, Vision routing, `pytest` CI, Docker & Azure Container Apps blueprint! |
+| **22** | [Phase 2 Capstone — Enterprise Document Intelligence Platform](Phase%202%20Capstone%20-%20Enterprise%20Document%20Intelligence%20Platform.md) | `🟢 PORTFOLIO 1` | Dual-mode (`MOCK_MODE=true` + Live Azure) FastAPI SSE gateway, `pgvector` HNSW + `tsvector` SQL RRF, Cohere v5.0 rerank fallback, Vision routing, `pytest` CI, Docker & Azure Container Apps blueprint! *(22 lessons + this README = 23 files total.)* |
 
 ---
 

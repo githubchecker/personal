@@ -242,6 +242,8 @@ async def analyze_chart_image(image_path: str) -> str:
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.6 Tool Use With Anthropic (Function Calling Equivalent)}}$ (`🟢 Core`)
 
+> **First time seeing tool calling?** Read [06 Tool and Function Calling](06%20Tool%20and%20Function%20Calling.md) first for the gentle glass-room analogy and handshake loop, then return here for Anthropic's `input_schema` / `tool_result` dialect!
+
 Anthropic follows the exact same tool-calling handshake as OpenAI (`06 Tool Calling`): your code defines schemas using **`input_schema`**, Claude responds with **`stop_reason == "tool_use"`** and a `ToolUseBlock`, **your Python code runs the function**, and you send back a **`tool_result`** block:
 
 ```python

@@ -103,6 +103,25 @@ flowchart LR
 
 ---
 
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.1b 12-Line Hello World (}}$ `:memory:` $\color{#BF360C}{\textsf{— Feel Points, Search and Filter First)}}$
+
+Before diving into `INT8` quantization and multi-tenant HNSW indexes below, feel Qdrant in 12 lines with **no Docker server**:
+```python
+from qdrant_client import QdrantClient, models
+
+qc = QdrantClient(":memory:")
+qc.create_collection("demo", vectors_config=models.VectorParams(size=3, distance=models.Distance.COSINE))
+qc.upsert("demo", points=[
+    models.PointStruct(id=1, vector=[1.0, 0.0, 0.0], payload={"dept": "HR", "text": "Annual leave is 20 days."}),
+    models.PointStruct(id=2, vector=[0.0, 1.0, 0.0], payload={"dept": "IT", "text": "Reset VPN via SSO."}),
+])
+hits = qc.query_points("demo", query=[0.9, 0.1, 0.0], limit=1,
+                       query_filter=models.Filter(must=[models.FieldCondition(key="dept", match=models.MatchValue(value="HR"))]))
+print(hits.points[0].payload["text"])   # -> Annual leave is 20 days.
+```
+
+---
+
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2.2 Complete Production Async Pattern (Quantization + Tenant Index +}}$ `query_points` $\color{#BF360C}{\textsf{)}}$
 
 Every snippet below works **both** against a production Qdrant server (`http://localhost:6333` or Qdrant Cloud on Azure Marketplace) **and** in-process for local tests using `AsyncQdrantClient(":memory:")`:

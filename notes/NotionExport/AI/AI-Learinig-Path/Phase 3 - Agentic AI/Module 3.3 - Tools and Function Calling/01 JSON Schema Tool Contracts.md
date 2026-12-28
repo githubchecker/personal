@@ -255,7 +255,7 @@ def run_contract_loop(user_question: str) -> str:
 
     for _turn in range(5):
         response = client.chat.completions.create(
-            model="gpt-4o-mini",
+            model="gpt-6-luna",         # Prefer os.getenv("CHAT_MODEL_NAME", "gpt-6-luna") in prod
             messages=messages,
             tools=TOOLS,
             parallel_tool_calls=True,   # Set False if tools must NEVER run simultaneously in 1 turn!
@@ -293,7 +293,7 @@ if __name__ == "__main__":
 ```
 
 > [!NOTE]
-> ### $\color{#0D47A1}{\textsf{Under the Hood: Constrained Decoding (`strict: True`)}}$
+> ### $\color{#0D47A1}\textsf{Under the Hood: Constrained Decoding (}$`strict: True`$\color{#0D47A1}\textsf{)}$
 > Without `strict: True`, the model generates tool argument tokens using normal probability sampling — so an occasional `"amount": "two hundred"` slips out. When you set **`strict: True`**, the inference server compiles your JSON Schema into a **context-free grammar mask** during token generation: at every single character position, tokens that would violate `enum`, `required`, or `additionalProperties: False` have their probability mathematically forced to zero!
 
 ---
@@ -353,7 +353,7 @@ Every framework (`LangGraph`, `CrewAI`, `MAF`, `OpenAI Agents SDK`, and `MCP`) u
 > Suppose a shipping tool fails to retrieve the ETA from an upstream service and returns a bare string `"Order 4419 found, cost $240"`. Seeing nothing about ETA, a helpful LLM will often **confidently invent an ETA** (*"Expected tomorrow by 5 PM"*)! **Fix:** Return explicit structured fields noting what failed (`"missing_fields": ["delivery_eta"], "instruction": "Do NOT guess"`).
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Unsanitized `enum` Gaps Letting Ambiguity Slip Through}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Unsanitized}$ `enum` $\color{#D84315}\textsf{Gaps Letting Ambiguity Slip Through}$
 > Leaving `status` as a bare `"string"` instead of `enum` lets the model pass `"canceled"` (US spelling) when your SQL query checks `"CANCELLED"` (uppercase), silently returning `0` matching rows!
 
 ---
@@ -384,7 +384,7 @@ Every framework (`LangGraph`, `CrewAI`, `MAF`, `OpenAI Agents SDK`, and `MCP`) u
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (Debugging a Broken `strict: True` Schema + Parallel Loop)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 1 (Debugging a Broken}$ `strict: True` $\color{#D32F2F}\textsf{Schema + Parallel Loop)}$
 An engineer enables `"strict": True` on this tool contract and deploys a parallel execution loop:
 ```python
 schema = {

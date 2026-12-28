@@ -103,6 +103,18 @@ Watch `k = 60` work its magic on **4 real chunks** — pay special attention to 
 
 **Look at `Doc D`!** Neither Dense (`#9`) nor BM25 (`#8`) put `Doc D` in their individual top-5 — **yet because BOTH retrievers agreed it was relevant, RRF lifted `Doc D` straight into Rank #3 ahead of single-list `Doc C`!** That single row proves why you **must retrieve wide (`top-50`) before fusing**: if you had retrieved only `top-5` from each branch, `Doc D` would have been silently discarded before RRF ever saw it!
 
+```mermaid
+flowchart LR
+    D["🧭 <b>Dense Top-50</b><br/><code>#1 DocA · #2 DocB · #3 DocC ... #9 DocD</code>"]:::bBlue --> RRF["⚖️ <b>RRF Fusion (k = 60)</b><br/><code>sum(1 / (60 + rank))</code>"]:::bPurp
+    K["🔤 <b>BM25 Top-50</b><br/><code>#1 DocB · #2 DocA ... #8 DocD (no DocC)</code>"]:::bAmb --> RRF
+    RRF --> OUT["🏆 <b>Fused Top-4</b><br/><code>#1 DocA (0.0325) · #2 DocB (0.0325)<br/>#3 DocD (0.0292 ⬆️) · #4 DocC (0.0159)</code>"]:::bGreen
+
+    classDef bBlue fill:#E1F5FE,stroke:#0288D1,stroke-width:2px,color:#01579B
+    classDef bAmb fill:#FFF3E0,stroke:#D84315,stroke-width:2px,color:#BF360C
+    classDef bPurp fill:#EDE7F6,stroke:#512DA8,stroke-width:2px,color:#311B92
+    classDef bGreen fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+```
+
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
 > * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Enterprise Use):** Wide parallel retrieval (`top-50` dense + `top-50` BM25) over **one shared canonical `chunk_id`**, pure-Python or SQL **RRF (`k = 60`)**, or **Azure AI Search native Hybrid + Semantic Ranker**.

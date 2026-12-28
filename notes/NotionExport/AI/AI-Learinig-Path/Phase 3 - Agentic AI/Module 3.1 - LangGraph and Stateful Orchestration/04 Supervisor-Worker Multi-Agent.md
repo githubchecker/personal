@@ -5,7 +5,7 @@
 [![Priority](https://img.shields.io/badge/Priority-MUST%20KNOW%20(65%25%20JD)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/LangGraph-v1.2%2B%20Multi--Agent-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 4 of 6** · [← Prev: 03 Memory and Persistence](03%20Memory%20and%20Persistence.md) · [Phase 3 Index](../README.md) · [Next: 05 Advanced LangGraph Patterns →](05%20Advanced%20LangGraph%20Patterns.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 4 of 7** · [← Prev: 03 Memory and Persistence](03%20Memory%20and%20Persistence.md) · [Phase 3 Index](../README.md) · [Next: 05 Advanced LangGraph Patterns →](05%20Advanced%20LangGraph%20Patterns.md)
 
 ---
 
@@ -92,7 +92,7 @@ flowchart TB
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Migration Alert: Replacing `langgraph-supervisor` in 2026}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Migration Alert: Replacing}$ `langgraph-supervisor` $\large\color{#BF360C}\textsf{in 2026}$
 
 Many 2024–2025 tutorials import `from langgraph_supervisor import create_supervisor`. In **late 2026**, `langgraph-supervisor` is **unmaintained / archived**. LangGraph `1.2+` and LangChain `1.x` replaced it with two much cleaner, non-magical approaches depending on how much visibility you need:
 
@@ -106,7 +106,7 @@ Many 2024–2025 tutorials import `from langgraph_supervisor import create_super
 + def ask_sql_analyst(question: str) -> str:
 +     """Query revenue and order tables."""
 +     return sql_subagent.invoke({"messages": [{"role": "user", "content": question}]})["messages"][-1].content
-+ supervisor = create_agent(model="openai:gpt-4o", tools=[ask_sql_analyst, ask_doc_researcher])
++ supervisor = create_agent(model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), tools=[ask_sql_analyst, ask_doc_researcher])
 
 + ✅ OPTION 2 (Explicit Graph Control): `StateGraph` + `Command(goto=..., update=...)`
 + def supervisor(state: MessagesState) -> Command[Literal["sql_agent", "doc_agent", "__end__"]]:
@@ -115,23 +115,47 @@ Many 2024–2025 tutorials import `from langgraph_supervisor import create_super
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Deep Dive: Explicit `Command` Supervisor-Worker Graph}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Deep Dive: Explicit}$ `Command` $\large\color{#BF360C}\textsf{Supervisor-Worker Graph}$
 
 Why learn the explicit **`Command`** pattern thoroughly? Because unlike Subagents-as-Tools, **every worker's internal step is directly persisted and inspectable inside your graph checkpoints**, making `get_state(subgraphs=True)` and downstream human approvals (`Module 3.5`) work seamlessly.
 
 Notice what `Command` replaces: in `Lesson 01`, a node returned a `dict` update, and a separate router function picked the next node. With **`Command`**, one node returns **both** the state update and the next destination in one atomic statement!
 
+#### 14-Line Pure-Python Starter (`Command(goto=..., update=...)` — `$0.00`, Zero LLM)
+Feel `Command` routing once before reading the full multi-agent team below:
 ```python
-# pip install langgraph langchain-openai langchain-core pydantic
+from typing import Literal, TypedDict
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command
+
+class Note(TypedDict):
+    text: str
+
+def router_node(state: Note) -> Command[Literal["done_node"]]:
+    return Command(goto="done_node", update={"text": state["text"] + " -> routed!"})
+
+b = StateGraph(Note)
+b.add_node("router", router_node)
+b.add_node("done_node", lambda s: {"text": s["text"] + " -> finished!"})
+b.add_edge(START, "router"); b.add_edge("done_node", END)
+print(b.compile().invoke({"text": "start"})["text"])  # start -> routed! -> finished!
+```
+
+```python
+# Stage A (offline $0.00): pip install langgraph langchain langchain-core pydantic
+# Stage B (live cloud):    pip install langgraph "langchain[openai]" pydantic
+import os
 from typing import Literal
 
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.types import Command
 from pydantic import BaseModel, Field
+
+MODEL_ID = os.getenv("CHAT_MODEL", "openai:gpt-6-luna")
+IS_MOCK = os.getenv("USE_MOCK") == "1" or not os.getenv("OPENAI_API_KEY")
 
 
 # --- 1) Define Specialist Worker Tools & Subagents ---
@@ -147,17 +171,20 @@ def search_policy_docs(query: str) -> str:
     return "Policy §4.2: Delays over 3 days qualify for an automatic $40 voucher."
 
 
-# Each worker is a lean create_agent with ONLY its own domain tools!
-sql_worker = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[run_readonly_sql],
-    system_prompt="You are a concise SQL Analyst. Answer strictly using SQL results.",
-)
-doc_worker = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[search_policy_docs],
-    system_prompt="You are a Policy Researcher. Cite exact policy section numbers.",
-)
+# Each worker is a lean create_agent with ONLY its own domain tools (Stage B live)!
+if not IS_MOCK:
+    from langchain.chat_models import init_chat_model
+
+    sql_worker = create_agent(
+        model=MODEL_ID,
+        tools=[run_readonly_sql],
+        system_prompt="You are a concise SQL Analyst. Answer strictly using SQL results.",
+    )
+    doc_worker = create_agent(
+        model=MODEL_ID,
+        tools=[search_policy_docs],
+        system_prompt="You are a Policy Researcher. Cite exact policy section numbers.",
+    )
 
 
 # --- 2) Structured Routing Decision for the Supervisor ---
@@ -170,7 +197,19 @@ class RouteDecision(BaseModel):
     )
 
 
-router_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).with_structured_output(RouteDecision)
+if IS_MOCK:
+    print("Running Stage A: $0.00 Offline Mock Supervisor (set OPENAI_API_KEY for live mode)")
+    _mock_steps = iter([
+        RouteDecision(next_worker="sql_agent", instruction_or_answer="Check order 4419 delay days."),
+        RouteDecision(next_worker="doc_agent", instruction_or_answer="Check SLA voucher policy for 4-day delay."),
+        RouteDecision(next_worker="FINISH", instruction_or_answer="Order #4419 is delayed 4 days; Policy §4.2 grants a $40 voucher."),
+    ])
+    class _MockRouter:
+        def invoke(self, _messages):
+            return next(_mock_steps)
+    router_llm = _MockRouter()
+else:
+    router_llm = init_chat_model(MODEL_ID, temperature=0).with_structured_output(RouteDecision)
 
 
 # --- 3) Supervisor State (tracks hop_count so routing can never ping-pong forever!) ---
@@ -211,11 +250,16 @@ def supervisor_node(state: TeamState) -> Command[Literal["sql_agent", "doc_agent
     )
 
 
-# --- 4) Worker Nodes: Invoke Specialist, Distill Answer, Return to Supervisor ---
+# --- 4) Worker Nodes: Wrap Task as HumanMessage, Distill Answer, Return to Supervisor ---
 def call_sql_agent(state: TeamState) -> Command[Literal["supervisor"]]:
-    # Give worker only the latest relevant instruction (keeps worker context clean!)
-    sub_result = sql_worker.invoke({"messages": state["messages"][-1:]})
-    distilled = sub_result["messages"][-1].content
+    # CRITICAL: Wrap the supervisor's AIMessage text in a HumanMessage!
+    # Anthropic/Gemini reject AIMessage-only inputs with zero HumanMessage.
+    task_msg = HumanMessage(content=state["messages"][-1].content)
+    if IS_MOCK:
+        distilled = run_readonly_sql.invoke({"question_hint": task_msg.content})
+    else:
+        sub_result = sql_worker.invoke({"messages": [task_msg]})
+        distilled = sub_result["messages"][-1].content
     return Command(
         goto="supervisor",
         update={"messages": [AIMessage(content=f"[SQL Analyst] {distilled}")]},
@@ -223,8 +267,12 @@ def call_sql_agent(state: TeamState) -> Command[Literal["supervisor"]]:
 
 
 def call_doc_agent(state: TeamState) -> Command[Literal["supervisor"]]:
-    sub_result = doc_worker.invoke({"messages": state["messages"][-1:]})
-    distilled = sub_result["messages"][-1].content
+    task_msg = HumanMessage(content=state["messages"][-1].content)
+    if IS_MOCK:
+        distilled = search_policy_docs.invoke({"query": task_msg.content})
+    else:
+        sub_result = doc_worker.invoke({"messages": [task_msg]})
+        distilled = sub_result["messages"][-1].content
     return Command(
         goto="supervisor",
         update={"messages": [AIMessage(content=f"[Policy Researcher] {distilled}")]},
@@ -252,13 +300,13 @@ if __name__ == "__main__":
 #### Line-by-Line Walkthrough (What Makes This Production-Clean)
 * $\color{#D84315}\blacktriangleright$ **`RouteDecision` with `with_structured_output` (Lines 36–44):** Instead of fragile string parsing (`"send to sql"`), the Supervisor LLM returns a strict Pydantic schema (`"sql_agent"`, `"doc_agent"`, or `"FINISH"`).
 * $\color{#D84315}\blacktriangleright$ **`Command[Literal[...]]` Return Type Hint (Line 50):** Tells LangGraph every legal target node at compile time so `draw_mermaid()` draws accurate arrows even without `add_conditional_edges()`.
-* $\color{#D84315}\blacktriangleright$ **State Isolation (`state["messages"][-1:]` on Line 78):** Instead of feeding 15 messy turns into `sql_worker`, each worker receives only the focused task instruction and hands back **one distilled summary**, preventing context bloat!
+* $\color{#D84315}\blacktriangleright$ **State Isolation & `HumanMessage` Wrapping (`HumanMessage(content=state["messages"][-1].content)`):** Instead of feeding 15 messy turns (or a bare `AIMessage`, which Anthropic/Gemini reject!) into `sql_worker`, each worker receives the latest instruction as a fresh `HumanMessage` and hands back **one distilled summary**, preventing context bloat and cross-provider errors!
 * $\color{#D84315}\blacktriangleright$ **Explicit `hop_count >= 6` Guard (Line 52):** Guarantees the Supervisor exits cleanly instead of ping-ponging between workers indefinitely.
 * $\color{#D84315}\blacktriangleright$ **When Workers Are Direct Subgraphs:** If you add a compiled `StateGraph` directly as a node (instead of wrapping `.invoke()` inside a function), a worker returning to its parent writes `Command(goto="supervisor", update={...}, graph=Command.PARENT)` — see `Lesson 05` for full Subgraph checkpointer rules!
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Parallel Map-Reduce Fan-Out with `Send()` and an Aggregation Node}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. Parallel Map-Reduce Fan-Out with}$ `Send()` $\large\color{#BF360C}\textsf{and an Aggregation Node}$
 
 What if you need to run the **same** worker **simultaneously** across an unknown number of items (say 15 support tickets or 20 PDF pages), then combine them? You do not hard-code 20 edges — you use **`Send(node_name, payload)`**!
 
@@ -452,11 +500,11 @@ In architect interviews, nobody gets hired just for quoting code syntax — they
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Broken Production)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: `Send()` Rate-Limit Storms (Missing `max_concurrency`)}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1:}$ `Send()` $\color{#B71C1C}\textsf{Rate-Limit Storms (Missing}$ `max_concurrency`$\color{#B71C1C}\textsf{)}$
 > Returning 100 `Send()` tasks fires **100 simultaneous LLM calls in the exact same millisecond**, slamming straight into provider `429 RateLimitError` throttling and failing the batch! Even worse, nesting `max_concurrency` inside `config["configurable"]` is **silently ignored**. **Fix:** Always pass `config={"max_concurrency": 5}` at the **top level** of `config`, and wrap worker API calls in retry/error recovery (`Lesson 02`).
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: Subagent-as-Tool `get_state(subgraphs=True)` Blindspot}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: Subagent-as-Tool}$ `get_state(subgraphs=True)` $\color{#B71C1C}\textsf{Blindspot}$
 > Wrapping a compiled LangGraph agent inside a `@tool` looks concise, yet silently hides every intermediate child checkpoint from LangGraph's `get_state(cfg, subgraphs=True)` inspection and breaks parent-child `interrupt()` propagation! **Fix:** Whenever child-step observability or HITL inside a worker is required, wire the worker directly as a subgraph/node using `Command` instead of hiding it inside `@tool`.
 
 > [!WARNING]
@@ -512,7 +560,7 @@ def fan_out(state: MRState) -> list[Send]:
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (`Command` vs `Send` Architecture)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 1 (}$`Command` $\color{#D32F2F}\textsf{vs}$ `Send` $\color{#D32F2F}\textsf{Architecture)}$
 You are designing an Automated Compliance Auditor. First, a coordinator decides whether an incoming query needs the **Finance Auditor**, the **Legal Auditor**, or both sequentially. Inside the Legal Auditor, it must simultaneously scan **40 attached PDF clauses**, then merge all 40 findings into one final legal brief.
 1. Which LangGraph mechanism handles routing between Finance and Legal?
 2. Which mechanism handles scanning the 40 PDF clauses concurrently — and what **three requirements** prevent that parallel step from crashing or hitting provider 429 limits?

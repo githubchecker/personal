@@ -288,7 +288,7 @@ for _ in range(5):
 
 <br/>
 
-### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Who Executes Tools and the Parallel tool\_call\_id Rule}}$
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}\textsf{1. Who Executes Tools and the Parallel}$ `tool_call_id` $\large\color{#2E7D32}\textsf{Rule}$
 * $\color{#2E7D32}\bullet$ **Your Python app executes `get_weather`—never the LLM!** The model only emits structured JSON requesting the call.
 * $\color{#D32F2F}\bullet$ **Skipping 1 of 2 parallel results:** The API immediately rejects the next request with **`400 BadRequestError`** because every `tool_call_id` in the assistant's `tool_calls` list *must* have a matching `role="tool"` response!
 

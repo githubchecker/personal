@@ -181,7 +181,7 @@ ollama pull qwen2.5:7b                    # ~4.7 GB RAM (Qwen2.5 strong coding/m
 ```
 
 > [!CAUTION]
-> ### $\color{#B71C1C}{\textsf{SILENT FAILURE MODE: OLLAMA'S DEFAULT num\_ctx TRUNCATION TRAP}}$
+> ### $\color{#B71C1C}\textsf{SILENT FAILURE MODE: OLLAMA'S DEFAULT}$ `num_ctx` $\color{#B71C1C}\textsf{TRUNCATION TRAP}$
 > Even though Llama 3.2 and Qwen2.5 support `128K` context windows, Ollama often defaults **`num_ctx` to `2048` or `4096` tokens** to save laptop RAM! If you send a **6,000-token RAG prompt**, Ollama throws **ZERO error**—it silently drops the oldest tokens from the top of your prompt (often erasing your `system` instructions!). Always raise **`PARAMETER num_ctx 8192`** (or `options={"num_ctx": 8192}`) for RAG!
 
 ---
@@ -266,7 +266,7 @@ client = AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Zero-Rewrite Local-to-Cloud Switching}}$
 * $\color{#2E7D32}\bullet$ Point **`AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")`** at Ollama (or pass `model="ollama/llama3.2"` to LiteLLM) during local dev—then swap `base_url` / `model` via `.env` to `openai/gpt-4o` or `azure/prod-gpt4o` in production with zero code changes!
 
-### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Fixing Ollama's Silent num\_ctx Truncation}}$
+### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}\textsf{2. Fixing Ollama's Silent}$ `num_ctx` $\large\color{#2E7D32}\textsf{Truncation}$
 * $\color{#D32F2F}\bullet$ Ollama's default **`num_ctx`** (`2048` or `4096`) silently truncated the oldest tokens from the top of your 5,000-token prompt—wiping out your system instructions without throwing an error!
 * $\color{#2E7D32}\bullet$ **Fix:** Explicitly increase context size via **`PARAMETER num_ctx 8192`** inside a `Modelfile` (or `options={"num_ctx": 8192}` in the native SDK).
 

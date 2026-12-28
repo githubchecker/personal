@@ -82,7 +82,7 @@ flowchart TB
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Semantic Kernel Core: `Kernel`, `KernelPlugin`, `@kernel_function` and `AzureChatCompletion`}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Semantic Kernel Core:}$ `Kernel`$\large\color{#BF360C}\textsf{,}$ `KernelPlugin`$\large\color{#BF360C}\textsf{,}$ `@kernel_function` $\large\color{#BF360C}\textsf{and}$ `AzureChatCompletion`
 
 Here is the clean, complete Semantic Kernel Python pattern showing how a `Kernel` binds `AzureChatCompletion`, loads an injectable typed Python plugin, and runs automatic multi-step planning via `FunctionChoiceBehavior.Auto()`:
 
@@ -133,7 +133,7 @@ async def run_semantic_kernel():
     kernel.add_service(
         AzureChatCompletion(
             service_id="azure-gpt4o",
-            deployment_name="gpt-4o-mini",
+            deployment_name="gpt-6-luna",  # Load from AZURE_OPENAI_DEPLOYMENT in prod!
             # Reads AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY (or Entra ID token provider)
         )
     )
@@ -298,15 +298,15 @@ Your exact decision guide for when to recommend **Microsoft Agent Framework / Se
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Critical Risk)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Unpinned `agent-framework` Supply-Chain Exposure and Churn}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: Unpinned}$ `agent-framework` $\color{#B71C1C}\textsf{Supply-Chain Exposure and Churn}$
 > First, `agent-framework` moved rapidly from `1.0` (April 2026) through `1.28+` (Dec 2026) with multiple breaking renames (`ChatAgent` $\rightarrow$ `Agent`, `send_responses` removed). Second, **PyPI releases `1.26.1` and `1.26.2` suffered a real supply-chain compromise in November 2026**! Running unpinned `pip install agent-framework` in CI risks either breaking builds or pulling tampered wheels. **Rule:** Always install lean modular packages pinned to verified safe versions (`==1.28.0`+) with lockfile hashes (`uv.lock`), **and** never recommend deprecated `autogen-agentchat` (unpatched since Sep 2025).
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 2: Local `FunctionMiddleware` Does NOT Gate Remote Foundry Tools}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: Local}$ `FunctionMiddleware` $\color{#B71C1C}\textsf{Does NOT Gate Remote Foundry Tools}$
 > In MAF, local Python `FunctionMiddleware` and `@tool(approval_mode="always_require")` policies govern **local Python functions** — they do **not** intercept tools running remotely inside server-managed Foundry agents! Relying on local middleware while tools execute server-side creates a silent authorization blindspot. **Rule:** Enforce remote tool policies inside Azure AI Foundry itself, or keep sensitive tools app-owned via `FoundryChatClient`.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Meta-Package Container Bloat (`pip install agent-framework`)}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Meta-Package Container Bloat (}$`pip install agent-framework`$\color{#D84315}\textsf{)}$
 > Installing the top-level meta-package pulls ~30 third-party connectors (Bedrock, Gemini, Anthropic, Ollama, DevUI, etc.), swelling Docker images by hundreds of megabytes and widening CVE surface silently! **Rule:** Install only `agent-framework-core` plus the exact integration package(s) you use.
 
 ---
@@ -350,7 +350,7 @@ wf = SequentialBuilder(participants=[a1]).build()
 ### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (Framework Architecture Recommendation)}}$
 A regulated global bank running on Azure asks: *"Two years ago a team prototyped with AutoGen and Semantic Kernel. Now we want one supported enterprise agent framework across Python AI engineers and C# core backend devs, using Entra ID and Azure Monitor telemetry without maintaining auth bridges ourselves. What should we standardize on, and what happens to our existing Semantic Kernel plugins?"*
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 2 (Production Packaging & Security Trap)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 2 (Production Packaging and Security Trap)}$
 A developer adds unpinned `agent-framework` to `requirements.txt` and assumes a Python `FunctionMiddleware` approval check protects a tool configured inside a remote Azure AI Foundry prompt agent. **Spot both risks!**
 
 <details>

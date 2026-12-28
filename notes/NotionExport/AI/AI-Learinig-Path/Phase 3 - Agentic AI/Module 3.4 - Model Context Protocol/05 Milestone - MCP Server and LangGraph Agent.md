@@ -25,7 +25,7 @@
 
 ## 🔑 $\Large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{Milestone Architecture Specs and Project Layout}}$
 
-| $\color{#4A148C}\textsf{\textbf{Deliverable}}$ | $\color{#00695C}\textsf{\textbf{Component & Contract}}$ | $\color{#0D47A1}\textsf{\textbf{Origin Lesson}}$ |
+| $\color{#4A148C}\textsf{\textbf{Deliverable}}$ | $\color{#00695C}\textsf{\textbf{Component and Contract}}$ | $\color{#0D47A1}\textsf{\textbf{Origin Lesson}}$ |
 | :--- | :--- | :---: |
 | **PostgreSQL MCP Capability** | Tool `find_tenant_orders` (parameterized read-only SQL) + Resource `postgres://orders/schema` | `3.4.02` + `3.4.03` |
 | **Azure Blob MCP Capability** | Tool `list_policy_docs` + Resource `blob://policies/{doc_name}` (locked container + `posixpath` guard) | `3.4.03` |
@@ -103,7 +103,7 @@ flowchart LR
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — Complete Decoupled Implementation}}$
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Service 1: Secured Postgres + Azure Blob MCP Server (`mcp_data_server/app.py`)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Service 1: Secured Postgres + Azure Blob MCP Server (}$`mcp_data_server/app.py`$\large\color{#BF360C}\textsf{)}$
 
 This standalone FastAPI service handles OAuth 2.1 verification *(with a `DEV_MODE=true` local test switch so you can run locally before wiring an external IdP, plus automatic sample-mode fallback if `DATABASE_URL` / `AZURE_STORAGE_URL` env vars are omitted)*:
 
@@ -286,7 +286,7 @@ app.mount("/mcp", mcp_asgi)
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Service 2: Decoupled LangGraph Agent Host (`langgraph_agent_host/agent_client.py`)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Service 2: Decoupled LangGraph Agent Host (}$`langgraph_agent_host/agent_client.py`$\large\color{#BF360C}\textsf{)}$
 
 Look carefully at the imports below — there is **not a single PostgreSQL or Azure Blob import anywhere in the agent**. Notice also how **`fastmcp.Client`** cleanly reads **MCP Resources** (`await client.read_resource(...)`) while **`langchain.mcp.MCPAdapter`** converts **MCP Tools** (`await adapter.list_tools()`) straight into LangGraph `create_agent` tools!
 
@@ -320,7 +320,7 @@ async def run_decoupled_agent(user_jwt: str, user_question: str) -> str:
             mcp_tools = await adapter.list_tools()   # Replaces legacy get_tools()!
 
             agent = create_agent(
-                model="openai:gpt-4o-mini",
+                model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"),
                 tools=mcp_tools,
                 system_prompt=(
                     "You are an Enterprise Business Analyst.\n"
@@ -349,7 +349,7 @@ if __name__ == "__main__":
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Demonstrating True Decoupling: The Backend-Swap Proof (`swapped_mock_server/mock_app.py`)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. Demonstrating True Decoupling: The Backend-Swap Proof (}$`swapped_mock_server/mock_app.py`$\large\color{#BF360C}\textsf{)}$
 
 Now test the architectural claim directly! Stop `mcp_data_server/app.py`, launch a completely different storage backend (local JSON/DuckDB/S3 mock) exposing the exact same tool/resource names on port `8000`, and re-run `python agent_client.py` **without touching one character inside `agent_client.py`**:
 
@@ -359,7 +359,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from mcp.server import MCPServer
 
-# Same endpoint `/mcp`, totally different storage implementation!
+# Reuse the exact same `token_verifier` + `auth` from `mcp_data_server/app.py` in prod!
+# (In local unauthenticated swap smoke-tests, run `agent_client.py` with `user_jwt=None`.)
 mcp_swap = MCPServer("SwappedLocalBackend")
 
 @mcp_swap.resource("postgres://orders/schema")
@@ -449,7 +450,7 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
 #    async with Client(URL, auth=user_jwt) as client:
 #        res = await client.read_resource("blob://policies/sla.md")
 #        async with MCPAdapter(client) as adapter:
-#            agent = create_agent(model="openai:gpt-4o-mini", tools=await adapter.list_tools())
+#            agent = create_agent(model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), tools=await adapter.list_tools())
 ```
 
 ---

@@ -228,7 +228,7 @@ resp = await proxy_client.chat.completions.create(
 ```
 
 > [!WARNING]
-> ### $\color{#D84315}{\textsf{PROXY BUDGET TRAP: max\_budget REQUIRES A POSTGRES DATABASE}}$
+> ### $\color{#D84315}\textsf{PROXY BUDGET TRAP:}$ `max_budget` $\color{#D84315}\textsf{REQUIRES A POSTGRES DATABASE}$
 > If you deploy LiteLLM Proxy without setting `DATABASE_URL` (PostgreSQL), virtual keys and persistent **`max_budget`** spend caps are disabled! Always wire Postgres to the Proxy when enforcing org-wide budgets.
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Mini-Reference: Native SDK vs. LiteLLM SDK vs. LiteLLM Proxy}}$

@@ -5,7 +5,7 @@
 [![Priority](https://img.shields.io/badge/Priority-ARCHITECT%20BONUS%20(SHOULD)-F57C00?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/LangSmith-Deployment%20%2B%20LangGraph%201.2-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 5 of 6** · [← Prev: 04 Supervisor-Worker Multi-Agent](04%20Supervisor-Worker%20Multi-Agent.md) · [Phase 3 Index](../README.md) · [Next: 06 Milestone — Enterprise Assistant →](06%20Milestone%20-%20Multi-Agent%20Enterprise%20Assistant.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 5 of 7** · [← Prev: 04 Supervisor-Worker Multi-Agent](04%20Supervisor-Worker%20Multi-Agent.md) · [Phase 3 Index](../README.md) · [Next: 06 Milestone — Enterprise Assistant →](06%20Milestone%20-%20Multi-Agent%20Enterprise%20Assistant.md)
 
 ---
 
@@ -249,7 +249,7 @@ async for event in app.astream_events(
 ```
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{Clarifying `on_node_start` vs `on_chain_start`}}$
+> ### ⚠️ $\color{#D84315}\textsf{Clarifying}$ `on_node_start` $\color{#D84315}\textsf{vs}$ `on_chain_start`
 > Some study guides refer informally to `on_node_start` and `on_chain_end`. In actual LangGraph `astream_events(version="v2")`, **there is no literal `"on_node_start"` event string!** Nodes emit **`"on_chain_start"`** and **`"on_chain_end"`** carrying `event["metadata"]["langgraph_node"]`. Filtering on `"on_node_start"` silently drops 100% of start notifications!
 
 ---
@@ -314,7 +314,7 @@ What happens if a user sends a second message before the agent finishes answerin
 * `"reject"` (`🟡 Occasional`): Rejects message #2 with an HTTP conflict error until run #1 finishes.
 
 > [!NOTE]
-> ### $\color{#0D47A1}{\textsf{Under the Hood: Why Agent Server Prohibits Hardcoded `MemorySaver()`}}$
+> ### $\color{#0D47A1}\textsf{Under the Hood: Why Agent Server Prohibits Hardcoded}$ `MemorySaver()`
 > When Agent Server loads `./src/agent.py:graph`, it **automatically wraps your compiled graph** with its own production PostgreSQL Checkpointer, Postgres Store, background worker queue, and Redis pub/sub streaming bus. Therefore, your exported `graph` variable for `langgraph.json` must simply be `builder.compile()` (with **no** hardcoded `MemorySaver`!).
 
 ---
@@ -368,7 +368,7 @@ These four patterns complete the transition from "a clever Python script" to an 
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Broken Production)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Filtering for `"on_node_start"` in `astream_events`}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: Filtering for}$ `"on_node_start"` $\color{#B71C1C}\textsf{in}$ `astream_events`
 > Listening for `if event["event"] == "on_node_start":` throws **zero Python errors** — your frontend spinner simply receives nothing! LangGraph nodes emit **`"on_chain_start"`** and **`"on_chain_end"`** with `metadata["langgraph_node"]`. Prefer `astream(..., stream_mode=["updates", "messages", "custom"], subgraphs=True)` or match `"on_chain_start"`.
 
 > [!WARNING]
@@ -380,7 +380,7 @@ These four patterns complete the transition from "a clever Python script" to an 
 > Calling `build_tenant_graph(cfg)` from scratch on every incoming HTTP call works cleanly in dev — yet silently wastes CPU re-validating graph topologies and slowly accumulates duplicate graph objects under high RPS. **Fix:** Cache compiled topologies by config signature using `@lru_cache` (or a dictionary keyed by tenant config version).
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 4: Double-Texting Collisions Without `multitask_strategy`}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 4: Double-Texting Collisions Without}$ `multitask_strategy`
 > In live chat UIs, users frequently send *"wait, I meant order 999!"* two seconds after sending message #1. Without specifying `multitask_strategy` (`"enqueue"`, `"interrupt"`, or `"rollback"`), concurrent runs collide or interleave out-of-order replies silently!
 
 ---

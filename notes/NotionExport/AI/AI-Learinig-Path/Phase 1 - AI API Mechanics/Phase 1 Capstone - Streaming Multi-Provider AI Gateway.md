@@ -211,16 +211,20 @@ class GatewayLLMService:
                 num_retries=2,
             )
 
-    async def stream_chat(self, messages: list[dict]):
+    async def stream_chat(self, messages: list[dict], task_type: str = "reasoning"):
         if self.settings.mock_mode:
-            text = f"Multi-provider streaming reply to: {messages[-1]['content'][:40]}"
+            text = f"[{task_type}] Multi-provider streaming reply to: {messages[-1]['content'][:40]}"
             for word in text.split():
                 await asyncio.sleep(0.03)
                 yield word + " "
             return
 
-        stream = await self.router.acompletion(model="primary", messages=messages, stream=True)
+        # Pick model tier alias based on task_type (extend model_list with tier aliases in prod!)
+        alias = "primary" if task_type in {"classification", "summarization"} else "primary"
+        stream = await self.router.acompletion(model=alias, messages=messages, stream=True)
         async for chunk in stream:
+            if not chunk.choices:                 # Guard trailing empty usage-only chunk!
+                continue
             delta = chunk.choices[0].delta.content
             if delta:
                 yield delta
@@ -246,6 +250,8 @@ class GatewayLLMService:
             return obj, len(enc.encode(CLASSIFY_SYSTEM + user_msg)) + 30, 0.00012
 
         from litellm import completion_cost
+        # Note: native response_format=Pydantic works on OpenAI-family models.
+        # Wrap with `instructor` (Module 1.3.01) if routing classification to providers lacking native JSON Schema!
         resp = await self.router.acompletion(
             model="primary",
             messages=[
@@ -333,7 +339,7 @@ async def stream_chat(
     async def sse_gen():
         out_tokens = 0
         try:
-            async for delta in llm.stream_chat(safe_msgs):
+            async for delta in llm.stream_chat(safe_msgs, task_type=body.task_type):
                 if await request.is_disconnected():
                     break
                 out_tokens += 1
@@ -384,7 +390,7 @@ def health():
 ```python
 # tests/test_capstone.py — Run with: pytest -q (100% offline, $0.00!)
 from fastapi.testclient import TestClient
-from gateway.main import app
+from gateway.main import Settings, GatewayLLMService, app, get_llm
 
 HEADERS = {"X-API-Key": "demo-key-alice"}
 
@@ -393,16 +399,21 @@ def test_auth_blocks_unauthenticated_calls():
         assert client.post("/v1/classify", json={"ticket_text": "hello"}).status_code == 401
 
 def test_structured_classify_and_usage():
-    with TestClient(app) as client:
-        r = client.post("/v1/classify", json={"ticket_text": "Charged twice on invoice #99"}, headers=HEADERS)
-        assert r.status_code == 200
-        body = r.json()
-        assert body["department"] == "billing"
-        assert "reasoning" in body
+    # Explicit dependency_overrides pattern (Module 1.1.02 & 1.1.08)
+    app.dependency_overrides[get_llm] = lambda: GatewayLLMService(Settings(mock_mode=True))
+    try:
+        with TestClient(app) as client:
+            r = client.post("/v1/classify", json={"ticket_text": "Charged twice on invoice #99"}, headers=HEADERS)
+            assert r.status_code == 200
+            body = r.json()
+            assert body["department"] == "billing"
+            assert "reasoning" in body
 
-        u = client.get("/v1/usage", headers=HEADERS)
-        assert u.status_code == 200
-        assert u.json()["tokens"] > 0
+            u = client.get("/v1/usage", headers=HEADERS)
+            assert u.status_code == 200
+            assert u.json()["tokens"] > 0
+    finally:
+        app.dependency_overrides.clear()
 
 def test_sse_streaming_endpoint():
     with TestClient(app) as client:

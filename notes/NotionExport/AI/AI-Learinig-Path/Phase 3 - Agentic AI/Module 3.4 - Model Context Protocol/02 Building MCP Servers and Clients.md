@@ -84,7 +84,7 @@ flowchart TB
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Migration Alert: SDK v1 vs. SDK v2 (`MCPServer`) vs. Standalone `FastMCP 4`}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Migration Alert: SDK v1 vs. SDK v2 (}$`MCPServer`$\large\color{#BF360C}\textsf{) vs. Standalone}$ `FastMCP 4`
 
 Look at the exact import evolution so you never get tripped up by outdated blog code:
 
@@ -110,7 +110,24 @@ Look at the exact import evolution so you never get tripped up by outdated blog 
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Complete MCP Server: Tools, Resources, Prompts and Context}}$
 
-Save this file as `server.py`. Notice how clean Python type hints (`order_id: str`, `limit: int = 5`), docstrings, and typed `ctx: Context` generate rich JSON Schemas automatically:
+#### 9-Line Minimal Server Brick (Feel `@mcp.tool()` First)
+```python
+from mcp.server import MCPServer
+
+mcp = MCPServer("TinyMath")
+
+@mcp.tool()
+def add(a: int, b: int) -> int:
+    """Add two integers together."""
+    return a + b
+
+if __name__ == "__main__":
+    mcp.run()  # Starts local stdio MCP server — test with `uv run mcp dev file.py`!
+```
+
+*(Quick refresher for Section 3 below: FastAPI's **`@asynccontextmanager lifespan`** runs setup code before `yield` on startup and cleanup after `yield` on shutdown — `Phase 1.1.07`.)*
+
+Save this full server file as `server.py`. Notice how clean Python type hints (`order_id: str`, `limit: int = 5`), docstrings, and typed `ctx: Context` generate rich JSON Schemas automatically:
 
 ```python
 # server.py — Official MCP Python SDK v2 (`pip install "mcp[cli]"`)
@@ -188,7 +205,7 @@ uv run mcp dev server.py
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Mounting Your MCP Server Inside FastAPI (`Streamable HTTP`)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. Mounting Your MCP Server Inside FastAPI (}$`Streamable HTTP`$\large\color{#BF360C}\textsf{)}$
 
 For multi-user cloud deployments, you rarely run `mcp.run()` bare — you mount your MCP server directly inside **FastAPI** alongside existing `/health` and REST endpoints!
 
@@ -221,15 +238,31 @@ app.mount("/mcp", mcp_asgi)
 ```
 
 > [!TIP]
-> ### $\color{#1B5E20}{\textsf{Choosing Between Official `MCPServer` vs. Standalone `FastMCP 4`}}$
+> ### $\color{#1B5E20}\textsf{Choosing Between Official}$ `MCPServer` $\color{#1B5E20}\textsf{vs. Standalone}$ `FastMCP 4`
 > * $\color{#00C853}\blacktriangleright$ **Official `MCPServer` (`mcp>=2`):** Pick when you want zero extra abstractions, strict adherence to the latest `2026-07-28` core protocol, and minimal dependencies.
 > * $\color{#FFB300}\blacktriangleright$ **Standalone `FastMCP 4` (`fastmcp`):** Pick when you want built-in **middleware**, server **mounting/proxying**, turnkey **OAuth / JWT providers**, and `OpenAPI`-to-MCP conversion out of the box!
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{4. Consuming MCP Inside LangGraph (`langchain[mcp]` `MCPAdapter`)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{4. Consuming MCP Inside LangGraph (}$`langchain[mcp]` `MCPAdapter`$\large\color{#BF360C}\textsf{)}$
 
 Now connect your LangGraph agent (`Module 3.1.02`) directly to your running FastAPI MCP server — **with zero hard-coded Python imports of `check_order_rebate`**!
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as LangGraph create_agent
+    participant C as MCPAdapter (Client)
+    participant S as FastAPI POST /mcp (MCPServer)
+    A->>C: startup: await adapter.list_tools()
+    C->>S: JSON-RPC tools/list
+    S-->>C: Tool JSON Schemas (no ctx param)
+    C-->>A: Wrapped async StructuredTools
+    A->>C: Invoke check_order_rebate("ORD-4419")
+    C->>S: JSON-RPC tools/call (Mcp-Name header)
+    S-->>C: {"result": "Eligible rebate = 20%"}
+    C-->>A: ToolMessage observation
+```
 
 ```diff
 - ❌ DEPRECATED / UNMAINTAINED CLIENT (Archived Sept 2026):
@@ -243,6 +276,7 @@ Now connect your LangGraph agent (`Module 3.1.02`) directly to your running Fast
 ```python
 # client_agent.py — LangGraph + create_agent consuming Streamable HTTP & stdio MCP servers
 import asyncio
+import os
 from langchain.agents import create_agent
 from langchain.mcp import MCPAdapter
 
@@ -266,7 +300,7 @@ async def run_mcp_agent():
         mcp_tools = await adapter.list_tools()
 
         agent = create_agent(
-            model="openai:gpt-4o-mini",
+            model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"),
             tools=mcp_tools,
             system_prompt="You are a concise support agent using live MCP tools.",
         )
@@ -338,11 +372,11 @@ Notice **what is still missing before touching live production data**: right now
 ### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Broken Runtime)}}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Noisy Libraries or `print()` Corrupting `stdio` Wire Framing}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: Noisy Libraries or}$ `print()` $\color{#B71C1C}\textsf{Corrupting}$ `stdio` $\color{#B71C1C}\textsf{Wire Framing}$
 > Even if *your* code never calls `print()`, importing a third-party analytics or PDF library that writes warnings/banners to `stdout` silently corrupts `stdio` JSON-RPC framing! **Rule:** Configure logging to `sys.stderr` first, redirect or silence noisy library stdout on import, and prefer `Streamable HTTP` for server workloads.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 2: Synchronous Blocking I/O Inside `async def @mcp.tool()`}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 2: Synchronous Blocking I/O Inside}$ `async def @mcp.tool()`
 > Putting `requests.get()` or synchronous `psycopg.connect()` inside an `async def` MCP tool freezes **every** concurrent agent connected to your FastAPI Streamable HTTP server while that single call waits! **Rule:** Use `async def` + `httpx.AsyncClient` / `psycopg` async pools inside remote servers.
 
 > [!WARNING]
@@ -378,9 +412,9 @@ def tmpl(q: str) -> str: return f"Review: {q}"
 #    app.mount("/mcp", mcp.streamable_http_app())  # FastAPI (wire lifespan!)
 
 # 3. LangGraph Client (`pip install "langchain[mcp]"`):
-# async with MCPAdapter({"svc": {"transport": "http", "url": "http://localhost:8000/mcp"}}) as adapter:
+# async with MCPAdapter({"mcpServers": {"svc": {"url": "http://localhost:8000/mcp"}}}) as adapter:
 #     tools = await adapter.list_tools()
-#     agent = create_agent(model="openai:gpt-4o-mini", tools=tools)
+#     agent = create_agent(model=os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), tools=tools)
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
@@ -395,7 +429,7 @@ def tmpl(q: str) -> str: return f"Review: {q}"
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (Migrating Broken Code & FastAPI Lifespan)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 1 (Migrating Broken Code and FastAPI Lifespan)}$
 A teammate follows an older tutorial, installs the latest `mcp` and `langchain`, writes:
 ```python
 from mcp.server.fastmcp import FastMCP

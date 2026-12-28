@@ -5,7 +5,7 @@
 [![Priority](https://img.shields.io/badge/Priority-MUST%20BUILD%20(Portfolio%202)-D32F2F?style=for-the-badge&logo=target&logoColor=white)](../../AI%20Engineer%20Architect%20Road%20Map.md)
 [![Status](https://img.shields.io/badge/LangGraph-v1.2%2B%20Stateful%20Team-2E7D32?style=for-the-badge&logo=checkmarx&logoColor=white)](#)
 
-> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 6 of 6 (Capstone)** · [← Prev: 05 Advanced LangGraph Patterns](05%20Advanced%20LangGraph%20Patterns.md) · [Phase 3 Index](../README.md) · [Next: Module 3.2 — Framework Decision Matrix →](../Module%203.2%20-%20Agent%20Framework%20Landscape/01%20Framework%20Decision%20Matrix.md)
+> $\color{#546E7A}\mathbf{Navigation:}$ **Phase 3** · **Module 3.1** · **Lesson 6 of 7 (Capstone)** · [← Prev: 05 Advanced LangGraph Patterns](05%20Advanced%20LangGraph%20Patterns.md) · [Phase 3 Index](../README.md) · [Next: Module 3.2 — Framework Decision Matrix →](../Module%203.2%20-%20Agent%20Framework%20Landscape/01%20Framework%20Decision%20Matrix.md)
 
 ---
 
@@ -108,10 +108,13 @@ flowchart LR
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Step-by-Step Build Blueprint (Complete Runnable Assistant)}}$
 
-Below is a clean, self-contained async script combining **Lessons 01–05** into a single working assistant you can run immediately locally (via `InMemorySaver`) and flip into production **PostgreSQL** simply by setting `DATABASE_URL`:
+Below is a clean, self-contained async script combining **Lessons 01–05** into a single working assistant:
+* **Stage A (`$0.00` Offline Mock — default when `OPENAI_API_KEY` is unset or `USE_MOCK=1`):** Scripted supervisor & mock workers let you verify multi-hop routing, `hop_count` resets, and live streaming with **zero API key**.
+* **Stage B (Live Cloud + Durable Postgres):** Set `OPENAI_API_KEY` (optional `CHAT_MODEL`, default `"openai:gpt-6-luna"`) and `DATABASE_URL`!
 
 ```python
-# pip install langgraph langchain langchain-openai langchain-core pydantic langgraph-checkpoint-postgres "psycopg[binary]" psycopg_pool
+# Stage A (offline $0.00): pip install langgraph langchain langchain-core pydantic
+# Stage B (live cloud):    pip install langgraph "langchain[openai]" pydantic langgraph-checkpoint-postgres "psycopg[binary]" psycopg_pool
 import asyncio
 import os
 from typing import Literal
@@ -120,12 +123,14 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware, ToolRetryMiddleware
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.types import Command
 from pydantic import BaseModel, Field
+
+MODEL_ID = os.getenv("CHAT_MODEL", "openai:gpt-6-luna")
+IS_MOCK = os.getenv("USE_MOCK") == "1" or not os.getenv("OPENAI_API_KEY")
 
 
 # =====================================================================
@@ -154,33 +159,38 @@ def fetch_fx_rate(currency_pair: str) -> str:
 
 
 # =====================================================================
-# STEP 2: Three Isolated Specialist Workers (Lesson 02 + Lesson 04)
+# STEP 2: Three Isolated Specialist Workers (Stage B Live vs Stage A Mock)
 # =====================================================================
 worker_guardrails = [
     ModelCallLimitMiddleware(run_limit=5, exit_behavior="end"),
     ToolRetryMiddleware(max_retries=2, tools=["query_sales_sql", "search_company_docs", "fetch_fx_rate"]),  # Always scope retries strictly to read-only/idempotent tools!
 ]
 
-sql_worker = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[query_sales_sql],
-    system_prompt="You are a concise SQL Analyst. Return exact numbers in 1-2 sentences.",
-    middleware=worker_guardrails,
-)
+if IS_MOCK:
+    sql_worker, doc_worker, api_worker = query_sales_sql, search_company_docs, fetch_fx_rate
+else:
+    from langchain.chat_models import init_chat_model
 
-doc_worker = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[search_company_docs],
-    system_prompt="You are a Policy Researcher. Cite the exact document name and section.",
-    middleware=worker_guardrails,
-)
+    sql_worker = create_agent(
+        model=MODEL_ID,
+        tools=[query_sales_sql],
+        system_prompt="You are a concise SQL Analyst. Return exact numbers in 1-2 sentences.",
+        middleware=worker_guardrails,
+    )
 
-api_worker = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[fetch_fx_rate],
-    system_prompt="You are an External API Specialist. Report exact live values returned.",
-    middleware=worker_guardrails,
-)
+    doc_worker = create_agent(
+        model=MODEL_ID,
+        tools=[search_company_docs],
+        system_prompt="You are a Policy Researcher. Cite the exact document name and section.",
+        middleware=worker_guardrails,
+    )
+
+    api_worker = create_agent(
+        model=MODEL_ID,
+        tools=[fetch_fx_rate],
+        system_prompt="You are an External API Specialist. Report exact live values returned.",
+        middleware=worker_guardrails,
+    )
 
 
 # =====================================================================
@@ -199,7 +209,29 @@ class SupervisorRoute(BaseModel):
     )
 
 
-router_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).with_structured_output(SupervisorRoute)
+if IS_MOCK:
+    print("Running Stage A: $0.00 Offline Mock Mode (set OPENAI_API_KEY for live mode)")
+    _mock_routes = iter([
+        SupervisorRoute(next_agent="sql_analyst", task_instruction="Look up ACME Corp Q3 spend."),
+        SupervisorRoute(next_agent="doc_rag", task_instruction="Check ACME Corp contract rebate rule."),
+        SupervisorRoute(next_agent="api_worker", task_instruction="Fetch USD_EUR FX rate."),
+        SupervisorRoute(
+            next_agent="FINISH",
+            task_instruction="ACME Q3 spend: $128,400. Rebate (5% per Contract_ACME_2026.pdf §8): $6,420 (~€5,906.40 at 0.92).",
+        ),
+        SupervisorRoute(
+            next_agent="FINISH",
+            task_instruction="That 5% rebate comes from Contract_ACME_2026.pdf §8.",
+        ),
+    ])
+
+    class _MockRouter:
+        async def ainvoke(self, _messages):
+            return next(_mock_routes)
+
+    router_llm = _MockRouter()
+else:
+    router_llm = init_chat_model(MODEL_ID, temperature=0).with_structured_output(SupervisorRoute)
 
 
 async def supervisor_node(
@@ -250,9 +282,16 @@ async def supervisor_node(
 async def _run_worker(worker, label: str, state: EnterpriseState) -> Command[Literal["supervisor"]]:
     writer = get_stream_writer()
     writer({"badge": f"⚙️ {label} working..."})
-    # Pass ONLY latest supervisor instruction so internal tool noise stays isolated!
-    res = await worker.ainvoke({"messages": state["messages"][-1:]})
-    summary = res["messages"][-1].content
+    # CRITICAL: Wrap the supervisor's AIMessage instruction as a HumanMessage!
+    # Passing a bare AIMessage with zero HumanMessage is rejected by Anthropic/Gemini
+    # and handled inconsistently by OpenAI.
+    task_msg = HumanMessage(content=state["messages"][-1].content)
+    if IS_MOCK:
+        arg_name = next(iter(worker.args))
+        summary = worker.invoke({arg_name: "USD_EUR" if arg_name == "currency_pair" else task_msg.content})
+    else:
+        res = await worker.ainvoke({"messages": [task_msg]})
+        summary = res["messages"][-1].content
     return Command(
         goto="supervisor",
         update={"messages": [AIMessage(content=f"[{label}] {summary}")]},
@@ -398,7 +437,7 @@ To turn this repository into a standout **Portfolio Project 2 (`Stateful Multi-A
 | :--- | :--- | :--- |
 | **Resetting `hop_count: 0` on Turn 2?** | Wait — passing `{"messages": [q2]}` on Turn 2 leaves `hop_count` at whatever Turn 1 ended on (`3`)! Next turn hits `hop_count >= 6` early after just 3 more hops! | Reset `"hop_count": 0` on each **new user question** (`{"messages": [HumanMessage(content=q2)], "hop_count": 0}`)! |
 | **Forgot `DATABASE_URL` in production** | Falls back quietly to `InMemorySaver`, losing sessions across containers/restarts. | Fail fast on startup in `ENV=prod` if `DATABASE_URL` is missing rather than falling back to RAM. |
-| **Passing full `state["messages"]` into workers** | Floods every worker's prompt with other workers' tool calls and earlier turns. | Pass `state["messages"][-1:]` (only the Supervisor's focused task instruction) into each worker. |
+| **Passing full `state["messages"]` (or bare `AIMessage`) into workers** | Floods every worker's prompt with noise, while an `AIMessage`-only slice is rejected by Anthropic/Gemini. | Wrap the latest instruction as `[HumanMessage(content=state["messages"][-1].content)]`! |
 | **Using sync `PostgresSaver` inside `async def`** | Freezes Python's async event loop during DB checkpoint writes. | Always use `AsyncPostgresSaver` + `AsyncConnectionPool` with `await app.ainvoke` / `app.astream`. |
 
 ---
@@ -408,11 +447,15 @@ To turn this repository into a standout **Portfolio Project 2 (`Stateful Multi-A
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference — Milestone Smoke-Test Commands}}$
 
 ```bash
-# 1. Start a local PostgreSQL instance quickly with Docker
+# 1. Stage A — $0.00 offline mock smoke test (zero API key, zero Postgres needed!)
+python src/main.py
+
+# 2. Start a local PostgreSQL instance quickly with Docker
 docker run -d --name pg-agent -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=agent_db -p 5432:5432 postgres:16
 
-# 2. Run with durable PostgreSQL checkpointing
+# 3. Stage B — Run live with durable PostgreSQL checkpointing
 export OPENAI_API_KEY="sk-..."
+export CHAT_MODEL="openai:gpt-6-luna"
 export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/agent_db?sslmode=disable"
 python src/main.py
 ```
@@ -428,11 +471,11 @@ python src/main.py
 
 ## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Self-Check}}$
 
-Look closely at **Turn 2** inside `_execute_turns(app)` in our code above:
+Suppose a teammate deletes `"hop_count": 0` from **Turn 2** inside `_execute_turns(app)`:
 ```python
 res2 = await app.ainvoke({"messages": [HumanMessage(content=q2)]}, config=cfg)
 ```
-Suppose Turn 1 took **4 supervisor hops** (`hop_count = 4`), and then the user asks **3 more short follow-up questions** on that same `thread_id`. **Why did we explicitly pass `"hop_count": 0` when starting Turn 2 inside `_execute_turns`, what silent bug happens if you omit it on Turn 3, AND why must you NOT pass `"hop_count": 0` when resuming from a crash or HITL pause?**
+Suppose Turn 1 took **4 supervisor hops** (`hop_count = 4`), and then the user asks **3 more short follow-up questions** on that same `thread_id`. **Why did our real code explicitly pass `"hop_count": 0` when starting Turn 2 inside `_execute_turns`, what silent bug happens if you omit it on Turn 3, AND why must you NOT pass `"hop_count": 0` when resuming from a crash or HITL pause?**
 
 <details>
 <summary><b>🔍 Click to Reveal the Answer and Fix</b></summary>

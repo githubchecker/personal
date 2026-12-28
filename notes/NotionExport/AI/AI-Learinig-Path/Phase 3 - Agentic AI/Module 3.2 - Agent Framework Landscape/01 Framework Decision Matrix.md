@@ -112,7 +112,7 @@ flowchart TB
 * **Key Features:**
   * Fastest path from blank folder to multi-agent demo (2–4 hours).
   * Built-in `Process.sequential` and `Process.hierarchical` manager delegation.
-  * Native MCP support (`mcps=` / `MCPServerAdapter`) and built-in A2A client/server (`Lesson 02`).
+  * Native MCP support (`mcps=` / `MCPServerAdapter` in `Lesson 02`) and A2A protocol interoperability (covered in `Module 3.4 Lesson 04`).
 * **Minimal Footprint:** `Agent(role=..., goal=..., backstory=...)` + `Task(...)` + `Crew(...).kickoff()`.
 * **✅ Use when:** Rapid PoCs, editorial/research/content pipelines, or consulting engagements where CrewAI is explicitly mandated in the JD.
 * **🚫 Avoid when $\rightarrow$ use LangGraph:** High-volume production paths demanding tight token efficiency, fine-grained step-level time travel, or complex nested approval gates.
@@ -255,7 +255,7 @@ You are interviewing as Lead AI Architect and asked to pick the agent framework 
 
 **Which framework do you choose for each, and why would swapping them hurt both clients?**
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 2 (Preventing Lock-In & Prototype Bloat)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 2 (Preventing Lock-In and Prototype Bloat)}$
 A startup founder asks: *"Can we demo a 4-agent research team in CrewAI by Friday without locking ourselves out of migrating the heavy workflows to LangGraph later?"* **What two architectural rules do you give the team right now?**
 
 <details>

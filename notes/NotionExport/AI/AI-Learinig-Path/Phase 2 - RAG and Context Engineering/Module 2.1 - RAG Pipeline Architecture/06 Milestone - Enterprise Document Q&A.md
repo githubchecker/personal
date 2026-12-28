@@ -257,7 +257,10 @@ TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 class OfflineVectorEmbedder:
-    """Zero-key local vectorizer so Stage A runs offline in milliseconds (Stage B swaps OpenAI!)."""
+    """Zero-key local keyword-overlap (TF-IDF) stand-in — NOT a neural dense embedder!
+    Lets Stage A run offline in milliseconds to test chunking & Recall@5 math.
+    (Note: TF-IDF weights word rarity — explained fully in Module 2.3.01! Stage B swaps real OpenAI dense vectors.)
+    """
 
     def __init__(self, texts: list[str]) -> None:
         tokenized = [TOKEN_RE.findall(t.lower()) for t in texts]

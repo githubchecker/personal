@@ -12,6 +12,8 @@
 > [!NOTE]
 > **Enough practical PyTorch to read any model card, run leak-free GPU/CPU inference, size VRAM accurately, quantise open-weight LLMs, and build fast embedding pipelines.** Builds directly on [Phase 0.1 — Python](../Phase%200.1%20-%20Python/README.md) (especially NumPy, OOP, and error handling) and [Phase 0.0 — Conceptual Foundations](../Phase%200.0%20-%20Conceptual%20Foundations/README.md).
 >
+> **Recommended Novice Tip:** Read **[Phase 0.3 — Core AI Constructs](../Phase%200.3%20-%20Core%20AI%20Constructs/README.md) *before* Phase 0.2** if terms like *tokens*, *embedding cosine vs. Euclidean*, or *`temperature=0`* are brand new to you — `0.2` clicks far faster once those ideas are familiar!
+>
 > $\color{#00C853}\blacktriangleright$ New AI word? $\to$ **[AI Terms — Plain-English Glossary](../../AI%20Terms%20-%20Plain%20English%20Glossary.md)** · [← Back to Phase 0 Index](../README.md)
 
 > [!IMPORTANT]

@@ -176,6 +176,18 @@ With Matryoshka models (`text-embedding-3-*`, `nomic-embed-text-v1.5`), you can 
 * **Via API (`dimensions=512`):** OpenAI slices **and** re-normalizes the vector to unit length (`norm == 1.0`) for you on the server.
 * **Locally (Open-Source or Pre-Stored Vectors):** If you slice an existing `768D` or `3072D` vector down to `256D` in Python, **its length drops below `1.0`**. You **MUST** re-normalize it right away!
 
+```mermaid
+flowchart LR
+    V["📦 <b>Full Vector (3072D)</b><br/><code>norm = 1.0000</code>"]:::bBlue --> SL["✂️ <b>Slice First 256 Floats</b><br/><code>vec[:256]</code>"]:::bAmb
+    SL -- "❌ Skip re-norm" --> BAD["💥 <b>Shrunk Vector</b><br/><code>norm = 0.2887 (dot product broken!)</code>"]:::bRed
+    SL -- "✅ Divide by L2 norm" --> OK["🎯 <b>Unit Vector (256D)</b><br/><code>norm = 1.0000 · 12x smaller RAM!</code>"]:::bGreen
+
+    classDef bBlue fill:#E1F5FE,stroke:#0288D1,stroke-width:2px,color:#01579B
+    classDef bAmb fill:#FFF3E0,stroke:#D84315,stroke-width:2px,color:#BF360C
+    classDef bRed fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#B71C1C
+    classDef bGreen fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+```
+
 ```python
 # 🟢 CORE: Local Matryoshka truncation with mandatory L2 re-normalization
 import numpy as np

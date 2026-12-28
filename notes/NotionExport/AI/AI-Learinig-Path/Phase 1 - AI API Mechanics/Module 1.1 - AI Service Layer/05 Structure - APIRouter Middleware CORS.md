@@ -203,7 +203,7 @@ Middleware runs on **every request**—commonly used for **request logging, timi
 
 Both run shared logic across routes—pick deliberately:
 
-| $\color{#0D47A1}\textsf{\textbf{Use Middleware When...}}$ | $\color{#2E7D32}\textsf{\textbf{Use a Dependency (`Depends`, Lesson 02) When...}}$ |
+| $\color{#0D47A1}\textsf{\textbf{Use Middleware When...}}$ | $\color{#2E7D32}\textsf{\textbf{Use a Dependency (}}$`Depends`$\color{#2E7D32}\textsf{\textbf{, Lesson 02) When...}}$ |
 | :--- | :--- |
 | Must run on **every** request app-wide (CORS, `X-Request-ID`, global timing) | Runs only on **selected** routes or routers (keep `/health` public!) |
 | Needs to inspect/modify raw HTTP headers around the whole response | Needs to **inject a typed Python value** (current user, LLM client, DB session) |

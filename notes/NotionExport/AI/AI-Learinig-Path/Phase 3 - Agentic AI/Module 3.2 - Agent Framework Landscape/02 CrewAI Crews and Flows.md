@@ -90,9 +90,41 @@ flowchart TB
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Building a Guardrailed Crew With Custom}}$ `BaseTool` $\large\color{#BF360C}{\textsf{and Native}}$ `mcps=`
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{0. 15-Line Starter Brick: Plain Agent, Task and Crew}}$
 
-Notice how clean CrewAI `1.15+` is when combining a typed **`BaseTool`**, a **Task `guardrail=`** (preventing hallucinations before the next agent reads the result!), **Pydantic structured output**, and **native `mcps=`**:
+Before adding custom tools, guardrails, or MCP servers, feel CrewAI's core triad (`Agent → Task → Crew`) in 15 lines:
+
+```python
+# pip install "crewai>=1.15.0" python-dotenv
+import os
+from crewai import Agent, Crew, Process, Task
+
+MODEL_ID = os.getenv("CHAT_MODEL", "openai:gpt-6-luna")
+
+researcher = Agent(
+    role="SLA Researcher",
+    goal="Summarize shipping delay policy for {topic}",
+    backstory="Concise analyst who sticks strictly to facts.",
+    llm=MODEL_ID,
+    allow_delegation=False,
+)
+task = Task(
+    description="Write a 2-bullet brief explaining {topic}.",
+    expected_output="Two crisp plain-English bullet points.",
+    agent=researcher,
+)
+result = Crew(agents=[researcher], tasks=[task], process=Process.sequential).kickoff(
+    inputs={"topic": "4-day delivery delay refunds"}
+)
+print(result.raw)
+print("Tokens used:", result.token_usage)
+```
+
+---
+
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Building a Guardrailed Crew With Custom}}$ `BaseTool` $\large\color{#BF360C}{\textsf{and Optional MCP Preview}}$
+
+Notice how clean CrewAI `1.15+` is when combining a typed **`BaseTool`**, a **Task `guardrail=`** (preventing hallucinations before the next agent reads the result!), **Pydantic structured output**, and an **optional `mcps=` preview** *(MCP servers themselves are built step-by-step in `Module 3.4` — leave the `mcps=` lines commented out until then!)*:
 
 ```python
 # pip install "crewai>=1.15.0" pydantic python-dotenv
@@ -100,8 +132,6 @@ import os
 from typing import Type
 
 from crewai import Agent, Crew, Process, Task
-from crewai.mcp import MCPServerHTTP
-from crewai.mcp.filters import create_static_tool_filter
 from crewai.tools import BaseTool
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
@@ -125,13 +155,15 @@ class LookupOrderTool(BaseTool):
         return f"Order {order_id}: $240.00 total, delayed 4 business days."
 
 
-# --- 2) Native CrewAI 1.15+ MCP Integration (Zero Adapter Boilerplate!) ---
-# Connects directly to your Module 3.4 Streamable HTTP server and restricts visible tools:
-policies_mcp = MCPServerHTTP(
-    url="http://localhost:8000/mcp",
-    headers={"Authorization": "Bearer dev-acme-jwt"},
-    tool_filter=create_static_tool_filter(allowed_tool_names=["list_policy_docs"]),
-)
+# --- 2) Optional Forward-Preview: Native CrewAI 1.15+ MCP (Taught in Module 3.4) ---
+# Uncomment once you build your Streamable HTTP MCP server in Module 3.4:
+# from crewai.mcp import MCPServerHTTP
+# from crewai.mcp.filters import create_static_tool_filter
+# policies_mcp = MCPServerHTTP(
+#     url="http://localhost:8000/mcp",
+#     headers={"Authorization": "Bearer dev-acme-jwt"},
+#     tool_filter=create_static_tool_filter(allowed_tool_names=["list_policy_docs"]),
+# )
 
 
 # --- 3) Task Guardrail (Validates Task Output BEFORE Passing Downstream!) ---
@@ -346,18 +378,18 @@ Your battle-tested architect workflow for CrewAI:
 | `KeyError` or literal `{topic}` left inside output | Task description used `{topic}`, yet `kickoff(inputs={...})` omitted `"topic"`. | Match every `{placeholder}` key inside `kickoff(inputs={"topic": ...})`. |
 | `Guardrail` stops failing silently / crashes on bad return type | Guardrail function returned a bare `bool` or string instead of a `(bool, Any)` tuple. | Always return `(True, validated_output)` or `(False, "Clear retry feedback")`. |
 
-### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{2. Silent Production Failure Modes (Zero Exceptions, Budget & Quality Damage)}}$
+### $\large\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{2. Silent Production Failure Modes (Zero Exceptions, Budget and Quality Damage)}$
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}{\textsf{SILENT TRAP 1: Unbounded `Process.hierarchical` Token Multipliers}}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 1: Unbounded}$ `Process.hierarchical` $\color{#B71C1C}\textsf{Token Multipliers}$
 > Deploying a 4-agent `Process.hierarchical` Crew with `allow_delegation=True` and no `max_iter` runs cleanly in dev — yet under real traffic, manager + worker delegation loops quietly consume **`2×–4×` more tokens** per query than an explicit LangGraph `Command` graph! **Fix:** Set `allow_delegation=False` on `sequential` workers, cap `max_iter=5`, inspect `result.token_usage` in CI, and wrap Crews inside deterministic `Flows`.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 2: Missing `guardrail=` Letting Bad Intermediate Drafts Cascade}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 2: Missing}$ `guardrail=` $\color{#D84315}\textsf{Letting Bad Intermediate Drafts Cascade}$
 > In a 3-task sequential Crew, if Task 1 (`Researcher`) fails to find real numbers and writes an apologetic guess, Task 2 and Task 3 cheerfully polish that fabricated guess into a sleek executive memo! **Fix:** Attach a deterministic `guardrail=` function on Task 1 verifying required IDs, citations, or schema fields *before* Task 2 ever starts.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}{\textsf{SILENT TRAP 3: Leaving `mcps=` Unfiltered Across Multi-Server Connects}}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Leaving}$ `mcps=` $\color{#D84315}\textsf{Unfiltered Across Multi-Server Connects}$
 > Connecting an `Agent(mcps=[server])` without `tool_filter=create_static_tool_filter(...)` exposes every administrative or destructive tool on that MCP server directly to an autonomous role-playing agent! Always whitelist only the exact read/safe tool names each agent's role requires.
 
 ---
@@ -402,7 +434,7 @@ res = Crew(agents=[a], tasks=[t], process=Process.sequential).kickoff(inputs={"q
 ### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 1 (Crews vs. Flows + Token Optimization)}}$
 You built a 3-agent `Process.hierarchical` Crew for a support portal that handles both simple password-reset FAQs (70% of traffic) and complex multi-step order+SLA audits (30% of traffic). After launch, `result.token_usage` shows average cost per ticket is `4×` higher than expected. **How do you redesign this inside CrewAI (or across CrewAI + LangGraph) without rewriting your tools?**
 
-### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}{\textsf{Question 2 (Task Guardrails & MCP Filtering)}}$
+### $\color{#B71C1C}\blacktriangleright\space\color{#D32F2F}\textsf{Question 2 (Task Guardrails and MCP Filtering)}$
 Inside a 2-step sequential Crew (`Investigator` $\rightarrow$ `Writer`), `Investigator` sometimes outputs `"I couldn't reach the tool, assuming standard $50 refund"` — and `Writer` happily mails that fake `$50` guess to the customer! Meanwhile, `Investigator` sees all 15 tools on a shared MCP server including `delete_order`. **What exact two CrewAI parameters fix both issues?**
 
 <details>
@@ -415,7 +447,7 @@ Inside a 2-step sequential Crew (`Investigator` $\rightarrow$ `Writer`), `Invest
 2. **Switch the Crew from `Process.hierarchical` to `Process.sequential`** (with `allow_delegation=False` and `max_iter=5`) if the steps follow a known order — or port the core orchestration to **LangGraph `Command`** (`Module 3.1.06`) for minimal context bloat.
 3. **Zero Tool Rewrites:** Because tools live behind **MCP (`mcps=` / `MCPAdapter`)**, moving between CrewAI and LangGraph reuses 100% of your backend integrations!
 
-### $\color{#2E7D32}\blacktriangleright\space\color{#1B5E20}{\textsf{Answer 2 — Stopping Hallucinated Cascades & Over-Privileged MCP Tools:}}$
+### $\color{#2E7D32}\blacktriangleright\space\color{#1B5E20}\textsf{Answer 2 — Stopping Hallucinated Cascades and Over-Privileged MCP Tools:}$
 1. **Add `guardrail=` (and `guardrail_max_retries=2`) on the `Investigator` `Task`:** Validate that the output contains verified tool facts/IDs and no uncertainty phrases before `Writer` is ever allowed to run.
 2. **Add `tool_filter=create_static_tool_filter(allowed_tool_names=[...])` inside `MCPServerHTTP(...)`:** Whitelist strictly read-only lookup tools inside `mcps=[...]` so `delete_order` never enters the agent's prompt!
 
