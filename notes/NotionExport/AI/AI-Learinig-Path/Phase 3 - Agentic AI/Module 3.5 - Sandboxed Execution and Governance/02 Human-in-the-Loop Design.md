@@ -44,7 +44,7 @@ Every term below is collected in the root [AI Terms — Plain-English Glossary](
 
 ## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea}}$
 
-### $\large\color{#00695C}\blacktriangleright\space\color{#004D40}{\textsf{The Analogy: Corporate Expense Limits (Not Asking Permission for a $4 Coffee)}}$
+### $\large\color{#00695C}\blacktriangleright\space\color{#004D40}{\textsf{The Analogy: Corporate Expense Limits}}$ (Not Asking Permission for a `$4` Coffee)
 
 Imagine a reliable junior analyst on your finance team:
 * **Read-Only Research & Small Purchases (`amount <= $500`):** They look up vendor catalogs, summarize policies, and book a $40 train ticket autonomously. Asking their manager to sign a form for every Google search or $4 coffee causes **Alert Fatigue** — the manager gets spammed 200 times a day and stops actually reading what they click **"Approve"** on!

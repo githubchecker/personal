@@ -1,4 +1,4 @@
-# $\Huge\color{#0D47A1}{\textsf{Phase 1 Capstone — Streaming Multi-Provider AI Gateway}}
+# $\Huge\color{#0D47A1}{\textsf{Phase 1 Capstone — Streaming Multi-Provider AI Gateway}}$
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Curriculum](https://img.shields.io/badge/Roadmap-Phase%201%20Capstone-0288D1?style=for-the-badge&logo=compass&logoColor=white)](README.md)
@@ -447,7 +447,7 @@ CMD ["fastapi", "run", "gateway/main.py", "--port", "8000"]
 
 ![Stop Check](https://img.shields.io/badge/CHECKPOINT-STOP%20%26%20SELF%20CHECK-D32F2F?style=for-the-badge&logo=stop&logoColor=white)
 
-## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Phase 1 Final Architecture Check}}
+## 🛑 $\Large\color{#B71C1C}\blacksquare\space\color{#D32F2F}{\textsf{STOP — Phase 1 Final Architecture Check}}$
 
 Look at the complete gateway above. If you deploy **4 container replicas** of this gateway in production tomorrow, **which two in-memory structures inside `gateway/main.py` would silently split across replicas—and what shared backend replaces both in Phase 4?**
 

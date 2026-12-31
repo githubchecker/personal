@@ -1,4 +1,4 @@
-# $\Huge\color{#0D47A1}{\textsf{05 (Optional) — DSPy: Programming, Not Prompting}}
+# $\Huge\color{#0D47A1}{\textsf{05 (Optional) — DSPy: Programming, Not Prompting}}$
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Curriculum](https://img.shields.io/badge/Roadmap-Phase%201.3-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
@@ -162,7 +162,7 @@ def exact_dept(example, pred, trace=None) -> bool:
 
 ![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
 
-## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}
+## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 * **3 Primitives:** `dspy.Signature` (in → out) · `dspy.Predict` / `dspy.ChainOfThought` (modules) · `BootstrapFewShot` / `MIPROv2` (teleprompters).
 * **When DSPy Wins:** High-volume prompts with eval data, multi-step pipelines, or recompiling cleanly for a new model. Skip for simple 1-off prompts!

@@ -50,7 +50,7 @@ flowchart TB
 
 > **Priority Legend:** `🔴 MUST` (JD-verified core) · `🟡 SHOULD` (Architect differentiator) · `⚪ OPTIONAL` (Labelled awareness — never omitted!) · `🟢 MILESTONE / CAPSTONE` (2-stage runnable project)
 
-### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Module 2.1 — RAG Pipeline Architecture (100\% Mandatory)}}$
+### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Module 2.1 — RAG Pipeline Architecture (}}$ `100%` $\large\color{#0D47A1}{\textsf{Mandatory)}}$
 
 | $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
 | :---: | :--- | :---: | :---: | :--- |

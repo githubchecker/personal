@@ -88,7 +88,7 @@ flowchart TB
 
 ![Stage 1](https://img.shields.io/badge/STAGE%20A-RUNNABLE%20CAPSTONE%20(MOCK__MODE)-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
-## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Complete Runnable Platform (}$`MOCK_MODE=true`$\Large\color{#00897B}{\textsf{, \$0.00)}}$
+## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Complete Runnable Platform}}$ (`MOCK_MODE=true`, `$0.00`)
 
 ### $\large\color{#00695C}\blacktriangleright\space\color{#004D40}{\textsf{1. Project Manifest, Env Template and Portfolio README (}}$ `pyproject.toml`, `.env.example`, `README.md` $\color{#004D40}{\textsf{)}}$
 

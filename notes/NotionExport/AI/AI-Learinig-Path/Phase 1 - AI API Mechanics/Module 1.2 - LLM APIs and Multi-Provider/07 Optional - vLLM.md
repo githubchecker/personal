@@ -1,4 +1,4 @@
-# $\Huge\color{#0D47A1}{\textsf{07 (Optional) — vLLM: High-Throughput Self-Hosting}}
+# $\Huge\color{#0D47A1}{\textsf{07 (Optional) — vLLM: High-Throughput Self-Hosting}}$
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Curriculum](https://img.shields.io/badge/Roadmap-Phase%201.2-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
@@ -179,7 +179,7 @@ async def ask_vllm(prompt: str) -> str:
 
 ![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
 
-## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}
+## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 * **Command:** `vllm serve meta-llama/Llama-3-8B-Instruct --port 8000` (add `--quantization awq` or `gptq` for 4-bit GPU serving).
 * **Two Superpowers:** **PagedAttention** (non-contiguous KV-cache pages eliminate VRAM waste) + **Continuous Batching** (high concurrent throughput).

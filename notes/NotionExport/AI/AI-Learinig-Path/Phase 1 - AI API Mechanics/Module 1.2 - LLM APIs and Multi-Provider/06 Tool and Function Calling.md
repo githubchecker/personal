@@ -1,4 +1,4 @@
-# $\Huge\color{#0D47A1}{\textsf{06 — Tool and Function Calling}}
+# $\Huge\color{#0D47A1}{\textsf{06 — Tool and Function Calling}}$
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Curriculum](https://img.shields.io/badge/Roadmap-Phase%201.2-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
@@ -253,7 +253,7 @@ async def run_tool_agent(user_question: str, max_rounds: int = 5) -> str:
 
 ![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
 
-## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}
+## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 ```python
 # 1. Schema from Pydantic:  parameters = WeatherArgs.model_json_schema()

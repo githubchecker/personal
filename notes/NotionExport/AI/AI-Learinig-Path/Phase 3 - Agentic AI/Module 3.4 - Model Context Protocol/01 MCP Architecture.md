@@ -140,7 +140,7 @@ flowchart TB
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Deep Reference: Server Primitives and Stateless Interaction (}}}$ `SEP-2577` $\color{#BF360C}{\textsf{)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{3. Deep Reference: Server Primitives and Stateless Interaction}}$ (`SEP-2577`)
 
 Notice the **control model** separating MCP's three active server primitives — interviewers test this distinction constantly:
 

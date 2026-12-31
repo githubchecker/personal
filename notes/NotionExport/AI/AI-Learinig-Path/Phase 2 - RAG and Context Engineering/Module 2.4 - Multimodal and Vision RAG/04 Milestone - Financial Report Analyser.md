@@ -57,7 +57,7 @@ flowchart LR
 
 ![Stage 1](https://img.shields.io/badge/STAGE%20A-ZERO--KEY%20CHART--PDF%20LAB-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
-## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Zero-Key Chart-PDF Lab (Run Immediately for \$0.00)}}$
+## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Zero-Key Chart-PDF Lab (Run Immediately for}}$ `$0.00` $\Large\color{#00897B}{\textsf{)}}$
 
 Save as `milestone_2_4_stage_a.py` and run it directly — zero paid API keys required! It creates `acme_q3_2026_report.pdf` with a real embedded bar chart on Page 2, proves text extraction goes blind on the chart, and runs the complete multimodal detection → `200 DPI` PNG → VLM-to-Text indexing → top-page retrieval pipeline locally!
 

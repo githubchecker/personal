@@ -1,4 +1,4 @@
-# $\Huge\color{#0D47A1}{\textsf{04 — Context-Window Engineering}}
+# $\Huge\color{#0D47A1}{\textsf{04 — Context-Window Engineering}}$
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Curriculum](https://img.shields.io/badge/Roadmap-Phase%201.3-0288D1?style=for-the-badge&logo=compass&logoColor=white)](../README.md)
@@ -244,7 +244,7 @@ Integrating dedicated **reasoning models** (`o3`, `o3-mini`, `DeepSeek-R1`) requ
 
 ![Quick Reference](https://img.shields.io/badge/CHEAT%20SHEET-QUICK%20REFERENCE-2E7D32?style=for-the-badge&logo=codeigniter&logoColor=white)
 
-## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}
+## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
 * **Budget:** `system + rolling_summary + recent_turns + retrieved_chunks + reserved_output <= context_window` (counted via `tiktoken`).
 * **KV Cache Order:** **Static prefix FIRST** (`system` + examples) → **Dynamic tail LAST** (timestamps + user query).

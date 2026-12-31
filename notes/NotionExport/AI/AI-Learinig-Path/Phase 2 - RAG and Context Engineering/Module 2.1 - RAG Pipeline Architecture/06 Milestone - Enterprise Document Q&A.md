@@ -63,7 +63,7 @@ flowchart LR
 
 ![Stage 1](https://img.shields.io/badge/STAGE%20A-ZERO--KEY%20LOCAL%20HARNESS-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
-## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Zero-Key Local Harness (Run Immediately for \$0.00)}}$
+## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Zero-Key Local Harness (Run Immediately for}}$ `$0.00` $\Large\color{#00897B}{\textsf{)}}$
 
 Save this script as `milestone_2_1_stage_a.py` and run it right away — it needs **zero API keys** and **zero external PDF downloads**! It generates a realistic multi-topic 8-page PDF (with Page 8 saved as an **image-only scanned page**!), exercises our Lesson 02 OCR fallback, and proves why smaller overlapping header-enriched chunks lift **`Recall@5`** and **`MRR`**.
 

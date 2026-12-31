@@ -52,7 +52,7 @@ flowchart LR
 
 ![Stage 1](https://img.shields.io/badge/STAGE%20A-ZERO--KEY%20LOCAL%20BENCHMARK-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 
-## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Zero-Key Local Benchmark (Run Immediately for \$0.00)}}$
+## 🧪 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage A — Zero-Key Local Benchmark (Run Immediately for}}$ `$0.00` $\Large\color{#00897B}{\textsf{)}}$
 
 Save this script as `milestone_2_3_stage_a.py` and run it directly — zero paid API keys required! (Optional: set `USE_HF_RERANKER=1` with `sentence-transformers` installed to run the real `cross-encoder/ms-marco-MiniLM-L-6-v2` PyTorch model right on your CPU!)
 

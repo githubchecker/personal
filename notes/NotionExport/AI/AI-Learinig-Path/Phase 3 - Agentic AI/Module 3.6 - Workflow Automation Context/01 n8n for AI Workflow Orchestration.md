@@ -107,7 +107,7 @@ flowchart LR
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Bridging n8n $\leftrightarrow$ FastAPI Safely (HMAC-SHA256 + 202 Async Pattern)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Bridging n8n}}$ $\large\color{#BF360C}\leftrightarrow$ $\large\color{#BF360C}{\textsf{FastAPI Safely (HMAC-SHA256 + 202 Async Pattern)}}$
 
 The **#1 mistake** engineers make when bridging n8n to Python is putting an unauthenticated, synchronous FastAPI endpoint behind an n8n HTTP Request node. Here is the production-hardened FastAPI receiver pattern:
 

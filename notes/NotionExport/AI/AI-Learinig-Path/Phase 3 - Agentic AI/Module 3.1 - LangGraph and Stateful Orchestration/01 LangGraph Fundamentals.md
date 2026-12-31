@@ -130,7 +130,7 @@ Before LangGraph, engineers wired multi-step AI logic using raw Python loops and
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Ground-Up Progression (Pure Python, Zero LLM,}}$ `$0.00` $\large\color{#BF360C}{\textsf{)}}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Ground-Up Progression}}$ (Pure Python, Zero LLM, `$0.00`)
 
 Instead of throwing LLMs, reducers, messages, and routing at you all at once, let us snap **one LangGraph brick at a time** in plain Python — **no API key needed**:
 
