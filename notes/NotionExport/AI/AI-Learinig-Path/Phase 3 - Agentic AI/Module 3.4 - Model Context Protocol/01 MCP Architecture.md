@@ -210,7 +210,7 @@ Standardizing on **MCP (`2026-07-28` Stateless HTTP)** completely changes how en
 
 ## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
 
-| $\color{#4A148C}\textsf{\textbf{Choice}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Pick This Option}}$ | $\color{#BF360C}\textsf{\textbf{Avoid Alternative $\rightarrow$ Because}}$ |
+| $\color{#4A148C}\textsf{\textbf{Choice}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Pick This Option}}$ | $\color{#BF360C}\textsf{\textbf{Avoid Alternative}}\space\color{#BF360C}\rightarrow\space\color{#BF360C}\textsf{\textbf{Because}}$ |
 | :--- | :---: | :--- | :--- |
 | **Transport** | `🟢 Core` | `stdio` (local) vs `Streamable HTTP` (remote) | Avoid legacy `SSE` on new servers (dual endpoints break stateless scaling!). |
 | **Server Primitive** | `🟢 Core` | `Tools` vs `Resources` vs `Prompts` | LLM action $\rightarrow$ `Tools` · Read-only schema/doc preload $\rightarrow$ `Resources` · User slash menu $\rightarrow$ `Prompts`. |

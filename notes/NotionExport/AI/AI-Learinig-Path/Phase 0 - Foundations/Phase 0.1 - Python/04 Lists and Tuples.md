@@ -30,7 +30,7 @@
 | $\color{#D32F2F}\mathbf{Aliasing}$ | Two names pointing at the *same* object in memory; editing one changes both. |
 | $\color{#00838F}\mathbf{Array}$ | A sequence storing raw, single-typed contiguous numbers (e.g. NumPy / `array.array`). |
 | $\color{#00695C}\mathbf{Unpacking}$ | Extracting elements directly into individual variables (`x, y = point`). |
-| $\color{#2E7D32}\mathbf{Rest\space Operator\space (*)}$ | Collecting all leftover elements during unpacking into a list (`first, *rest = items`). |
+| $\color{#2E7D32}\mathbf{Rest\space Operator}$ (`*`) | Collecting all leftover elements during unpacking into a list (`first, *rest = items`). |
 
 ![Stage 1](https://img.shields.io/badge/STAGE%201-THE%20SIMPLE%20IDEA-00897B?style=for-the-badge&logo=lightbulb&logoColor=white)
 

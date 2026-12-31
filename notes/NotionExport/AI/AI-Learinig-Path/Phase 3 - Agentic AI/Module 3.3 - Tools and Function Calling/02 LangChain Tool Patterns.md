@@ -365,7 +365,7 @@ In real production teams, ~85% of tools are **`@tool` functions** using `Annotat
 
 ## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use}}$
 
-| $\color{#4A148C}\textsf{\textbf{Tool Pattern}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Use When}}$ | $\color{#BF360C}\textsf{\textbf{Avoid When $\rightarrow$ Use Sibling}}$ | $\color{#B71C1C}\textsf{\textbf{Top Gotcha}}$ |
+| $\color{#4A148C}\textsf{\textbf{Tool Pattern}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Use When}}$ | $\color{#BF360C}\textsf{\textbf{Avoid When}}\space\color{#BF360C}\rightarrow\space\color{#BF360C}\textsf{\textbf{Use Sibling}}$ | $\color{#B71C1C}\textsf{\textbf{Top Gotcha}}$ |
 | :--- | :---: | :--- | :--- | :--- |
 | **`@tool`** | `🟢 Core` | Most new tools; inline `Annotated` validation + `ToolRuntime` | Persistent DB pool $\rightarrow$ `BaseTool`; existing unmodifiable fn $\rightarrow$ `StructuredTool` | Docstring **is** the LLM description; `args_schema=` breaks bare `ToolRuntime`! |
 | **`StructuredTool.from_function`** | `🟡 Occasional` | Wrapping existing funcs (`func=` + `coroutine=`) or dynamic config generation | Simple new fn $\rightarrow$ `@tool`; stateful client $\rightarrow$ `BaseTool` | Omitting `func=` fails if any caller uses sync `.invoke()`! |

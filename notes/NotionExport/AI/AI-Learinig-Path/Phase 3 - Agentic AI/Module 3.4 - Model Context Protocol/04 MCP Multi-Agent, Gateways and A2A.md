@@ -222,7 +222,7 @@ Remember **all three communication layers** cleanly so you never over-engineer o
 
 ## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use (LangGraph vs. MCP vs. A2A)}}$
 
-| $\color{#4A148C}\textsf{\textbf{Scenario}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Pick This Option}}$ | $\color{#BF360C}\textsf{\textbf{Avoid Alternative $\rightarrow$ Because}}$ |
+| $\color{#4A148C}\textsf{\textbf{Scenario}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#0D47A1}\textsf{\textbf{Pick This Option}}$ | $\color{#BF360C}\textsf{\textbf{Avoid Alternative}}\space\color{#BF360C}\rightarrow\space\color{#BF360C}\textsf{\textbf{Because}}$ |
 | :--- | :---: | :--- | :--- |
 | **Connecting an agent to Postgres, Blob, SharePoint, or REST** | `🟢 Core` | **MCP** | Avoid A2A $\rightarrow$ DBs/files are passive tools, not autonomous peer agents! |
 | **Routing between 3 specialists inside ONE Python team app** | `🟢 Core` | **LangGraph `Command` / Subgraphs** | Avoid A2A $\rightarrow$ unnecessary HTTP/JWS serialization inside one trust boundary! |
