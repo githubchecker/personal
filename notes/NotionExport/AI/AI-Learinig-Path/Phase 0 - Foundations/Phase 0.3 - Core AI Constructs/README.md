@@ -16,9 +16,9 @@
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{How to Navigate Phase 0.3 (Core 80/20 vs. Architect vs. Reference)}}$
-> * $\color{#00C853}\blacktriangleright$ **🟢 Core Track (Master First):** Counting tokens with `tiktoken`, context-window & 3–5× output cost math, Cosine vs. Euclidean + normalized dot shortcut, `text-embedding-3` & `BGE`, `messages` + `temperature=0`, OpenAI/Anthropic/Azure SDK differences, `stream=True` delta chunks, single-turn tool JSON schemas, and the 2-Stage PDF Splitter.
-> * $\color{#FFB300}\blacktriangleright$ **🟡 Architect Track:** `AutoTokenizer` multi-provider token checks, **`E5` / `Nomic` mandatory prefix rules**, Matryoshka dimension-vs-storage math, and `top_p` tuning.
-> * $\color{#757575}\blacktriangleright$ **⚪ Reference Only:** BPE / WordPiece / SentencePiece dictionary mechanics and `top_k` sampling.
+> * **🟢 Core Track (Master First):** Counting tokens with `tiktoken`, context-window & 3–5× output cost math, Cosine vs. Euclidean + normalized dot shortcut, `text-embedding-3` & `BGE`, `messages` + `temperature=0`, OpenAI/Anthropic/Azure SDK differences, `stream=True` delta chunks, single-turn tool JSON schemas, and the 2-Stage PDF Splitter.
+> * **🟡 Architect Track:** `AutoTokenizer` multi-provider token checks, **`E5` / `Nomic` mandatory prefix rules**, Matryoshka dimension-vs-storage math, and `top_p` tuning.
+> * **⚪ Reference Only:** BPE / WordPiece / SentencePiece dictionary mechanics and `top_k` sampling.
 
 ---
 
@@ -46,7 +46,7 @@ flowchart LR
 
 ### $\Large\color{#1565C0}{\textsf{Curriculum Roadmap (4 Continuous Episodes)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Episode}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Episode}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
 | :---: | :--- | :---: | :--- |
 | **0.3.1** | [Tokenomics: How AI Reads, Counts and Bills Text](0.3.1%20Tokenomics.md) | `🟢 Core` | BPE / WordPiece / SentencePiece, `tiktoken` + HF tokenizers, code/JSON token-inflation trap, input vs. 3–5× output cost math, output-token budget squeeze. |
 | **0.3.2** | [Embedding Vectors: Meaning Space, Distance and Families](0.3.2%20Embedding%20Vectors.md) | `🟢 Core` | 384D–3072D intuition & RAM math, Cosine vs. Euclidean length-bias proof, normalized dot shortcut, `text-embedding-3` / `BGE` / `E5` / `Nomic` (+ prefix traps!), Matryoshka `dimensions=`. |

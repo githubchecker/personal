@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.3` (3 core Claude vs. OpenAI differences), `Module 1.1` (async FastAPI + SSE streaming), and `01 OpenAI SDK`.
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `04 LiteLLM Router` (automatic failover between OpenAI & Claude), `06 Tool Calling`, `Module 1.3 (01)` (Anthropic tool-use structured outputs), and `Phase 4.4` Token Optimisation.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Mastering **`AsyncAnthropic`**, **`.stream()`**, **Extended / Adaptive Thinking**, **Base64 Vision**, **Tool Use**, and **Prompt Caching (~90% read discount)** lets you build resilient multi-provider gateways and slash long-system-prompt bills!
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.3` (3 core Claude vs. OpenAI differences), `Module 1.1` (async FastAPI + SSE streaming), and `01 OpenAI SDK`.
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `04 LiteLLM Router` (automatic failover between OpenAI & Claude), `06 Tool Calling`, `Module 1.3 (01)` (Anthropic tool-use structured outputs), and `Phase 4.4` Token Optimisation.
+> * **$\color{#311B92}{\textsf{Why Care:}}$** Mastering **`AsyncAnthropic`**, **`.stream()`**, **Extended / Adaptive Thinking**, **Base64 Vision**, **Tool Use**, and **Prompt Caching (~90% read discount)** lets you build resilient multi-provider gateways and slash long-system-prompt bills!
 
 ---
 
@@ -78,9 +78,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`AsyncAnthropic`** inside `lifespan`, mastering the **3 differences vs. OpenAI**, filtering **`block.type == "text"`**, streaming cleanly via **`.stream()`** (`text_stream` + `get_final_message()`), and applying **Prompt Caching** on large static prefixes.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Workloads):** Enabling **Extended / Adaptive Thinking** for hard logic, passing **Base64 Vision blocks**, and wiring native **Anthropic Tool Use** (`input_schema` + `tool_result`).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Rarely Tuned):** `top_k` sampling and custom `stop_sequences`.
+> * **Daily Core (90% of Real AI Work):** Using **`AsyncAnthropic`** inside `lifespan`, mastering the **3 differences vs. OpenAI**, filtering **`block.type == "text"`**, streaming cleanly via **`.stream()`** (`text_stream` + `get_final_message()`), and applying **Prompt Caching** on large static prefixes.
+> * **Occasional (Specialized Workloads):** Enabling **Extended / Adaptive Thinking** for hard logic, passing **Base64 Vision blocks**, and wiring native **Anthropic Tool Use** (`input_schema` + `tool_result`).
+> * **Reference Only (Rarely Tuned):** `top_k` sampling and custom `stop_sequences`.
 
 ---
 
@@ -326,15 +326,15 @@ async def ask_with_prompt_cache(question: str) -> str:
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Dual-Vendor Resilience (`04 LiteLLM`):** Knowing both OpenAI (`01`) and Claude (`02`) lets your gateway fail over seamlessly when either vendor hits an outage or `429` spike.
-* $\color{#00897B}\bullet$ **Massive Prefill Savings:** Pairing a stable system manual (`1.3.04`) with Anthropic Prompt Caching cuts repeated RAG and agent prefill costs by up to 90%.
+* **Dual-Vendor Resilience (`04 LiteLLM`):** Knowing both OpenAI (`01`) and Claude (`02`) lets your gateway fail over seamlessly when either vendor hits an outage or `429` spike.
+* **Massive Prefill Savings:** Pairing a stable system manual (`1.3.04`) with Anthropic Prompt Caching cuts repeated RAG and agent prefill costs by up to 90%.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Enterprise Azure OpenAI (`AsyncAzureOpenAI`, Entra ID & Content Filters)** → next lesson (`03 Azure OpenAI`)
-> * $\color{#0288D1}\bullet$ **Unifying OpenAI + Anthropic + Azure behind one failover router (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
-> * $\color{#0288D1}\bullet$ **Full multi-round tool loops & forcing Anthropic structured JSON via `instructor`** → `06 Tool Calling` & `Module 1.3 (01)`
-> * $\color{#0288D1}\bullet$ **Anthropic Message Batches API (50% async bulk discount)** → `Phase 4` (`4.4.03`)
+> * **Enterprise Azure OpenAI (`AsyncAzureOpenAI`, Entra ID & Content Filters)** → next lesson (`03 Azure OpenAI`)
+> * **Unifying OpenAI + Anthropic + Azure behind one failover router (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
+> * **Full multi-round tool loops & forcing Anthropic structured JSON via `instructor`** → `06 Tool Calling` & `Module 1.3 (01)`
+> * **Anthropic Message Batches API (50% async bulk discount)** → `Phase 4` (`4.4.03`)
 
 ---
 
@@ -393,7 +393,7 @@ reply = "".join(b.text for b in msg.content if b.type == "text")
 # 4. Tool Use:       tools=[{"name":..., "input_schema":{...}}] -> stop_reason == "tool_use" -> "tool_result"
 ```
 
-* $\color{#2E7D32}\bullet$ **3 Differences vs. OpenAI:** `max_tokens` **required** · `system=` **top-level** · **`content`** is a list of typed blocks.
+* **3 Differences vs. OpenAI:** `max_tokens` **required** · `system=` **top-level** · **`content`** is a list of typed blocks.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -419,8 +419,8 @@ reply = "".join(b.text for b in msg.content if b.type == "text")
 3. **`msg.content[0].text`:** Crashes with `AttributeError` because with thinking enabled, **`msg.content[0]` is a `ThinkingBlock`** (no `.text`)! Fix: `"".join(b.text for b in msg.content if b.type == "text")`.
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why Caching a Unique One-Off Invoice Loses Money}}$
-* $\color{#D32F2F}\bullet$ **Their input bill goes UP by ~25%!** Because creating an ephemeral cache entry costs **`1.25×`** normal input price and that unique invoice is **never read a second time** within the 5-minute TTL, they pay the write surcharge with zero `0.10×` cache reads!
-* $\color{#2E7D32}\bullet$ **Fix:** Apply `cache_control` strictly to **shared, static prefixes** (like a 3,000-token system policy manual) reused across multiple calls!
+* **Their input bill goes UP by ~25%!** Because creating an ephemeral cache entry costs **`1.25×`** normal input price and that unique invoice is **never read a second time** within the 5-minute TTL, they pay the write surcharge with zero `0.10×` cache reads!
+* **Fix:** Apply `cache_control` strictly to **shared, static prefixes** (like a 3,000-token system policy manual) reused across multiple calls!
 
 ---
 

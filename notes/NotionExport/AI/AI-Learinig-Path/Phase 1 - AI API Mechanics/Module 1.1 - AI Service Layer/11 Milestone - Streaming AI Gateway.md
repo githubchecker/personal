@@ -47,8 +47,8 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Every Piece Has One Job}}$
-> * $\color{#00C853}\blacktriangleright$ **Core Backbone (`Stage A`):** FastAPI + Pydantic validation + `APIKeyHeader` auth + SSE `StreamingResponse`.
-> * $\color{#FFB300}\blacktriangleright$ **Production Hardening (`Stage B`):** `lifespan` client reuse, `slowapi` rate limits, `is_disconnected()` + mid-stream `event: error`, `BackgroundTasks` logging, `TestClient` suite, and non-root `Dockerfile`.
+> * **Core Backbone (`Stage A`):** FastAPI + Pydantic validation + `APIKeyHeader` auth + SSE `StreamingResponse`.
+> * **Production Hardening (`Stage B`):** `lifespan` client reuse, `slowapi` rate limits, `is_disconnected()` + mid-stream `event: error`, `BackgroundTasks` logging, `TestClient` suite, and non-root `Dockerfile`.
 
 | $\color{#4A148C}\textsf{\textbf{Lesson}}$ | $\color{#0D47A1}\textsf{\textbf{Component in Gateway}}$ | $\color{#BF360C}\textsf{\textbf{Failure Prevented}}$ |
 | :---: | :--- | :--- |
@@ -341,12 +341,12 @@ docker run -p 8000:8000 ai-gateway
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Why BackgroundTasks Goes in finally: (With Explicit background=bg)}}$
-* $\color{#2E7D32}\bullet$ **Off the critical path:** Usage logging isn't needed by the user! Logging *before* returning delays TTFT, and logging *inside* the `async for` loop stalls between every streamed token. Scheduling `bg.add_task(...)` inside **`finally:`** (and passing `background=bg` to `StreamingResponse`) ensures usage logs **after** the complete stream ends—*and* still accurately records partial tokens even if the stream errors or the user disconnects mid-reply!
-* $\color{#0288D1}\bullet$ **Bonus (`with TestClient(app)`):** Wrapping `TestClient(app)` inside `with` triggers FastAPI's **`lifespan` startup/shutdown** hooks so `app.state.llm` and `app.state.usage_ledger` are properly initialized before test requests run!
+* **Off the critical path:** Usage logging isn't needed by the user! Logging *before* returning delays TTFT, and logging *inside* the `async for` loop stalls between every streamed token. Scheduling `bg.add_task(...)` inside **`finally:`** (and passing `background=bg` to `StreamingResponse`) ensures usage logs **after** the complete stream ends—*and* still accurately records partial tokens even if the stream errors or the user disconnects mid-reply!
+* **Bonus (`with TestClient(app)`):** Wrapping `TestClient(app)` inside `with` triggers FastAPI's **`lifespan` startup/shutdown** hooks so `app.state.llm` and `app.state.usage_ledger` are properly initialized before test requests run!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why Non-Root Containers Use Port 8000 Instead of Port 80}}$
-* $\color{#D32F2F}\bullet$ On Linux, ports below `1024` (like `80` and `443`) are **privileged ports** restricted to `root`. Switching to non-root `USER appuser` and then binding `--port 80` crashes the container with **`PermissionError: [Errno 13] Permission denied`**!
-* $\color{#2E7D32}\bullet$ Running on an unprivileged port like **`8000`** lets `appuser` bind safely while your cloud load balancer / reverse proxy handles external port `443`/`80` traffic.
+* On Linux, ports below `1024` (like `80` and `443`) are **privileged ports** restricted to `root`. Switching to non-root `USER appuser` and then binding `--port 80` crashes the container with **`PermissionError: [Errno 13] Permission denied`**!
+* Running on an unprivileged port like **`8000`** lets `appuser` bind safely while your cloud load balancer / reverse proxy handles external port `443`/`80` traffic.
 
 </details>
 

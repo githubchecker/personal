@@ -16,11 +16,11 @@
 This is **Portfolio Project 1** from the AI Engineer / Architect Road Map — the flagship repository that proves to hiring managers you can ship a **production, multimodal, eval-backed Enterprise RAG platform** rather than a notebook toy.
 
 It unites **every single engineering layer** you built across **Phase 1** and **Phase 2**:
-* $\color{#0288D1}\blacktriangleright$ **From Phase 1:** Async FastAPI gateway, SSE `StreamingResponse`, `lifespan` resource pooling, Pydantic `BaseSettings`, `APIKeyHeader` auth, `slowapi` rate limiting, XML prompt hardening, non-root multi-stage `Dockerfile`, and `pytest`.
-* $\color{#00897B}\blacktriangleright$ **From Module 2.1:** `PyMuPDF` ingestion router, `content_hash` idempotency, token-aware recursive chunking + `[source | p.N]` contextual headers, batched `AsyncOpenAI` embeddings, and leak-free `(source, page, evidence_span)` **`Recall@5` before/after** evaluation!
-* $\color{#BF360C}\blacktriangleright$ **From Module 2.2:** **`pgvector`** HNSW (`m=16, ef_construction=64`, `SET LOCAL hnsw.ef_search`, `SET LOCAL hnsw.iterative_scan = relaxed_order`) + `asyncpg` pool (`init=register_vector`) on **Azure Database for PostgreSQL Flexible Server** behind Private Endpoints.
-* $\color{#4A148C}\blacktriangleright$ **From Module 2.3:** Hybrid **BM25 + Dense RRF (`k = 60`)** + **`cohere.AsyncClientV2` (`rerank-v5.0-fast`)** with resilient RRF fallback + **`LongContextReorder`**.
-* $\color{#D32F2F}\blacktriangleright$ **From Module 2.4:** Automatic visual-page detection (`page.get_images()` / `len(text) < 30`) → **`200 DPI` PNG** (`image_uri`) + index-time **VLM-to-Text** + live Vision routing at query time!
+* **From Phase 1:** Async FastAPI gateway, SSE `StreamingResponse`, `lifespan` resource pooling, Pydantic `BaseSettings`, `APIKeyHeader` auth, `slowapi` rate limiting, XML prompt hardening, non-root multi-stage `Dockerfile`, and `pytest`.
+* **From Module 2.1:** `PyMuPDF` ingestion router, `content_hash` idempotency, token-aware recursive chunking + `[source | p.N]` contextual headers, batched `AsyncOpenAI` embeddings, and leak-free `(source, page, evidence_span)` **`Recall@5` before/after** evaluation!
+* **From Module 2.2:** **`pgvector`** HNSW (`m=16, ef_construction=64`, `SET LOCAL hnsw.ef_search`, `SET LOCAL hnsw.iterative_scan = relaxed_order`) + `asyncpg` pool (`init=register_vector`) on **Azure Database for PostgreSQL Flexible Server** behind Private Endpoints.
+* **From Module 2.3:** Hybrid **BM25 + Dense RRF (`k = 60`)** + **`cohere.AsyncClientV2` (`rerank-v5.0-fast`)** with resilient RRF fallback + **`LongContextReorder`**.
+* **From Module 2.4:** Automatic visual-page detection (`page.get_images()` / `len(text) < 30`) → **`200 DPI` PNG** (`image_uri`) + index-time **VLM-to-Text** + live Vision routing at query time!
 
 ```mermaid
 flowchart TB
@@ -954,10 +954,10 @@ services:
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Production Azure Deployment Checklist (Road Map Portfolio Target)}}$
 
-* $\color{#2E7D32}\bullet$ **API Layer — Azure Container Apps:** Deploy the non-root container with HTTPS ingress, auto-scaling (`minReplicas=1`), and system-assigned **Managed Identity** (`DefaultAzureCredential`).
-* $\color{#2E7D32}\bullet$ **Vector Store — Azure Database for PostgreSQL Flexible Server:** Enable `azure.extensions = VECTOR`, run `sql/schema.sql`, co-locate in the **exact same Azure region** (`Data Gravity`, Lesson `2.2.05`), and keep `SET LOCAL hnsw.iterative_scan = relaxed_order` active (`pgvector 0.8.7`).
-* $\color{#2E7D32}\bullet$ **Visual Blob Storage & Key Vault:** Grant the Container App's Managed Identity `Storage Blob Data Contributor` on `visual-pages` and Key Vault Secrets User — zero hardcoded keys! Wire Postgres + Blob over **Azure Private Endpoints**.
-* $\color{#2E7D32}\bullet$ **Required GitHub Portfolio Proof Artifacts:** Commit your architecture diagram, `evals/eval_chunking.py` **`Recall@5` before vs. after** numbers, **`est_cost_usd` per query**, and `evals/eval_history.jsonl` across commits! *(Full-Track Portfolio Differentiator: add a `ColQwen2` / `byaldi` retrieval branch and benchmark chart recall vs. VLM-to-Text!)*
+* **API Layer — Azure Container Apps:** Deploy the non-root container with HTTPS ingress, auto-scaling (`minReplicas=1`), and system-assigned **Managed Identity** (`DefaultAzureCredential`).
+* **Vector Store — Azure Database for PostgreSQL Flexible Server:** Enable `azure.extensions = VECTOR`, run `sql/schema.sql`, co-locate in the **exact same Azure region** (`Data Gravity`, Lesson `2.2.05`), and keep `SET LOCAL hnsw.iterative_scan = relaxed_order` active (`pgvector 0.8.7`).
+* **Visual Blob Storage & Key Vault:** Grant the Container App's Managed Identity `Storage Blob Data Contributor` on `visual-pages` and Key Vault Secrets User — zero hardcoded keys! Wire Postgres + Blob over **Azure Private Endpoints**.
+* **Required GitHub Portfolio Proof Artifacts:** Commit your architecture diagram, `evals/eval_chunking.py` **`Recall@5` before vs. after** numbers, **`est_cost_usd` per query**, and `evals/eval_history.jsonl` across commits! *(Full-Track Portfolio Differentiator: add a `ColQwen2` / `byaldi` retrieval branch and benchmark chart recall vs. VLM-to-Text!)*
 
 ---
 
@@ -985,8 +985,8 @@ jobs:
       #   run: pytest tests/test_ragas_faithfulness.py
 ```
 
-* $\color{#4A148C}\blacktriangleright$ **Phase 3 Upgrade:** Wrap `/query/stream` retrieval as a **LangGraph RAG Tool** and expose your Postgres/Blob stores over an **MCP Server** (`Module 3.4`).
-* $\color{#D32F2F}\blacktriangleright$ **Phase 4 Upgrade:** Flip on **`LANGCHAIN_TRACING_V2=true` (LangSmith)**, uncomment the **`RAGAS Faithfulness >= 0.85`** GitHub Actions gate, add **`Presidio` PII redaction** + **`Llama Guard`** input filtering, and place a **Redis Semantic Cache** in front of `/query/stream`!
+* **Phase 3 Upgrade:** Wrap `/query/stream` retrieval as a **LangGraph RAG Tool** and expose your Postgres/Blob stores over an **MCP Server** (`Module 3.4`).
+* **Phase 4 Upgrade:** Flip on **`LANGCHAIN_TRACING_V2=true` (LangSmith)**, uncomment the **`RAGAS Faithfulness >= 0.85`** GitHub Actions gate, add **`Presidio` PII redaction** + **`Llama Guard`** input filtering, and place a **Redis Semantic Cache** in front of `/query/stream`!
 
 ---
 

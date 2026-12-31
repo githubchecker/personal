@@ -74,9 +74,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** `asyncio` for I/O-bound tasks (concurrent LLM API calls, embedding fetches, web scraping), `async def`, `await`, `asyncio.gather(*tasks)` for parallel execution, and `ThreadPoolExecutor` for running legacy blocking calls without stalling the async event loop.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (CPU Heavy and Rate Limiting):** `multiprocessing` for CPU-bound tasks (tokenization, local vector embeddings), `asyncio.Semaphore(max_concurrent)` for preventing 429 rate limit errors from API providers.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Low-Level):** `asyncio.Queue`, `asyncio.Lock`, manual `threading.Thread` lifecycle management, process IPC pipes.
+> * **Daily Core (90% of Real AI Work):** `asyncio` for I/O-bound tasks (concurrent LLM API calls, embedding fetches, web scraping), `async def`, `await`, `asyncio.gather(*tasks)` for parallel execution, and `ThreadPoolExecutor` for running legacy blocking calls without stalling the async event loop.
+> * **Occasional (CPU Heavy and Rate Limiting):** `multiprocessing` for CPU-bound tasks (tokenization, local vector embeddings), `asyncio.Semaphore(max_concurrent)` for preventing 429 rate limit errors from API providers.
+> * **Reference Only (Exhaustive and Low-Level):** `asyncio.Queue`, `asyncio.Lock`, manual `threading.Thread` lifecycle management, process IPC pipes.
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{23.1 The GIL (one microphone)}}$
 

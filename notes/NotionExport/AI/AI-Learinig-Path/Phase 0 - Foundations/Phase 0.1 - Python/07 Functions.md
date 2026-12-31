@@ -67,9 +67,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Function definitions `def func(...)`, immutable default arguments (always `default=None`, never mutable lists `default=[]`), `*args` and `**kwargs` (essential for decorators, middleware, and forwarding options to LLM client libraries), explicit `return`, and type annotations.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Clean API Signatures):** Keyword-only parameters (`def func(*, prompt, model)` for safer configuration), lambdas for custom sorting `key=lambda d: d.score`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Fragile):** Positional-only parameters (`/`), `global` and `nonlocal` keywords (avoid global mutable state in production), deep recursion (Python lacks tail-call optimization).
+> * **Daily Core (90% of Real AI Work):** Function definitions `def func(...)`, immutable default arguments (always `default=None`, never mutable lists `default=[]`), `*args` and `**kwargs` (essential for decorators, middleware, and forwarding options to LLM client libraries), explicit `return`, and type annotations.
+> * **Occasional (Clean API Signatures):** Keyword-only parameters (`def func(*, prompt, model)` for safer configuration), lambdas for custom sorting `key=lambda d: d.score`.
+> * **Reference Only (Exhaustive and Fragile):** Positional-only parameters (`/`), `global` and `nonlocal` keywords (avoid global mutable state in production), deep recursion (Python lacks tail-call optimization).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{7.1 Defining, Calling and Return Values (Data Types, Multiple Returns, Implicit None)}}$
 

@@ -17,13 +17,13 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** Even with Hybrid Search (`02`), Cross-Encoder Reranking (`03`), and Compression (`04`), standard RAG retrieves **isolated chunks**. That nails single-fact lookups (*"What is our refund window?"*). Yet watch standard RAG hit a brick wall on **two real enterprise questions**:
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** Even with Hybrid Search (`02`), Cross-Encoder Reranking (`03`), and Compression (`04`), standard RAG retrieves **isolated chunks**. That nails single-fact lookups (*"What is our refund window?"*). Yet watch standard RAG hit a brick wall on **two real enterprise questions**:
   1. **Multi-Hop Queries:** *"If the Shenzhen plant making Part `P-12` shuts down, which enterprise customers' orders are delayed?"* Document A links `Plant → Part`, Document B links `Part → Product`, and Document C links `Product → Customer` — **no single chunk mentions both Shenzhen and the customer!**
   2. **Global / Corpus-Wide Thematic Queries:** *"What are the top 5 recurring failure themes across all 1,000 incident postmortems from 2026?"* Fetching 5 chunks out of 1,000 cannot possibly see the whole forest!
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 1.3 (Structured Outputs):** Extracting typed `(Entity, Relationship, Entity)` triples reliably via Pydantic / JSON schema.
   * **Lessons 2.3.01–2.3.03 (Hybrid + Rerank):** Understanding standard chunk retrieval's exact ceiling so you know *when* to reach for a graph!
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Senior-level system-design judgment in architecture reviews — knowing when **Hybrid RAG** wins vs. when **GraphRAG** (or **Hybrid Vector + Graph**) earns its higher indexing cost.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Senior-level system-design judgment in architecture reviews — knowing when **Hybrid RAG** wins vs. when **GraphRAG** (or **Hybrid Vector + Graph**) earns its higher indexing cost.
 
 ---
 

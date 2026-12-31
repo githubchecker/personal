@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson 03, you cut your clean documents into sharp, header-enriched chunks. Now Step 3 of offline indexing turns every chunk into a meaning-vector. Pick the wrong embedding model — an English-only encoder for multilingual contracts, a `512`-token model for `800`-token chunks, or bloated `3072`-dimension vectors when `512` would do — and your retrieval either misses answers or burns `6×` more RAM and cloud spend than needed. Worse, **changing your embedding model later forces you to re-embed and re-index your entire corpus from scratch**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson 03, you cut your clean documents into sharp, header-enriched chunks. Now Step 3 of offline indexing turns every chunk into a meaning-vector. Pick the wrong embedding model — an English-only encoder for multilingual contracts, a `512`-token model for `800`-token chunks, or bloated `3072`-dimension vectors when `512` would do — and your retrieval either misses answers or burns `6×` more RAM and cloud spend than needed. Worse, **changing your embedding model later forces you to re-embed and re-index your entire corpus from scratch**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Modules 0.2 and 0.3 (PyTorch and Core AI Constructs — Quick Recap):** You already know that embeddings place similar meanings close together in vector space, that `384D–3072D` floats directly drive memory size (`dims × 4 bytes`), and that once vectors are scaled to length `1.0` (`F.normalize`), **cosine similarity equals a fast dot product**. We will not re-teach vector math — today is about **production model selection, Matryoshka shrinking, async batching, and reading benchmarks**.
   * **Lesson 03 (Chunking Strategies):** Sizing chunks below your chosen embedder's `max_tokens` ceiling.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Exact vector dimensions (`vector(N)`) needed to design schemas in **Vector Infrastructure** (Module 2.2), cost savings in **Egress and Cost Architecture** (`2.2.05`), and measurable A/B model tests in **Retrieval Evaluation** (Lesson 05).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** *"Which embedding model and dimension count would you pick — and why?"* is one of the highest-frequency RAG interview questions. It tests whether you balance **retrieval quality, latency, storage RAM, language coverage, and data privacy** like an architect rather than guessing from a blog post.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Exact vector dimensions (`vector(N)`) needed to design schemas in **Vector Infrastructure** (Module 2.2), cost savings in **Egress and Cost Architecture** (`2.2.05`), and measurable A/B model tests in **Retrieval Evaluation** (Lesson 05).
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** *"Which embedding model and dimension count would you pick — and why?"* is one of the highest-frequency RAG interview questions. It tests whether you balance **retrieval quality, latency, storage RAM, language coverage, and data privacy** like an architect rather than guessing from a blog post.
 
 ---
 
@@ -104,9 +104,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily AI Engineering):** `text-embedding-3-small` (`1536D`) as default cloud pick, `text-embedding-3-large` with Matryoshka `dimensions=1024` (or `512`) for high-accuracy/low-RAM balance, `BAAI/bge-m3` / `nomic-embed-text-v1.5` for self-hosted privacy, and safe async batching (`batch_size <= 100`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Cases):** `BAAI/bge-large-en-v1.5` (fast English `512`-token), `intfloat/e5-mistral-7b-instruct` (GPU-heavy top accuracy), and Google `gemini-embedding-001` / multimodal `gemini-embedding-2`.
-> * $\color{#757575}\blacktriangleright$ **Reference / Deferred:** Domain-specific embedding fine-tuning (`[OPTIONAL]`, Phase 4) and legacy `text-embedding-ada-002` (never start new indexes on it!).
+> * **Core 80/20 (Daily AI Engineering):** `text-embedding-3-small` (`1536D`) as default cloud pick, `text-embedding-3-large` with Matryoshka `dimensions=1024` (or `512`) for high-accuracy/low-RAM balance, `BAAI/bge-m3` / `nomic-embed-text-v1.5` for self-hosted privacy, and safe async batching (`batch_size <= 100`).
+> * **Occasional (Specialized Cases):** `BAAI/bge-large-en-v1.5` (fast English `512`-token), `intfloat/e5-mistral-7b-instruct` (GPU-heavy top accuracy), and Google `gemini-embedding-001` / multimodal `gemini-embedding-2`.
+> * **Reference / Deferred:** Domain-specific embedding fine-tuning (`[OPTIONAL]`, Phase 4) and legacy `text-embedding-ada-002` (never start new indexes on it!).
 
 ---
 

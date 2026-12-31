@@ -70,9 +70,9 @@ on-demand, one at a time.
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** List comprehensions `[clean(x) for x in raw if is_valid(x)]` (concise, high-speed C-level data filtering), Dict comprehensions `{doc.id: doc for doc in docs}` (instant lookup index), and Generator expressions / `yield` functions for streaming LLM tokens and processing massive datasets with **$O(1)$ constant memory**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Set Filtering):** Set comprehensions `{chunk.source for chunk in chunks}`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Hard to Read):** Nested multi-for comprehensions (prefer standard nested loops for maintainability), generator coroutine methods (`.send()`, `.throw()`, `.close()`).
+> * **Daily Core (90% of Real AI Work):** List comprehensions `[clean(x) for x in raw if is_valid(x)]` (concise, high-speed C-level data filtering), Dict comprehensions `{doc.id: doc for doc in docs}` (instant lookup index), and Generator expressions / `yield` functions for streaming LLM tokens and processing massive datasets with **$O(1)$ constant memory**.
+> * **Occasional (Set Filtering):** Set comprehensions `{chunk.source for chunk in chunks}`.
+> * **Reference Only (Exhaustive and Hard to Read):** Nested multi-for comprehensions (prefer standard nested loops for maintainability), generator coroutine methods (`.send()`, `.throw()`, `.close()`).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{8.1 List Comprehensions: Syntax, Execution Order and Advanced Patterns}}$
 

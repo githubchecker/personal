@@ -37,10 +37,10 @@ flowchart LR
 
 > [!NOTE]
 > ### 🔬 $\color{#0D47A1}{\textsf{Late-2026 Ecosystem Currency Verified Across All Lessons}}$
-> * $\color{#0288D1}\blacktriangleright$ **LangGraph `1.2+` & LangChain `1.x`:** Uses `from langchain.agents import create_agent` + middleware (replacing deprecated `create_react_agent`), Subagents-as-Tools / explicit `Command` + `Send()` (replacing archived `langgraph-supervisor`), durability modes (`sync`/`async`/`exit`), and **LangSmith Deployment** (formerly LangGraph Platform).
-> * $\color{#0288D1}\blacktriangleright$ **Framework Landscape (`2026`):** Covers **CrewAI `1.15+`** (Crews + Flows + native `mcps=`), **Microsoft Agent Framework `1.0+ GA`** (unifying retired AutoGen + Semantic Kernel across Python and C#), **OpenAI Agents SDK `0.24+`**, and **Google ADK `2.x`**.
-> * $\color{#0288D1}\blacktriangleright$ **MCP & A2A (`2026`):** Covers the **`2026-07-28` Stateless Core** spec (Linux Foundation AAIF), official **`mcp>=2` `MCPServer`** & standalone **`FastMCP 4`**, **`langchain.mcp.MCPAdapter`** (`list_tools()`), OAuth 2.1 audience security (`CVE-2026-116684`), and **A2A `v1.0`**.
-> * $\color{#0288D1}\blacktriangleright$ **Model Rotation & Offline Mode Note:** Phase 3 scripts default to `CHAT_MODEL` (`"openai:gpt-6-luna"`, or `"gpt-6-luna"` for raw provider SDKs) matching Phase 2's rotation policy ahead of OpenAI's Jan 14, 2027 `gpt-4o` retirement. **`Module 3.1` starts with pure Python plus a `$0.00` offline mock mode (`FakeListChatModel` / `GenericFakeChatModel`)** so you can run every LangGraph lesson without a paid API key.
+> * **LangGraph `1.2+` & LangChain `1.x`:** Uses `from langchain.agents import create_agent` + middleware (replacing deprecated `create_react_agent`), Subagents-as-Tools / explicit `Command` + `Send()` (replacing archived `langgraph-supervisor`), durability modes (`sync`/`async`/`exit`), and **LangSmith Deployment** (formerly LangGraph Platform).
+> * **Framework Landscape (`2026`):** Covers **CrewAI `1.15+`** (Crews + Flows + native `mcps=`), **Microsoft Agent Framework `1.0+ GA`** (unifying retired AutoGen + Semantic Kernel across Python and C#), **OpenAI Agents SDK `0.24+`**, and **Google ADK `2.x`**.
+> * **MCP & A2A (`2026`):** Covers the **`2026-07-28` Stateless Core** spec (Linux Foundation AAIF), official **`mcp>=2` `MCPServer`** & standalone **`FastMCP 4`**, **`langchain.mcp.MCPAdapter`** (`list_tools()`), OAuth 2.1 audience security (`CVE-2026-116684`), and **A2A `v1.0`**.
+> * **Model Rotation & Offline Mode Note:** Phase 3 scripts default to `CHAT_MODEL` (`"openai:gpt-6-luna"`, or `"gpt-6-luna"` for raw provider SDKs) matching Phase 2's rotation policy ahead of OpenAI's Jan 14, 2027 `gpt-4o` retirement. **`Module 3.1` starts with pure Python plus a `$0.00` offline mock mode (`FakeListChatModel` / `GenericFakeChatModel`)** so you can run every LangGraph lesson without a paid API key.
 
 ---
 
@@ -82,11 +82,11 @@ flowchart LR
 ## 🏆 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Portfolio Project 2: Stateful Multi-Agent Business Analyst}}$
 
 Instead of building two disconnected toys, Phase 3 evolves **one portfolio-grade flagship system** iteratively across modules:
-* $\color{#2E7D32}\bullet$ **Step 1 (`3.1.06`):** Wire Supervisor + SQL/RAG/API workers with `AsyncPostgresSaver` durability and live streaming.
-* $\color{#2E7D32}\bullet$ **Step 2 (`3.2.02`):** Re-implement the same team in CrewAI and capture a token-spend & latency comparison table.
-* $\color{#2E7D32}\bullet$ **Step 3 (`3.3.03`):** Harden SQL queries, REST SSRF guards, file jails, and Microsoft Graph limits.
-* $\color{#2E7D32}\bullet$ **Step 4 (`3.4.05`):** Move PostgreSQL & Azure Blob Storage behind an OAuth 2.1 Streamable HTTP MCP Server consumed via `MCPAdapter`.
-* $\color{#2E7D32}\bullet$ **Step 5 (`3.5.02`):** Wire `interrupt()` + async Slack/UI webhook approval onto database writes and outbound emails.
+* **Step 1 (`3.1.06`):** Wire Supervisor + SQL/RAG/API workers with `AsyncPostgresSaver` durability and live streaming.
+* **Step 2 (`3.2.02`):** Re-implement the same team in CrewAI and capture a token-spend & latency comparison table.
+* **Step 3 (`3.3.03`):** Harden SQL queries, REST SSRF guards, file jails, and Microsoft Graph limits.
+* **Step 4 (`3.4.05`):** Move PostgreSQL & Azure Blob Storage behind an OAuth 2.1 Streamable HTTP MCP Server consumed via `MCPAdapter`.
+* **Step 5 (`3.5.02`):** Wire `interrupt()` + async Slack/UI webhook approval onto database writes and outbound emails.
 
 ---
 

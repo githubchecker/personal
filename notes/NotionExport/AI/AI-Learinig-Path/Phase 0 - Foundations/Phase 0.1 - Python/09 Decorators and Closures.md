@@ -60,9 +60,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Function decorators as reusable execution middleware, preserving metadata using `@functools.wraps(func)`, forwarding signatures with `*args, **kwargs`, and production patterns: `@timing`, `@retry` on API timeouts, and `@require_auth`.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Configurable Middleware):** Decorators accepting custom parameters (`@retry(max_retries=3)`), memoization with `@functools.lru_cache(maxsize=128)`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive Variations):** Class-based decorators (implementing `__call__`), deep decorator stacks (4+ wrappers), wrapping generator/streaming functions.
+> * **Daily Core (90% of Real AI Work):** Function decorators as reusable execution middleware, preserving metadata using `@functools.wraps(func)`, forwarding signatures with `*args, **kwargs`, and production patterns: `@timing`, `@retry` on API timeouts, and `@require_auth`.
+> * **Occasional (Configurable Middleware):** Decorators accepting custom parameters (`@retry(max_retries=3)`), memoization with `@functools.lru_cache(maxsize=128)`.
+> * **Reference Only (Exhaustive Variations):** Class-based decorators (implementing `__call__`), deep decorator stacks (4+ wrappers), wrapping generator/streaming functions.
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{9.1 Functions are first-class values}}$
 

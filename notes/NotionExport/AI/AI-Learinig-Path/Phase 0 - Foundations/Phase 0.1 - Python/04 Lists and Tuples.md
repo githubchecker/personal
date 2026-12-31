@@ -61,8 +61,8 @@ flowchart TD
 > [!IMPORTANT]
 > ### $\color{#512DA8}{\textsf{The "Aha!" Insight: Mutability vs Immutability}}$
 > Lists are **mutable** (changeable in place), tuples are **immutable** (fixed). You pick based on whether the data should be allowed to change:
-> * $\color{#00C853}\blacktriangleright$ **Use a List** when collecting data that grows, shrinks, or reorders (tokens, chat history, search hits).
-> * $\color{#512DA8}\blacktriangleright$ **Use a Tuple** for fixed-dimension records, function return pairs, coordinate points, and tensor shapes `(batch_size, seq_len, dim)`. Because tuples are immutable, they are **hashable** and can serve as dictionary keys.
+> * **Use a List** when collecting data that grows, shrinks, or reorders (tokens, chat history, search hits).
+> * **Use a Tuple** for fixed-dimension records, function return pairs, coordinate points, and tensor shapes `(batch_size, seq_len, dim)`. Because tuples are immutable, they are **hashable** and can serve as dictionary keys.
 
 ![Stage 2](https://img.shields.io/badge/STAGE%202-HOW%20IT%20ACTUALLY%20WORKS-E65100?style=for-the-badge&logo=gear&logoColor=white)
 
@@ -70,9 +70,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Lists as dynamic sequences (`append()`, `pop()` from end, slicing `[start:stop]`, iteration `for x in my_list:`, `len()`), and Tuples as immutable fixed records with unpacking (`a, b = coords`, `for i, item in enumerate(items):`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Sorting and Batching):** `extend()`, `sort(key=...)`, `sorted()`, shallow copy `list.copy()`, converting `tuple(my_list)`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Performance Traps):** `insert(0, x)` (costly $O(N)$ shift — use `collections.deque` instead), `remove()` ($O(N)$ search), `list * N` shallow copy trap, `count()`, `index()`.
+> * **Daily Core (90% of Real AI Work):** Lists as dynamic sequences (`append()`, `pop()` from end, slicing `[start:stop]`, iteration `for x in my_list:`, `len()`), and Tuples as immutable fixed records with unpacking (`a, b = coords`, `for i, item in enumerate(items):`).
+> * **Occasional (Sorting and Batching):** `extend()`, `sort(key=...)`, `sorted()`, shallow copy `list.copy()`, converting `tuple(my_list)`.
+> * **Reference Only (Exhaustive and Performance Traps):** `insert(0, x)` (costly $O(N)$ shift — use `collections.deque` instead), `remove()` ($O(N)$ search), `list * N` shallow copy trap, `count()`, `index()`.
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{4.1 Lists: Create, Read, Slice}}$
 

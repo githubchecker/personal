@@ -13,16 +13,16 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Milestone Goal and Architecture}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Challenge:}}$** Prove — with a real chart-embedded PDF right on your machine — that plain text extraction (`fitz.get_text()`) goes completely blind on embedded financial charts, while **200 DPI Page-as-Image + Index-Time VLM-to-Text + Live Vision QA + Structured Pydantic Extraction** reads every bar, legend, and percentage accurately at a fraction of naive per-query vision cost!
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Module `2.4` (`01 VLMs`, `02 ColPali`, `03 Multimodal Chunking`), Module `1.3` (`Structured Outputs`), and Module `2.1.02` (`PyMuPDF` rasterizing).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** The multimodal vision branch of our **Phase 2 Capstone (Portfolio Project 1 — Enterprise Document Intelligence Platform)**!
+* **$\color{#B71C1C}{\textsf{The Challenge:}}$** Prove — with a real chart-embedded PDF right on your machine — that plain text extraction (`fitz.get_text()`) goes completely blind on embedded financial charts, while **200 DPI Page-as-Image + Index-Time VLM-to-Text + Live Vision QA + Structured Pydantic Extraction** reads every bar, legend, and percentage accurately at a fraction of naive per-query vision cost!
+* **$\color{#01579B}{\textsf{Builds on:}}$** Module `2.4` (`01 VLMs`, `02 ColPali`, `03 Multimodal Chunking`), Module `1.3` (`Structured Outputs`), and Module `2.1.02` (`PyMuPDF` rasterizing).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** The multimodal vision branch of our **Phase 2 Capstone (Portfolio Project 1 — Enterprise Document Intelligence Platform)**!
 
 ### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Success Criteria (Definition of Done)}}$
 
-* $\color{#2E7D32}\bullet$ **Auto-generates a realistic 3-page financial report PDF** where Page 2 embeds a real `matplotlib` grouped bar chart PNG (`APAC Q3 = $18.4M`) with **zero text layer** for the chart numbers.
-* $\color{#2E7D32}\bullet$ **Demonstrates the text-only failure live** (`"$18.4M"` is absent from `page.get_text()`).
-* $\color{#2E7D32}\bullet$ **Detects visual pages automatically** (`len(page.get_images()) > 0`), renders at **`200 DPI`**, indexes via **one-time VLM-to-Text**, retrieves the top matching page cleanly, and feeds **only that 1 page image** to the VLM!
-* $\color{#2E7D32}\bullet$ **Extracts a strictly validated Pydantic `QuarterlyMetric` JSON record** directly off the chart PNG (Stage B).
+* **Auto-generates a realistic 3-page financial report PDF** where Page 2 embeds a real `matplotlib` grouped bar chart PNG (`APAC Q3 = $18.4M`) with **zero text layer** for the chart numbers.
+* **Demonstrates the text-only failure live** (`"$18.4M"` is absent from `page.get_text()`).
+* **Detects visual pages automatically** (`len(page.get_images()) > 0`), renders at **`200 DPI`**, indexes via **one-time VLM-to-Text**, retrieves the top matching page cleanly, and feeds **only that 1 page image** to the VLM!
+* **Extracts a strictly validated Pydantic `QuarterlyMetric` JSON record** directly off the chart PNG (Stage B).
 
 ```mermaid
 flowchart LR

@@ -13,13 +13,13 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** By the end of Module 2.3, your Hybrid BM25 + Dense + Cross-Encoder Rerank pipeline retrieves text passages and exact codes with surgical precision. Now a financial analyst uploads a 40-page **Quarterly Earnings Report** and asks: *"What caused the Q3 revenue spike in APAC?"* The answer sits exclusively inside a **grouped bar chart** and a **complex merged-header table** on Page 14! Run text extraction or classic OCR over that page and you get meaningless number-soup (`"Q1 Q2 12 18.4 APAC 2026"`). **Vision-Language Models (VLMs)** solve this by **looking directly at the rendered page image** — reading bars, legends, arrows, checkboxes, and multi-column layouts just like a human analyst!
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** By the end of Module 2.3, your Hybrid BM25 + Dense + Cross-Encoder Rerank pipeline retrieves text passages and exact codes with surgical precision. Now a financial analyst uploads a 40-page **Quarterly Earnings Report** and asks: *"What caused the Q3 revenue spike in APAC?"* The answer sits exclusively inside a **grouped bar chart** and a **complex merged-header table** on Page 14! Run text extraction or classic OCR over that page and you get meaningless number-soup (`"Q1 Q2 12 18.4 APAC 2026"`). **Vision-Language Models (VLMs)** solve this by **looking directly at the rendered page image** — reading bars, legends, arrows, checkboxes, and multi-column layouts just like a human analyst!
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 1.2 (Multi-Provider APIs):** `AsyncOpenAI`, `AsyncAnthropic`, and environment-driven model config.
   * **Module 1.3 (Structured Outputs):** Enforcing validated Pydantic models (`Invoice`, `QuarterlyMetric`).
   * **Lesson 2.1.02 (Document Ingestion):** `PyMuPDF` (`page.get_pixmap(dpi=200)`) and Azure AI Document Intelligence.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Visual RAG over financial reports, engineering schematics, and scanned forms — paving the way for **ColPali image-native retrieval** (`Lesson 02`), **Multimodal Chunking** (`Lesson 03`), and the **Financial Report Analyser Milestone** (`Lesson 04`)!
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Vision-Language Models for document understanding appear in ~62% of AI Engineer job descriptions.** Finance, insurance, legal, healthcare, and manufacturing run on visual PDFs where text-only RAG silently fails!
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Visual RAG over financial reports, engineering schematics, and scanned forms — paving the way for **ColPali image-native retrieval** (`Lesson 02`), **Multimodal Chunking** (`Lesson 03`), and the **Financial Report Analyser Milestone** (`Lesson 04`)!
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Vision-Language Models for document understanding appear in ~62% of AI Engineer job descriptions.** Finance, insurance, legal, healthcare, and manufacturing run on visual PDFs where text-only RAG silently fails!
 
 ---
 
@@ -89,8 +89,8 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Multimodal RAG):** Rendering PDF pages at **`150–250 DPI`** via `PyMuPDF`, calling an env-configured **`VISION_MODEL`** (OpenAI Responses `input_image` or Claude multi-image), **VLM-to-Text at index time** (for low per-query cost), **Vision + Pydantic Structured Outputs**, and **Azure AI Document Intelligence** (`prebuilt-layout` → Markdown) for high-volume forms!
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Paths):** **Google Gemini Native PDF** (`google-genai`, `gemini-4-carbon`) for whole-PDF multimodal analysis, and **Query-Time Image RAG** when every pixel of a chart matters live.
+> * **Core 80/20 (Daily Multimodal RAG):** Rendering PDF pages at **`150–250 DPI`** via `PyMuPDF`, calling an env-configured **`VISION_MODEL`** (OpenAI Responses `input_image` or Claude multi-image), **VLM-to-Text at index time** (for low per-query cost), **Vision + Pydantic Structured Outputs**, and **Azure AI Document Intelligence** (`prebuilt-layout` → Markdown) for high-volume forms!
+> * **Occasional (Specialized Paths):** **Google Gemini Native PDF** (`google-genai`, `gemini-4-carbon`) for whole-PDF multimodal analysis, and **Query-Time Image RAG** when every pixel of a chart matters live.
 
 ---
 
@@ -283,7 +283,7 @@ The winning enterprise pattern combines **Pattern A + Pattern B** cleanly (which
 
 > [!TIP]
 > ### 🎬 $\color{#1B5E20}{\textsf{Optional Visual Background (Shared Text-Image Space via CLIP)}}$
-> * $\color{#FFB300}\bullet$ **[How do AI images and videos actually work? — Welch Labs](https://www.youtube.com/watch?v=iv-5mZ_9CPY)** *(first ~15 min covers CLIP)*: Visualizes how text and images get mapped into the **same vector neighborhood** using cosine similarity.
+> * **[How do AI images and videos actually work? — Welch Labs](https://www.youtube.com/watch?v=iv-5mZ_9CPY)** *(first ~15 min covers CLIP)*: Visualizes how text and images get mapped into the **same vector neighborhood** using cosine similarity.
 
 ---
 

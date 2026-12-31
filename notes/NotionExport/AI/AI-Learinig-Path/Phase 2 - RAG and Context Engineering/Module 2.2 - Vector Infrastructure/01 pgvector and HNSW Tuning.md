@@ -13,13 +13,13 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** In the Module 2.1 Milestone, our RAG pipeline kept all chunk vectors inside a plain Python list and looped across every single vector on every question. That feels instant on `50` chunks — yet at **`1,000,000` chunks**, an `O(n)` linear scan takes seconds per query, burns CPU cores, disappears every time your container restarts, and cannot run ACID transactions or SQL permission filters. You need a persistent database engineered to find nearest vectors in **milliseconds**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** In the Module 2.1 Milestone, our RAG pipeline kept all chunk vectors inside a plain Python list and looped across every single vector on every question. That feels instant on `50` chunks — yet at **`1,000,000` chunks**, an `O(n)` linear scan takes seconds per query, burns CPU cores, disappears every time your container restarts, and cannot run ACID transactions or SQL permission filters. You need a persistent database engineered to find nearest vectors in **milliseconds**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Lesson 2.1.04 (Embedding Model Selection):** Exact vector dimensions (`1536D`, `1024D`, `3072D`) and normalized vectors where cosine = dot product.
   * **Lesson 2.1.05 (Retrieval Evaluation):** Measuring whether approximate index tuning keeps `Recall@5` above target.
   * **Module 1.1 (FastAPI):** Async database connection pools initialized cleanly inside `lifespan`.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Real persistent vector search with SQL metadata filtering, our benchmark baseline against **Pinecone (`02`)** and **Qdrant (`03`)**, **SQL Hybrid RRF (`2.3.02`)**, and our **Phase 2 Capstone** vector layer!
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **`pgvector + HNSW tuning` appears in ~80% of RAG job descriptions** — making it the #1 most widely deployed enterprise vector store. Why? Most companies already run PostgreSQL in production, and keeping vectors inside Postgres avoids deploying, syncing, securing, and paying for a brand-new standalone database!
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Real persistent vector search with SQL metadata filtering, our benchmark baseline against **Pinecone (`02`)** and **Qdrant (`03`)**, **SQL Hybrid RRF (`2.3.02`)**, and our **Phase 2 Capstone** vector layer!
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **`pgvector + HNSW tuning` appears in ~80% of RAG job descriptions** — making it the #1 most widely deployed enterprise vector store. Why? Most companies already run PostgreSQL in production, and keeping vectors inside Postgres avoids deploying, syncing, securing, and paying for a brand-new standalone database!
 
 ---
 
@@ -122,9 +122,9 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Enterprise Use):** `CREATE EXTENSION vector`, hybrid metadata + vector schema, **HNSW index** (`m=16, ef_construction=64`, query-time `hnsw.ef_search`), `<=>` cosine with matching `vector_cosine_ops`, **`hnsw.iterative_scan`** for filtered queries, and `asyncpg.create_pool(..., init=register_vector)`.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Large-Scale Optimization):** **`halfvec`** (for `> 2,000D` embeddings like `3072D` or cutting RAM `2×`), **IVFFlat** (tight RAM / frequent full rebuilds), and **binary quantization** (`bit` + two-pass re-score).
-> * $\color{#757575}\blacktriangleright$ **Reference / Specialized:** Azure Postgres native **DiskANN** (`azure_diskann`) when vector collections outgrow server RAM.
+> * **Core 80/20 (Daily Enterprise Use):** `CREATE EXTENSION vector`, hybrid metadata + vector schema, **HNSW index** (`m=16, ef_construction=64`, query-time `hnsw.ef_search`), `<=>` cosine with matching `vector_cosine_ops`, **`hnsw.iterative_scan`** for filtered queries, and `asyncpg.create_pool(..., init=register_vector)`.
+> * **Occasional (Large-Scale Optimization):** **`halfvec`** (for `> 2,000D` embeddings like `3072D` or cutting RAM `2×`), **IVFFlat** (tight RAM / frequent full rebuilds), and **binary quantization** (`bit` + two-pass re-score).
+> * **Reference / Specialized:** Azure Postgres native **DiskANN** (`azure_diskann`) when vector collections outgrow server RAM.
 
 ---
 
@@ -170,8 +170,8 @@ CREATE INDEX idx_chunks_dept   ON document_chunks (department, access_level);
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(a) HNSW Index (Production Default)}}$
 * **What and why:** Multi-layer small-world graph giving the best query latency and recall at scale.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Can be created on an **empty table** (no separate training step).
-  * $\color{#2E7D32}\bullet$ Three clear knobs: **`m`** (edges per node, default `16` — higher = better recall, more RAM), **`ef_construction`** (build search width, default `64` — higher = cleaner graph, slower build), **`hnsw.ef_search`** (query-time search width, default `40` — raise to `100–200` to recover recall!).
+  * Can be created on an **empty table** (no separate training step).
+  * Three clear knobs: **`m`** (edges per node, default `16` — higher = better recall, more RAM), **`ef_construction`** (build search width, default `64` — higher = cleaner graph, slower build), **`hnsw.ef_search`** (query-time search width, default `40` — raise to `100–200` to recover recall!).
 * **Syntax:**
 
 ```sql
@@ -201,8 +201,8 @@ LIMIT 5;
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(b) IVFFlat Index (Memory-Light / Fast-Build Alternative)}}$
 * **What and why:** Clusters existing vectors into `lists` k-means buckets, then scans only the nearest `probes` buckets at query time.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Much faster index build time and noticeably smaller RAM footprint than HNSW.
-  * $\color{#2E7D32}\bullet$ Two knobs: **`lists`** (rule of thumb: `rows / 1000` up to 1M rows, then `sqrt(rows)`) and **`ivfflat.probes`** (start at `sqrt(lists)` — automatic default in `pgvector 1.0.0`!).
+  * Much faster index build time and noticeably smaller RAM footprint than HNSW.
+  * Two knobs: **`lists`** (rule of thumb: `rows / 1000` up to 1M rows, then `sqrt(rows)`) and **`ivfflat.probes`** (start at `sqrt(lists)` — automatic default in `pgvector 1.0.0`!).
 * **Syntax:**
 
 ```sql
@@ -291,9 +291,9 @@ async def search_chunks(
 ```
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Line-by-Line Walkthrough}}$
-* $\color{#0288D1}\blacktriangleright$ **`init=register_vector`:** Without this callback on `create_pool`, passing a Python `list[float]` or NumPy array as `$1` crashes with `InvalidTextRepresentationError` on freshly spawned pool connections!
-* $\color{#0288D1}\blacktriangleright$ **`SET LOCAL` inside `async with conn.transaction():`:** Because connections are **reused** across requests in a pool, plain `SET hnsw.ef_search = 200` would bleed into unrelated requests! `SET LOCAL` automatically resets at transaction end.
-* $\color{#0288D1}\blacktriangleright$ **`SET LOCAL hnsw.iterative_scan = relaxed_order`:** Guarantees that when `WHERE department = $2` filters out 95% of rows, `pgvector` keeps expanding the HNSW graph until it actually collects `top_k` matching rows instead of returning `0` rows!
+* **`init=register_vector`:** Without this callback on `create_pool`, passing a Python `list[float]` or NumPy array as `$1` crashes with `InvalidTextRepresentationError` on freshly spawned pool connections!
+* **`SET LOCAL` inside `async with conn.transaction():`:** Because connections are **reused** across requests in a pool, plain `SET hnsw.ef_search = 200` would bleed into unrelated requests! `SET LOCAL` automatically resets at transaction end.
+* **`SET LOCAL hnsw.iterative_scan = relaxed_order`:** Guarantees that when `WHERE department = $2` filters out 95% of rows, `pgvector` keeps expanding the HNSW graph until it actually collects `top_k` matching rows instead of returning `0` rows!
 
 ---
 

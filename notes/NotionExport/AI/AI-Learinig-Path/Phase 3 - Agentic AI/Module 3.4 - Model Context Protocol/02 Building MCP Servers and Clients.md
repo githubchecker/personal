@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lesson 01**, you saw why MCP turns $M \times N$ messy custom integrations into $M + N$ universal USB-C ports. Now it is time to write the Python code — and immediately beginners hit a **2026 package trap**: hundreds of older tutorials import `from mcp.server.fastmcp import FastMCP`, which throws an instant `ModuleNotFoundError` under the **official `mcp` Python SDK v2 (`2.x`)**! Today, you choose cleanly between the official minimal **SDK v2 `MCPServer`** (`from mcp.server import MCPServer`) or the batteries-included standalone **`FastMCP 4`** (`from fastmcp import FastMCP`) — build `@tool`, `@resource`, and `@prompt` handlers in decorators, test them in the **MCP Inspector**, mount them inside **FastAPI** over Streamable HTTP, and plug them straight into LangGraph using **`MCPAdapter` (`langchain[mcp]`)**.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Host/Client/Server architecture, `stdio` vs `Streamable HTTP`, and Tools/Resources/Prompts (`Lesson 01`), plus JSON Schema contracts (`Module 3.3.01`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Hardened Postgres/Azure Blob/SharePoint servers with OAuth 2.1 (`Lesson 03`), MCP Gateways (`Lesson 04`), and the Module 3.4 Decoupled Capstone (`Lesson 05`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"Build and deploy an MCP server"** is the #1 hands-on MCP interview task. Knowing *both* server flavors, how to mount inside FastAPI safely, and how to consume MCP from LangGraph proves end-to-end command!
+* **$\color{#01579B}{\textsf{Builds on:}}$** Host/Client/Server architecture, `stdio` vs `Streamable HTTP`, and Tools/Resources/Prompts (`Lesson 01`), plus JSON Schema contracts (`Module 3.3.01`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Hardened Postgres/Azure Blob/SharePoint servers with OAuth 2.1 (`Lesson 03`), MCP Gateways (`Lesson 04`), and the Module 3.4 Decoupled Capstone (`Lesson 05`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"Build and deploy an MCP server"** is the #1 hands-on MCP interview task. Knowing *both* server flavors, how to mount inside FastAPI safely, and how to consume MCP from LangGraph proves end-to-end command!
 
 ---
 
@@ -239,8 +239,8 @@ app.mount("/mcp", mcp_asgi)
 
 > [!TIP]
 > ### $\color{#1B5E20}\textsf{Choosing Between Official}$ `MCPServer` $\color{#1B5E20}\textsf{vs. Standalone}$ `FastMCP 4`
-> * $\color{#00C853}\blacktriangleright$ **Official `MCPServer` (`mcp>=2`):** Pick when you want zero extra abstractions, strict adherence to the latest `2026-07-28` core protocol, and minimal dependencies.
-> * $\color{#FFB300}\blacktriangleright$ **Standalone `FastMCP 4` (`fastmcp`):** Pick when you want built-in **middleware**, server **mounting/proxying**, turnkey **OAuth / JWT providers**, and `OpenAPI`-to-MCP conversion out of the box!
+> * **Official `MCPServer` (`mcp>=2`):** Pick when you want zero extra abstractions, strict adherence to the latest `2026-07-28` core protocol, and minimal dependencies.
+> * **Standalone `FastMCP 4` (`fastmcp`):** Pick when you want built-in **middleware**, server **mounting/proxying**, turnkey **OAuth / JWT providers**, and `OpenAPI`-to-MCP conversion out of the box!
 
 ---
 
@@ -336,10 +336,10 @@ Notice **what is still missing before touching live production data**: right now
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **PostgreSQL, Azure Blob & SharePoint Servers + OAuth 2.1 & Per-User Token Security:** Built next in **Lesson 03** (`03 Enterprise MCP Integrations and Security.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Routing Many Servers Behind an MCP Gateway + A2A v1.0:** Covered in **Lesson 04** (`04 MCP Multi-Agent, Gateways and A2A.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Building the Complete Decoupled Milestone Project:** Built in **Lesson 05**.
-> * $\color{#0288D1}\blacktriangleright$ **Guardrails and Prompt Injection Monitoring on MCP Inputs:** Covered in **Phase 4 (Module 4.3)**.
+> * **PostgreSQL, Azure Blob & SharePoint Servers + OAuth 2.1 & Per-User Token Security:** Built next in **Lesson 03** (`03 Enterprise MCP Integrations and Security.md`).
+> * **Routing Many Servers Behind an MCP Gateway + A2A v1.0:** Covered in **Lesson 04** (`04 MCP Multi-Agent, Gateways and A2A.md`).
+> * **Building the Complete Decoupled Milestone Project:** Built in **Lesson 05**.
+> * **Guardrails and Prompt Injection Monitoring on MCP Inputs:** Covered in **Phase 4 (Module 4.3)**.
 
 ---
 
@@ -418,10 +418,10 @@ def tmpl(q: str) -> str: return f"Review: {q}"
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **2026 Imports:** Use **`from mcp.server import MCPServer, Context`** (`mcp>=2`) or **`from fastmcp import FastMCP`** (`fastmcp>=4`) — never removed `mcp.server.fastmcp`!
-* $\color{#2E7D32}\bullet$ **Three Decorators:** `@tool` (LLM acts) · `@resource` (Host reads) · `@prompt` (User templates); inject `ctx: Context` directly.
-* $\color{#2E7D32}\bullet$ **FastAPI Remote Mount:** Always forward `lifespan` (`mcp.session_manager.run()`).
-* $\color{#2E7D32}\bullet$ **LangGraph Integration:** Use **`from langchain.mcp import MCPAdapter`** (`langchain[mcp]`), not unmaintained `langchain-mcp-adapters`.
+* **2026 Imports:** Use **`from mcp.server import MCPServer, Context`** (`mcp>=2`) or **`from fastmcp import FastMCP`** (`fastmcp>=4`) — never removed `mcp.server.fastmcp`!
+* **Three Decorators:** `@tool` (LLM acts) · `@resource` (Host reads) · `@prompt` (User templates); inject `ctx: Context` directly.
+* **FastAPI Remote Mount:** Always forward `lifespan` (`mcp.session_manager.run()`).
+* **LangGraph Integration:** Use **`from langchain.mcp import MCPAdapter`** (`langchain[mcp]`), not unmaintained `langchain-mcp-adapters`.
 
 ---
 

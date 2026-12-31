@@ -62,15 +62,15 @@ Because translation happens on the fly, Python is called an **$\color{#0D47A1}{\
 ### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Analogy 2: Virtual Environments (venv) as Dedicated Toolboxes}}$
 
 Imagine you are building two different physical models in your garage:
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Project A:}}$** A delicate vintage watch requiring tiny micro-screwdrivers.
-* $\color{#E65100}\blacktriangleright$ **$\color{#BF360C}{\textsf{Project B:}}$** A heavy-duty lawnmower requiring giant steel wrenches.
+* **$\color{#01579B}{\textsf{Project A:}}$** A delicate vintage watch requiring tiny micro-screwdrivers.
+* **$\color{#BF360C}{\textsf{Project B:}}$** A heavy-duty lawnmower requiring giant steel wrenches.
 
 If you dump all your tools into one giant central bin, tools collide, parts get lost, and using the wrong wrench on the watch strips the screws.
 
 A **$\color{#2E7D32}{\textsf{virtual environment}}$** is a dedicated, self-contained toolbox for each project:
-* $\color{#2E7D32}\bullet$ Project A gets its own small box with only its micro-screwdrivers.
-* $\color{#2E7D32}\bullet$ Project B gets its own box with its wrenches.
-* $\color{#2E7D32}\bullet$ Neither knows the other exists. If you destroy Project B's toolbox, Project A is completely untouched.
+* Project A gets its own small box with only its micro-screwdrivers.
+* Project B gets its own box with its wrenches.
+* Neither knows the other exists. If you destroy Project B's toolbox, Project A is completely untouched.
 
 ---
 
@@ -80,9 +80,9 @@ A **$\color{#2E7D32}{\textsf{virtual environment}}$** is a dedicated, self-conta
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Always isolate projects with a virtual environment (`python -m venv .venv`), activate it (`.venv/Scripts/Activate.ps1`), install dependencies (`pip install <package>`), and run via your environment's interpreter (`.venv/Scripts/python.exe main.py`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Setup and CI/CD Pipelines):** Managing multiple Python versions via `pyenv-win`, freezing dependencies with `pip freeze > requirements.txt`, selecting interpreter in VS Code (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Under the Hood):** Bytecode `.pyc` cache mechanics, manual PATH registry editing, compiling C-extensions from source.
+> * **Daily Core (90% of Real AI Work):** Always isolate projects with a virtual environment (`python -m venv .venv`), activate it (`.venv/Scripts/Activate.ps1`), install dependencies (`pip install <package>`), and run via your environment's interpreter (`.venv/Scripts/python.exe main.py`).
+> * **Occasional (Setup and CI/CD Pipelines):** Managing multiple Python versions via `pyenv-win`, freezing dependencies with `pip freeze > requirements.txt`, selecting interpreter in VS Code (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>).
+> * **Reference Only (Under the Hood):** Bytecode `.pyc` cache mechanics, manual PATH registry editing, compiling C-extensions from source.
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1.1 What Happens When You Run a Program}}$
 
@@ -182,8 +182,8 @@ python main.py
 When you install a library globally using `pip install package_name`, Python deposits the files into your machine's global `Lib/site-packages` directory.
 
 Consider this common AI development conflict:
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{Project Alpha (Legacy Bot):}}$** Requires `pydantic==1.10.13` (used by older LangChain).
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Project Beta (Modern Agent):}}$** Requires `pydantic==2.8.2` (Pydantic V2 has breaking syntax changes).
+* **$\color{#B71C1C}{\textsf{Project Alpha (Legacy Bot):}}$** Requires `pydantic==1.10.13` (used by older LangChain).
+* **$\color{#01579B}{\textsf{Project Beta (Modern Agent):}}$** Requires `pydantic==2.8.2` (Pydantic V2 has breaking syntax changes).
 
 If you install globally, Project Beta's install will overwrite Project Alpha's files. Project Alpha will immediately crash with `ImportError` or `ValidationError`.
 
@@ -417,9 +417,9 @@ check_status(True)
 
 In production AI development, virtual environment hygiene is the difference between reliable systems and untraceable bugs:
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{1. CUDA and PyTorch Matching:}}$** PyTorch builds must match your specific CUDA GPU driver versions. Keeping projects in isolated venvs prevents driver/binary mismatches.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{2. Reproducible Docker Containers:}}$** Docker images for deploying FastAPI inference endpoints copy `requirements.txt` into the container and run `pip install` in a clean environment, mirroring your local venv.
-* $\color{#7B1FA2}\blacktriangleright$ **$\color{#4A148C}{\textsf{3. Multi-Model Pipelines:}}$** A data preparation script might use older scientific packages (`scipy`), while your LLM agent uses bleeding-edge orchestration libraries (`langchain`, `llamaindex`). Isolating them prevents version lock.
+* **$\color{#01579B}{\textsf{1. CUDA and PyTorch Matching:}}$** PyTorch builds must match your specific CUDA GPU driver versions. Keeping projects in isolated venvs prevents driver/binary mismatches.
+* **$\color{#004D40}{\textsf{2. Reproducible Docker Containers:}}$** Docker images for deploying FastAPI inference endpoints copy `requirements.txt` into the container and run `pip install` in a clean environment, mirroring your local venv.
+* **$\color{#4A148C}{\textsf{3. Multi-Model Pipelines:}}$** A data preparation script might use older scientific packages (`scipy`), while your LLM agent uses bleeding-edge orchestration libraries (`langchain`, `llamaindex`). Isolating them prevents version lock.
 
 ---
 

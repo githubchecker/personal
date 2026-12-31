@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lesson 01**, you saw how LLM APIs strictly depend on clean JSON Schema tool contracts (`name`, `description`, `parameters`) and matching `ToolMessage` responses. Writing nested JSON Schema dictionaries by hand for 10 different Python functions is tedious and breaks the second you rename an argument. LangChain generates that exact schema automatically from your Python functions using three progressive patterns (**`@tool`**, **`StructuredTool`**, and **`BaseTool`**) — while also handling **async non-blocking calls (`coroutine=`)**, **recoverable errors (`ToolException`)**, and **hidden trusted parameters (`ToolRuntime` / `InjectedToolArg`)** that an LLM can never forge!
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** JSON Schema contracts & `tool_call_id` (`Lesson 01`), `BaseModel` / `Field` (`Phase 0.1.22`), `asyncio` (`Phase 0.1.23`), and `create_agent` / `ToolNode` (`Module 3.1.02`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Hardening real SQL, REST, Filesystem, Microsoft Graph, and Code tools (`Lesson 03`), plus universal MCP tool adapters (`Module 3.4`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Tool implementation appears in **~80% of agentic AI job postings**. Picking the right pattern keeps simple tools concise, enforces strict validation when needed, prevents event-loop stalls under load, and blocks prompt injections from forging `user_id` or `tenant_id` parameters!
+* **$\color{#01579B}{\textsf{Builds on:}}$** JSON Schema contracts & `tool_call_id` (`Lesson 01`), `BaseModel` / `Field` (`Phase 0.1.22`), `asyncio` (`Phase 0.1.23`), and `create_agent` / `ToolNode` (`Module 3.1.02`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Hardening real SQL, REST, Filesystem, Microsoft Graph, and Code tools (`Lesson 03`), plus universal MCP tool adapters (`Module 3.4`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Tool implementation appears in **~80% of agentic AI job postings**. Picking the right pattern keeps simple tools concise, enforces strict validation when needed, prevents event-loop stalls under load, and blocks prompt injections from forging `user_id` or `tenant_id` parameters!
 
 ---
 
@@ -103,9 +103,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Which Tool Pattern to Reach For}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (Daily AI Use — 85% of Tools):** **`@tool`** with clean type hints, tight docstrings, `async def` for I/O, and **`ToolRuntime`** / **`InjectedToolArg`** for caller identity.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Strict Constraints or Wrapping Existing SDKs):** **`StructuredTool.from_function()`** with Pydantic `args_schema` (`Field(ge=..., pattern=...)`) + `coroutine=`.
-> * $\color{#757575}\blacktriangleright$ **Specialized (Stateful Clients / Pools):** **`BaseTool` subclass** holding long-lived `asyncpg` pools or `httpx.AsyncClient` instances with `_run` + `_arun`.
+> * **Core (Daily AI Use — 85% of Tools):** **`@tool`** with clean type hints, tight docstrings, `async def` for I/O, and **`ToolRuntime`** / **`InjectedToolArg`** for caller identity.
+> * **Occasional (Strict Constraints or Wrapping Existing SDKs):** **`StructuredTool.from_function()`** with Pydantic `args_schema` (`Field(ge=..., pattern=...)`) + `coroutine=`.
+> * **Specialized (Stateful Clients / Pools):** **`BaseTool` subclass** holding long-lived `asyncpg` pools or `httpx.AsyncClient` instances with `_run` + `_arun`.
 
 ---
 
@@ -355,9 +355,9 @@ In real production teams, ~85% of tools are **`@tool` functions** using `Annotat
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Directly Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Full Hardened SQL, REST, Filesystem, Microsoft Graph and Code Tools:** Built immediately next in **Lesson 03 (`03 Practical Tool Implementations.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Publishing Tools Framework-Agnostically via `MCPServer` / `FastMCP` (`@mcp.tool`) and Consuming via `MCPAdapter`:** Covered in **Module 3.4**.
-> * $\color{#0288D1}\blacktriangleright$ **Pausing Sensitive Tools Behind Human Approval (`HumanInTheLoopMiddleware` / `interrupt()`):** Covered in **Module 3.5 Lesson 02**.
+> * **Full Hardened SQL, REST, Filesystem, Microsoft Graph and Code Tools:** Built immediately next in **Lesson 03 (`03 Practical Tool Implementations.md`)**.
+> * **Publishing Tools Framework-Agnostically via `MCPServer` / `FastMCP` (`@mcp.tool`) and Consuming via `MCPAdapter`:** Covered in **Module 3.4**.
+> * **Pausing Sensitive Tools Behind Human Approval (`HumanInTheLoopMiddleware` / `interrupt()`):** Covered in **Module 3.5 Lesson 02**.
 
 ---
 
@@ -440,9 +440,9 @@ async def lookup_orders(
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Pick by Ceremony:** `@tool` (default) $\rightarrow$ `StructuredTool` (wrap existing sync/async + Pydantic) $\rightarrow$ `BaseTool` (persistent state).
-* $\color{#2E7D32}\bullet$ **Hide Trusted Context:** Always use `ToolRuntime` (`create_agent`) or `InjectedToolArg`/`InjectedState` (`ToolNode`) for `user_id`, `tenant_id`, and secrets — never pass `args_schema=` alongside bare `ToolRuntime`.
-* $\color{#2E7D32}\bullet$ **Stay Non-Blocking & Self-Healing:** Use `async def` / `coroutine=` / `_arun` and `ToolException` + sanitized `handle_tool_error`.
+* **Pick by Ceremony:** `@tool` (default) $\rightarrow$ `StructuredTool` (wrap existing sync/async + Pydantic) $\rightarrow$ `BaseTool` (persistent state).
+* **Hide Trusted Context:** Always use `ToolRuntime` (`create_agent`) or `InjectedToolArg`/`InjectedState` (`ToolNode`) for `user_id`, `tenant_id`, and secrets — never pass `args_schema=` alongside bare `ToolRuntime`.
+* **Stay Non-Blocking & Self-Healing:** Use `async def` / `coroutine=` / `_arun` and `ToolException` + sanitized `handle_tool_error`.
 
 ---
 

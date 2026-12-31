@@ -80,9 +80,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Dicts as standard JSON data containers, safe lookups with `d.get(key, default)` (avoids crashes on optional LLM fields), iterating with `for k, v in d.items():`, checking key presence with `k in d` ($O(1)$), and Sets for instant deduplication `set(chunk_ids)` and lightning-fast membership testing `id in seen_ids` ($O(1)$).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Batch Updates and Set Algebra):** `d.update()`, `d.pop(key, default)`, set union `|`, intersection `&`, and difference `-` (comparing tool lists or token vocabularies).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive Variations):** `d.setdefault()`, `d.popitem()`, `frozenset`, `symmetric_difference`.
+> * **Daily Core (90% of Real AI Work):** Dicts as standard JSON data containers, safe lookups with `d.get(key, default)` (avoids crashes on optional LLM fields), iterating with `for k, v in d.items():`, checking key presence with `k in d` ($O(1)$), and Sets for instant deduplication `set(chunk_ids)` and lightning-fast membership testing `id in seen_ids` ($O(1)$).
+> * **Occasional (Batch Updates and Set Algebra):** `d.update()`, `d.pop(key, default)`, set union `|`, intersection `&`, and difference `-` (comparing tool lists or token vocabularies).
+> * **Reference Only (Exhaustive Variations):** `d.setdefault()`, `d.popitem()`, `frozenset`, `symmetric_difference`.
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{5.1 Creating and Reading Dicts}}$
 

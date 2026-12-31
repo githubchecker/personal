@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 01, you now have **two** strong retrievers with opposite superpowers: **Dense Vector Search** (matches meaning like *"vacation"* ≈ *"annual leave"*) and **BM25 Sparse Search** (pinpoints exact tokens like `ORA-00942` and `SKU-A9920`). Each returns its own ranked list — so how do you merge them into **one** final ranking? Try adding their raw scores (`0.84 cosine + 28.6 BM25`) and BM25's huge unbounded numbers bulldoze cosine every single time! **Reciprocal Rank Fusion (RRF)** solves this cleanly by ignoring raw scores completely and merging strictly by **rank position**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 01, you now have **two** strong retrievers with opposite superpowers: **Dense Vector Search** (matches meaning like *"vacation"* ≈ *"annual leave"*) and **BM25 Sparse Search** (pinpoints exact tokens like `ORA-00942` and `SKU-A9920`). Each returns its own ranked list — so how do you merge them into **one** final ranking? Try adding their raw scores (`0.84 cosine + 28.6 BM25`) and BM25's huge unbounded numbers bulldoze cosine every single time! **Reciprocal Rank Fusion (RRF)** solves this cleanly by ignoring raw scores completely and merging strictly by **rank position**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 2.2 (`pgvector`, Pinecone, Qdrant):** Dense top-50 retrieval.
   * **Lesson 2.3.01 (`BM25 Sparse Retrieval`):** Punctuation-safe sparse top-50 retrieval.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** High-recall fused candidate shortlists for **Cross-Encoder Reranking** (`Lesson 03`), our **Module 2.3 Hybrid Search Milestone** (`Lesson 06`), and the **Phase 2 Capstone**!
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Hybrid search appears in ~72% of AI Engineer job descriptions.** Even more specifically, *"implement RRF from scratch and explain why `k = 60`"* is a classic live-coding and system-design interview favorite — because it proves you understand retrieval math rather than blindly importing a wrapper!
+* **$\color{#004D40}{\textsf{Unlocks:}}$** High-recall fused candidate shortlists for **Cross-Encoder Reranking** (`Lesson 03`), our **Module 2.3 Hybrid Search Milestone** (`Lesson 06`), and the **Phase 2 Capstone**!
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Hybrid search appears in ~72% of AI Engineer job descriptions.** Even more specifically, *"implement RRF from scratch and explain why `k = 60`"* is a classic live-coding and system-design interview favorite — because it proves you understand retrieval math rather than blindly importing a wrapper!
 
 ---
 
@@ -117,9 +117,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Enterprise Use):** Wide parallel retrieval (`top-50` dense + `top-50` BM25) over **one shared canonical `chunk_id`**, pure-Python or SQL **RRF (`k = 60`)**, or **Azure AI Search native Hybrid + Semantic Ranker**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Domain Tuning):** **Weighted RRF** (`0.65/0.35` or `0.4/0.6` for code-heavy corpora) tuned strictly via Lesson `2.1.05` `Recall@5` / `MRR`.
-> * $\color{#757575}\blacktriangleright$ **Reference / Legacy:** `EnsembleRetriever` (moved to `langchain-classic` in LangChain `1.x`) and manual min-max score normalization.
+> * **Core 80/20 (Daily Enterprise Use):** Wide parallel retrieval (`top-50` dense + `top-50` BM25) over **one shared canonical `chunk_id`**, pure-Python or SQL **RRF (`k = 60`)**, or **Azure AI Search native Hybrid + Semantic Ranker**.
+> * **Occasional (Domain Tuning):** **Weighted RRF** (`0.65/0.35` or `0.4/0.6` for code-heavy corpora) tuned strictly via Lesson `2.1.05` `Recall@5` / `MRR`.
+> * **Reference / Legacy:** `EnsembleRetriever` (moved to `langchain-classic` in LangChain `1.x`) and manual min-max score normalization.
 
 ---
 
@@ -181,9 +181,9 @@ if __name__ == "__main__":
 ```
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Line-by-Line Walkthrough}}$
-* $\color{#0288D1}\blacktriangleright$ **`enumerate(ranking, start=1)`:** Ranks are always **1-based** (`1, 2, 3, ...`) to match the classic RRF formula `1 / (60 + rank)`.
-* $\color{#0288D1}\blacktriangleright$ **`seen_in_list` deduplication guard:** Prevents a buggy retriever that emits the same `doc_id` twice from secretly double-voting!
-* $\color{#0288D1}\blacktriangleright$ **Returns `(doc_id, rrf_score)` pairs:** Ready either to fetch top-5 directly OR to pass the top-50 fused IDs into Lesson 03's Cross-Encoder Reranker!
+* **`enumerate(ranking, start=1)`:** Ranks are always **1-based** (`1, 2, 3, ...`) to match the classic RRF formula `1 / (60 + rank)`.
+* **`seen_in_list` deduplication guard:** Prevents a buggy retriever that emits the same `doc_id` twice from secretly double-voting!
+* **Returns `(doc_id, rrf_score)` pairs:** Ready either to fetch top-5 directly OR to pass the top-50 fused IDs into Lesson 03's Cross-Encoder Reranker!
 
 ---
 

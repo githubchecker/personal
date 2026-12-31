@@ -23,9 +23,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `04 Streaming with SSE`, `06 Auth` (`X-API-Key`), `07 Lifespan`, and `09 Docker` (`memory = model × workers`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `11 Milestone — Streaming AI Gateway` (applies `slowapi` per-API-key rate limits) and `Phase 4.4` (Redis-backed distributed quotas & budgets).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Rate limiting protects real dollars on day one; knowing connection pools, worker sizing, gRPC, and WebSockets lets you answer scaling & protocol architecture questions cleanly without over-engineering.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `04 Streaming with SSE`, `06 Auth` (`X-API-Key`), `07 Lifespan`, and `09 Docker` (`memory = model × workers`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `11 Milestone — Streaming AI Gateway` (applies `slowapi` per-API-key rate limits) and `Phase 4.4` (Redis-backed distributed quotas & budgets).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** Rate limiting protects real dollars on day one; knowing connection pools, worker sizing, gRPC, and WebSockets lets you answer scaling & protocol architecture questions cleanly without over-engineering.
 
 ---
 
@@ -78,9 +78,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters Even in an Optional Lesson}}$
-> * $\color{#FFB300}\blacktriangleright$ **High-ROI Practical (`11 Milestone`):** **`slowapi` per-API-key rate limiting** + **shared pooled `httpx.AsyncClient`** in `lifespan`.
-> * $\color{#FFB300}\blacktriangleright$ **Architect Awareness (`[OPTIONAL]`):** Single-box worker formula **`(2 × CPU cores) + 1`** (vs. 1-process-per-container on clusters), **per-user token quota tracking**, and **WebSockets** vs. SSE.
-> * $\color{#757575}\blacktriangleright$ **Niche Reference (`[OPTIONAL]` ~25% JDs):** **gRPC (`protobuf` + `grpcio`)** — skip hands-on unless joining an org already standardized on gRPC microservices.
+> * **High-ROI Practical (`11 Milestone`):** **`slowapi` per-API-key rate limiting** + **shared pooled `httpx.AsyncClient`** in `lifespan`.
+> * **Architect Awareness (`[OPTIONAL]`):** Single-box worker formula **`(2 × CPU cores) + 1`** (vs. 1-process-per-container on clusters), **per-user token quota tracking**, and **WebSockets** vs. SSE.
+> * **Niche Reference (`[OPTIONAL]` ~25% JDs):** **gRPC (`protobuf` + `grpcio`)** — skip hands-on unless joining an org already standardized on gRPC microservices.
 
 ---
 
@@ -211,13 +211,13 @@ async def agent_socket(ws: WebSocket):
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Immediate Payoff (`11 Milestone`):** `slowapi` keyed by `X-API-Key` goes straight into your Streaming AI Gateway next—blocking runaway loops with `429` before they burn real API spend!
-* $\color{#00897B}\bullet$ **Interview Confidence:** You now know when to say *"no"* to over-engineering (skip gRPC and WebSockets when FastAPI REST + SSE solves the job cleanly!).
+* **Immediate Payoff (`11 Milestone`):** `slowapi` keyed by `X-API-Key` goes straight into your Streaming AI Gateway next—blocking runaway loops with `429` before they burn real API spend!
+* **Interview Confidence:** You now know when to say *"no"* to over-engineering (skip gRPC and WebSockets when FastAPI REST + SSE solves the job cleanly!).
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Wiring `slowapi` per-API-key rate limits into your complete gateway** → next file (`11 Milestone — Streaming AI Gateway`)
-> * $\color{#0288D1}\bullet$ **Redis-backed distributed rate limits, semantic caching & `litellm.budget_manager` hard spend caps** → `Phase 4` (`Module 4.4`)
+> * **Wiring `slowapi` per-API-key rate limits into your complete gateway** → next file (`11 Milestone — Streaming AI Gateway`)
+> * **Redis-backed distributed rate limits, semantic caching & `litellm.budget_manager` hard spend caps** → `Phase 4` (`Module 4.4`)
 
 ---
 
@@ -252,10 +252,10 @@ async def agent_socket(ws: WebSocket):
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
-* $\color{#2E7D32}\bullet$ **Workers (Single VM):** `(2 × cores) + 1` for pure I/O proxies — **NEVER** exceed `RAM / local_model_size`!
-* $\color{#2E7D32}\bullet$ **Connection Pool:** One shared `httpx.AsyncClient(limits=httpx.Limits(...))` in `lifespan`.
-* $\color{#2E7D32}\bullet$ **Rate Limits + Quotas:** `slowapi` keyed by `X-API-Key` (`storage_uri="redis://..."` across replicas) + per-user **token quota**.
-* $\color{#2E7D32}\bullet$ **Protocols (`[OPTIONAL]`):** **SSE** = 1-way text · **WebSockets** = 2-way voice/interrupts · **gRPC** = internal binary microservice mesh.
+* **Workers (Single VM):** `(2 × cores) + 1` for pure I/O proxies — **NEVER** exceed `RAM / local_model_size`!
+* **Connection Pool:** One shared `httpx.AsyncClient(limits=httpx.Limits(...))` in `lifespan`.
+* **Rate Limits + Quotas:** `slowapi` keyed by `X-API-Key` (`storage_uri="redis://..."` across replicas) + per-user **token quota**.
+* **Protocols (`[OPTIONAL]`):** **SSE** = 1-way text · **WebSockets** = 2-way voice/interrupts · **gRPC** = internal binary microservice mesh.
 
 ---
 
@@ -272,11 +272,11 @@ async def agent_socket(ws: WebSocket):
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Why Token Quotas + API-Key Rate Limits Are Both Needed}}$
-* $\color{#D32F2F}\bullet$ **Requests ≠ Cost:** 20 tiny `"hello"` prompts cost fractions of a cent, whereas 20 prompts each pasting a 100,000-token PDF cost dollars every minute! Pairing request-rate limits (`20/min`) with **per-user token quotas** caps actual dollar exposure.
-* $\color{#0288D1}\bullet$ **IP vs. API Key:** Many enterprise users share a single corporate NAT IP—keying by IP blocks innocent coworkers whenever one user hits the cap. Always key by **`X-API-Key` / `user_id`**!
+* **Requests ≠ Cost:** 20 tiny `"hello"` prompts cost fractions of a cent, whereas 20 prompts each pasting a 100,000-token PDF cost dollars every minute! Pairing request-rate limits (`20/min`) with **per-user token quotas** caps actual dollar exposure.
+* **IP vs. API Key:** Many enterprise users share a single corporate NAT IP—keying by IP blocks innocent coworkers whenever one user hits the cap. Always key by **`X-API-Key` / `user_id`**!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Avoiding Over-Engineering (SSE + REST First)}}$
-* $\color{#2E7D32}\bullet$ Recommend **FastAPI REST + SSE (`04`)**! For one-way text streaming, SSE works over plain HTTP with easy load-balancing and zero WebSocket state headaches; and for a small team without an existing gRPC mesh, REST + Pydantic gives instant `/docs` and faster iteration. Reserve WebSockets for live two-way voice and gRPC for existing internal gRPC ecosystems.
+* Recommend **FastAPI REST + SSE (`04`)**! For one-way text streaming, SSE works over plain HTTP with easy load-balancing and zero WebSocket state headaches; and for a small team without an existing gRPC mesh, REST + Pydantic gives instant `/docs` and faster iteration. Reserve WebSockets for live two-way voice and gRPC for existing internal gRPC ecosystems.
 
 ---
 

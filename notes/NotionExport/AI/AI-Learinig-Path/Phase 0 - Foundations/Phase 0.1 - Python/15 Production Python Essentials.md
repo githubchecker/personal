@@ -21,7 +21,7 @@ In scratchpads and notebooks, developers rely on `print()`, standard lists, hard
                                    mocking, regex, secrets)        worker event loops)
 ```
 
-* $\color{#D32F2F}\blacktriangleright$ **The Problems in Production:**
+* **The Problems in Production:**
   * **Silent runtime blindness:** `print()` lacks timestamps, log levels, module context, and stack traces.
   * **Interactive debugging paralysis:** Scattering `print()` statements is slow and clutters code; developers need live stack inspection without re-running long inferences.
   * **Algorithmic latency bottlenecks:** Shifting list elements (`list.insert(0, ...)`) in sliding chat buffers causes $O(N)$ stalls.
@@ -93,10 +93,10 @@ flowchart TD
 ### $\large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{1. Structured Logging (logging)}}$
 
 #### The Core Rules
-* $\color{#0288D1}\blacktriangleright$ **Severity Levels:** $\texttt{DEBUG} < \texttt{INFO} < \texttt{WARNING} < \texttt{ERROR} < \texttt{CRITICAL}$. Setting `level=INFO` discards debug noise automatically.
-* $\color{#00897B}\blacktriangleright$ **Module Scope:** Obtain loggers using `logger = logging.getLogger(__name__)`. Call `logging.basicConfig(...)` once in the main entry point.
-* $\color{#BF360C}\blacktriangleright$ **Lazy Formatting Performance Tip:** Use `%s` placeholders (`logger.debug("tokens=%s", n)`) instead of eager f-strings (`f"tokens={n}"`). **Why:** Python avoids string interpolation entirely when that log level is disabled.
-* $\color{#1B5E20}\blacktriangleright$ **Automatic Tracebacks:** Use `logger.exception("...")` inside `except` blocks to auto-attach `sys.exc_info()`.
+* **Severity Levels:** $\texttt{DEBUG} < \texttt{INFO} < \texttt{WARNING} < \texttt{ERROR} < \texttt{CRITICAL}$. Setting `level=INFO` discards debug noise automatically.
+* **Module Scope:** Obtain loggers using `logger = logging.getLogger(__name__)`. Call `logging.basicConfig(...)` once in the main entry point.
+* **Lazy Formatting Performance Tip:** Use `%s` placeholders (`logger.debug("tokens=%s", n)`) instead of eager f-strings (`f"tokens={n}"`). **Why:** Python avoids string interpolation entirely when that log level is disabled.
+* **Automatic Tracebacks:** Use `logger.exception("...")` inside `except` blocks to auto-attach `sys.exc_info()`.
 
 ```python
 import logging
@@ -142,20 +142,20 @@ def score_chunks(chunks: list[dict]) -> list[float]:
 ```
 
 #### Environment Control & Post-Mortem Debugging
-* $\color{#0288D1}\blacktriangleright$ **Global Disable (`PYTHONBREAKPOINT=0`):** Setting `PYTHONBREAKPOINT=0` in your environment turns all `breakpoint()` calls into no-ops without editing source files.
-* $\color{#00897B}\blacktriangleright$ **Custom Debuggers:** `PYTHONBREAKPOINT=ipdb.set_trace` swaps in IPython's colorized debugger automatically.
-* $\color{#BF360C}\blacktriangleright$ **Post-Mortem Debugging:** Run `pytest --pdb` to drop into `pdb` at the exact line of any failing unit test.
-* $\color{#D32F2F}\blacktriangleright$ **Production Trap:** Never commit bare `breakpoint()` calls to production services running inside headless containers (Docker/Kubernetes). Without `stdin`, the process will hang indefinitely waiting for terminal input unless `PYTHONBREAKPOINT=0` is set.
-* $\color{#1B5E20}\blacktriangleright$ **VS Code Alternative:** Set visual breakpoints by clicking the red gutter dot + pressing **F5** (Debug) to inspect variables and call stacks without modifying code.
+* **Global Disable (`PYTHONBREAKPOINT=0`):** Setting `PYTHONBREAKPOINT=0` in your environment turns all `breakpoint()` calls into no-ops without editing source files.
+* **Custom Debuggers:** `PYTHONBREAKPOINT=ipdb.set_trace` swaps in IPython's colorized debugger automatically.
+* **Post-Mortem Debugging:** Run `pytest --pdb` to drop into `pdb` at the exact line of any failing unit test.
+* **Production Trap:** Never commit bare `breakpoint()` calls to production services running inside headless containers (Docker/Kubernetes). Without `stdin`, the process will hang indefinitely waiting for terminal input unless `PYTHONBREAKPOINT=0` is set.
+* **VS Code Alternative:** Set visual breakpoints by clicking the red gutter dot + pressing **F5** (Debug) to inspect variables and call stacks without modifying code.
 
 ---
 
 ### $\large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{3. High-Performance Collections (collections)}}$
 
-* $\color{#0288D1}\blacktriangleright$ **`deque(maxlen=N)`:** $O(1)$ push/pop from both ends. Ideal for bounded sliding-window conversation history (auto-evicts oldest messages upon reaching capacity).
-* $\color{#00897B}\blacktriangleright$ **`defaultdict(factory)`:** Automatically supplies default values (`list`, `int`, `set`) on missing keys, eliminating defensive `KeyError` checks.
-  * $\color{#D32F2F}\bullet$ **Read Trap:** Merely querying `d["missing"]` *inserts* that key into the dictionary.
-* $\color{#BF360C}\blacktriangleright$ **`Counter(iterable)`:** Rapid frequency mapping for vocabulary tokens, with `.most_common(k)` and multiset arithmetic (`+`, `-`).
+* **`deque(maxlen=N)`:** $O(1)$ push/pop from both ends. Ideal for bounded sliding-window conversation history (auto-evicts oldest messages upon reaching capacity).
+* **`defaultdict(factory)`:** Automatically supplies default values (`list`, `int`, `set`) on missing keys, eliminating defensive `KeyError` checks.
+  * **Read Trap:** Merely querying `d["missing"]` *inserts* that key into the dictionary.
+* **`Counter(iterable)`:** Rapid frequency mapping for vocabulary tokens, with `.most_common(k)` and multiset arithmetic (`+`, `-`).
 
 ```python
 from collections import Counter, defaultdict, deque
@@ -177,9 +177,9 @@ print(freqs.most_common(1))                        # [('rag', 2)]
 
 ### $\large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{4. Hermetic Testing (pytest and unittest.mock)}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Zero-Cost CI/CD:** Mock remote AI API endpoints during automated testing to eliminate API costs, network latency, and non-deterministic failures.
-* $\color{#00897B}\blacktriangleright$ **`pytest` Capabilities:** Table-driven parameterized tests (`@pytest.mark.parametrize`), exception assertions (`with pytest.raises(Err)`), and plain `assert`.
-* $\color{#D32F2F}\blacktriangleright$ **The Patch Target Rule:** **Patch where the symbol is LOOKED UP / IMPORTED, not where it was originally defined.**
+* **Zero-Cost CI/CD:** Mock remote AI API endpoints during automated testing to eliminate API costs, network latency, and non-deterministic failures.
+* **`pytest` Capabilities:** Table-driven parameterized tests (`@pytest.mark.parametrize`), exception assertions (`with pytest.raises(Err)`), and plain `assert`.
+* **The Patch Target Rule:** **Patch where the symbol is LOOKED UP / IMPORTED, not where it was originally defined.**
 
 ```python
 import pytest
@@ -204,9 +204,9 @@ def test_agent_offline():
 
 ### $\large\color{#4A148C}\blacksquare\space\color{#6A1B9A}{\textsf{5. Regular Expressions for AI (re)}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Raw Strings (`r"..."`):** Mandatory for regex to prevent Python escape sequences from corrupting literal backslashes (`\d`, `\b`).
-* $\color{#00897B}\blacktriangleright$ **Core Operations:** `re.search()` (first match), `re.findall()` (all matches), `re.sub()` (replace/redact), `re.compile()` (pre-compile patterns reused in loops).
-* $\color{#D32F2F}\blacktriangleright$ **Greedy vs. Lazy Matching Trap:** `.*` is greedy (eats through to the *last* delimiter in the document); `.*?` is non-greedy (stops at the *first* closing fence). Combine with `re.DOTALL` to match newlines across multi-line JSON blocks.
+* **Raw Strings (`r"..."`):** Mandatory for regex to prevent Python escape sequences from corrupting literal backslashes (`\d`, `\b`).
+* **Core Operations:** `re.search()` (first match), `re.findall()` (all matches), `re.sub()` (replace/redact), `re.compile()` (pre-compile patterns reused in loops).
+* **Greedy vs. Lazy Matching Trap:** `.*` is greedy (eats through to the *last* delimiter in the document); `.*?` is non-greedy (stops at the *first* closing fence). Combine with `re.DOTALL` to match newlines across multi-line JSON blocks.
 
 ```python
 import re
@@ -226,9 +226,9 @@ print(clean_text)  # "Call [REDACTED] today."
 
 ### $\large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{6. Configuration and Secret Hygiene (python-dotenv)}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Security Baseline:** Never commit secrets to version control. Store keys in `.env` and include `.env` in `.gitignore`.
-* $\color{#00897B}\blacktriangleright$ **Template Pattern:** Commit a sanitized `.env.example` file to document required environment variables.
-* $\color{#BF360C}\blacktriangleright$ **Loading Secrets:** Call `load_dotenv()` at startup. Access with `os.environ["KEY"]` to fail fast with a `KeyError` if missing.
+* **Security Baseline:** Never commit secrets to version control. Store keys in `.env` and include `.env` in `.gitignore`.
+* **Template Pattern:** Commit a sanitized `.env.example` file to document required environment variables.
+* **Loading Secrets:** Call `load_dotenv()` at startup. Access with `os.environ["KEY"]` to fail fast with a `KeyError` if missing.
 
 ```python
 import os

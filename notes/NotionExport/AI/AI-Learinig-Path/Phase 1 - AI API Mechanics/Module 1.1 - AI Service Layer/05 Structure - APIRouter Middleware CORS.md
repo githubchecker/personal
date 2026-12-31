@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01 FastAPI Basics` (routes), `02 Dependency Injection` (`dependencies=[Depends(...)]`), and `04 Streaming with SSE`.
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `06 Authentication and API Security` (gating entire routers at once), `10 Optional` (`slowapi` rate-limiting middleware), and clean multi-file production gateways (`11 Milestone` & `Phase 2–4`).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Knowing **Middleware vs. Dependency**, **middleware execution order**, and why naive **`BaseHTTPMiddleware` / `GZipMiddleware` breaks SSE token streaming** separates engineers who build demos from architects who run real AI gateways.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01 FastAPI Basics` (routes), `02 Dependency Injection` (`dependencies=[Depends(...)]`), and `04 Streaming with SSE`.
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `06 Authentication and API Security` (gating entire routers at once), `10 Optional` (`slowapi` rate-limiting middleware), and clean multi-file production gateways (`11 Milestone` & `Phase 2–4`).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** Knowing **Middleware vs. Dependency**, **middleware execution order**, and why naive **`BaseHTTPMiddleware` / `GZipMiddleware` breaks SSE token streaming** separates engineers who build demos from architects who run real AI gateways.
 
 ---
 
@@ -84,9 +84,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Splitting routes with **`APIRouter`** (`prefix`, `tags`, `dependencies`), configuring explicit **`CORSMiddleware`** origins, choosing **Middleware vs. Dependency**, and keeping middleware **SSE-safe**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Observability & Hardening):** Writing a lightweight **raw ASGI `RequestIDMiddleware`** for SSE gateways, and adding `TrustedHostMiddleware`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Use With Care on AI):** `GZipMiddleware` (great for large JSON, **avoid on SSE streams**!) and class-based `BaseHTTPMiddleware`.
+> * **Daily Core (90% of Real AI Work):** Splitting routes with **`APIRouter`** (`prefix`, `tags`, `dependencies`), configuring explicit **`CORSMiddleware`** origins, choosing **Middleware vs. Dependency**, and keeping middleware **SSE-safe**.
+> * **Occasional (Observability & Hardening):** Writing a lightweight **raw ASGI `RequestIDMiddleware`** for SSE gateways, and adding `TrustedHostMiddleware`.
+> * **Reference Only (Use With Care on AI):** `GZipMiddleware` (great for large JSON, **avoid on SSE streams**!) and class-based `BaseHTTPMiddleware`.
 
 ---
 
@@ -259,14 +259,14 @@ app.add_middleware(
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Team Scalability:** Splitting `/chat`, `/documents`, and `/usage` into separate `APIRouter` files lets multiple engineers work cleanly without merge conflicts while keeping `/docs` neatly grouped by `tags`.
-* $\color{#00897B}\bullet$ **SSE-Safe Gateway Plumbing:** Adding `CORSMiddleware` outermost + a lightweight raw ASGI `RequestIDMiddleware` gives every log line a traceable ID while keeping live token streaming fast and unbuffered.
+* **Team Scalability:** Splitting `/chat`, `/documents`, and `/usage` into separate `APIRouter` files lets multiple engineers work cleanly without merge conflicts while keeping `/docs` neatly grouped by `tags`.
+* **SSE-Safe Gateway Plumbing:** Adding `CORSMiddleware` outermost + a lightweight raw ASGI `RequestIDMiddleware` gives every log line a traceable ID while keeping live token streaming fast and unbuffered.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Implementing real API-key and JWT auth dependencies for your `APIRouter`** → next lesson (`06 Authentication and API Security`)
-> * $\color{#0288D1}\bullet$ **Adding `slowapi` rate-limiting middleware per API key** → `10 Optional` & `11 Milestone`
-> * $\color{#0288D1}\bullet$ **Full OpenTelemetry distributed request tracing across AI calls** → `Phase 4` (`Module 4.2`)
+> * **Implementing real API-key and JWT auth dependencies for your `APIRouter`** → next lesson (`06 Authentication and API Security`)
+> * **Adding `slowapi` rate-limiting middleware per API key** → `10 Optional` & `11 Milestone`
+> * **Full OpenTelemetry distributed request tracing across AI calls** → `Phase 4` (`Module 4.2`)
 
 ---
 
@@ -315,8 +315,8 @@ app.add_middleware(
 )
 ```
 
-* $\color{#2E7D32}\bullet$ **LIFO Rule:** Middleware added **last** executes **first** (outermost).
-* $\color{#2E7D32}\bullet$ **SSE Rule:** Avoid `BaseHTTPMiddleware` and `GZipMiddleware` on live SSE streams—use **raw ASGI middleware** or `Depends(...)`.
+* **LIFO Rule:** Middleware added **last** executes **first** (outermost).
+* **SSE Rule:** Avoid `BaseHTTPMiddleware` and `GZipMiddleware` on live SSE streams—use **raw ASGI middleware** or `Depends(...)`.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -340,13 +340,13 @@ app.add_middleware(
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Matching Each Concern to the Right FastAPI Tool}}$
-* $\color{#0288D1}\bullet$ **(a) Split routes across files → `APIRouter`** (`app.include_router(...)`).
-* $\color{#512DA8}\bullet$ **(b) Allow `http://localhost:3000` with auth headers → `CORSMiddleware`** (explicit origin + `allow_headers=["X-API-Key", ...]`).
-* $\color{#2E7D32}\bullet$ **(c) Inject `current_user` on selected routes → `Depends(...)`** (dependencies can apply per-route/router AND inject typed values; middleware runs globally and doesn't inject handler arguments).
+* **(a) Split routes across files → `APIRouter`** (`app.include_router(...)`).
+* **(b) Allow `http://localhost:3000` with auth headers → `CORSMiddleware`** (explicit origin + `allow_headers=["X-API-Key", ...]`).
+* **(c) Inject `current_user` on selected routes → `Depends(...)`** (dependencies can apply per-route/router AND inject typed values; middleware runs globally and doesn't inject handler arguments).
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why curl Passed While Browsers Blocked Everything}}$
-* $\color{#D32F2F}\bullet$ **`curl` completely ignores CORS** (CORS is enforced strictly by web browsers).
-* $\color{#2E7D32}\bullet$ Browsers forbid combining **`allow_origins=["*"]` with `allow_credentials=True`** for security! Fix it by listing explicit allowed origins: `allow_origins=["http://localhost:3000"]`.
+* **`curl` completely ignores CORS** (CORS is enforced strictly by web browsers).
+* Browsers forbid combining **`allow_origins=["*"]` with `allow_credentials=True`** for security! Fix it by listing explicit allowed origins: `allow_origins=["http://localhost:3000"]`.
 
 ---
 

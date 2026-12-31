@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lesson 03**, you gave a single ReAct agent durable PostgreSQL memory and long-term entity recall. Now scale up the business requirements: your enterprise assistant must query SQL databases, search 10,000 internal PDFs via RAG, trigger billing REST APIs, and summarize 50 quarterly reports at once. If you dump **20 different tools** and a 4-page instruction manual onto **one** agent, accuracy collapses. The prompt bloats, the LLM confuses similar tool names, SQL debug chatter pollutes RAG reasoning, and one slow task blocks everything else. The solution matches how real engineering teams scale: **specialize and delegate**. You split the work across focused **Worker Agents** (SQL, Docs, API) coordinated by a **Supervisor Agent**, and fan out heavy batch work in parallel using `Send()`.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `StateGraph`, `operator.add` reducer (`Lesson 01`), ReAct `create_agent` + tool loops (`Lesson 02`), and `PostgresSaver` thread persistence (`Lesson 03`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Composable subgraphs and production deployment (`Lesson 05`), the Module 3.1 Enterprise Assistant Capstone (`Lesson 06`), and multi-agent framework comparisons (`Module 3.2`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** "Multi-agent supervisor patterns" appears in **~65% of Lead / Architect JDs**. Choosing the *topology* — when to isolate subagents as tools, when to wire explicit `Command` handoffs, and when to fan out with `Send()` — is one of the primary system-design questions in senior interviews.
+* **$\color{#01579B}{\textsf{Builds on:}}$** `StateGraph`, `operator.add` reducer (`Lesson 01`), ReAct `create_agent` + tool loops (`Lesson 02`), and `PostgresSaver` thread persistence (`Lesson 03`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Composable subgraphs and production deployment (`Lesson 05`), the Module 3.1 Enterprise Assistant Capstone (`Lesson 06`), and multi-agent framework comparisons (`Module 3.2`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** "Multi-agent supervisor patterns" appears in **~65% of Lead / Architect JDs**. Choosing the *topology* — when to isolate subagents as tools, when to wire explicit `Command` handoffs, and when to fan out with `Send()` — is one of the primary system-design questions in senior interviews.
 
 ---
 
@@ -298,11 +298,11 @@ if __name__ == "__main__":
 ```
 
 #### Line-by-Line Walkthrough (What Makes This Production-Clean)
-* $\color{#D84315}\blacktriangleright$ **`RouteDecision` with `with_structured_output` (Lines 36–44):** Instead of fragile string parsing (`"send to sql"`), the Supervisor LLM returns a strict Pydantic schema (`"sql_agent"`, `"doc_agent"`, or `"FINISH"`).
-* $\color{#D84315}\blacktriangleright$ **`Command[Literal[...]]` Return Type Hint (Line 50):** Tells LangGraph every legal target node at compile time so `draw_mermaid()` draws accurate arrows even without `add_conditional_edges()`.
-* $\color{#D84315}\blacktriangleright$ **State Isolation & `HumanMessage` Wrapping (`HumanMessage(content=state["messages"][-1].content)`):** Instead of feeding 15 messy turns (or a bare `AIMessage`, which Anthropic/Gemini reject!) into `sql_worker`, each worker receives the latest instruction as a fresh `HumanMessage` and hands back **one distilled summary**, preventing context bloat and cross-provider errors!
-* $\color{#D84315}\blacktriangleright$ **Explicit `hop_count >= 6` Guard (Line 52):** Guarantees the Supervisor exits cleanly instead of ping-ponging between workers indefinitely.
-* $\color{#D84315}\blacktriangleright$ **When Workers Are Direct Subgraphs:** If you add a compiled `StateGraph` directly as a node (instead of wrapping `.invoke()` inside a function), a worker returning to its parent writes `Command(goto="supervisor", update={...}, graph=Command.PARENT)` — see `Lesson 05` for full Subgraph checkpointer rules!
+* **`RouteDecision` with `with_structured_output` (Lines 36–44):** Instead of fragile string parsing (`"send to sql"`), the Supervisor LLM returns a strict Pydantic schema (`"sql_agent"`, `"doc_agent"`, or `"FINISH"`).
+* **`Command[Literal[...]]` Return Type Hint (Line 50):** Tells LangGraph every legal target node at compile time so `draw_mermaid()` draws accurate arrows even without `add_conditional_edges()`.
+* **State Isolation & `HumanMessage` Wrapping (`HumanMessage(content=state["messages"][-1].content)`):** Instead of feeding 15 messy turns (or a bare `AIMessage`, which Anthropic/Gemini reject!) into `sql_worker`, each worker receives the latest instruction as a fresh `HumanMessage` and hands back **one distilled summary**, preventing context bloat and cross-provider errors!
+* **Explicit `hop_count >= 6` Guard (Line 52):** Guarantees the Supervisor exits cleanly instead of ping-ponging between workers indefinitely.
+* **When Workers Are Direct Subgraphs:** If you add a compiled `StateGraph` directly as a node (instead of wrapping `.invoke()` inside a function), a worker returning to its parent writes `Command(goto="supervisor", update={...}, graph=Command.PARENT)` — see `Lesson 05` for full Subgraph checkpointer rules!
 
 ---
 
@@ -397,8 +397,8 @@ print(res["final_report"])
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Multi-Agent Architecture Choices}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (90% of Enterprise Builds):** **Subagents-as-Tools (`create_agent`)** for fast, clean context isolation, OR **Explicit `Command` Supervisor** when you need checkpoint transparency and custom governance, paired with **`Send()` Map-Reduce** for parallel batching.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Large Scale / Specialized Flows):** **Hierarchical Teams** (10+ workers split under mid-level supervisors) and **Peer Swarm** (direct worker-to-worker handoffs).
+> * **Core (90% of Enterprise Builds):** **Subagents-as-Tools (`create_agent`)** for fast, clean context isolation, OR **Explicit `Command` Supervisor** when you need checkpoint transparency and custom governance, paired with **`Send()` Map-Reduce** for parallel batching.
+> * **Occasional (Large Scale / Specialized Flows):** **Hierarchical Teams** (10+ workers split under mid-level supervisors) and **Peer Swarm** (direct worker-to-worker handoffs).
 
 #### (a) `🟢 Core` Supervisor via Subagents-as-Tools (`create_agent`)
 * **What and why:** Wrap each specialist `create_agent` inside an `@tool` function and attach those tools to a main `create_agent` Supervisor. Zero graph wiring needed!
@@ -462,11 +462,11 @@ In architect interviews, nobody gets hired just for quoting code syntax — they
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped to Later Lessons)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Nested Subgraph Persistence Rules (`checkpointer=True` vs `False`), Dynamic Graphs and LangSmith Deployment:** Covered next in **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Putting It All Together into Portfolio Project 2:** Built step-by-step in **Lesson 06** (`06 Milestone - Multi-Agent Enterprise Assistant.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Comparing LangGraph Against CrewAI, Microsoft Agent Framework and OpenAI SDK:** Covered in **Module 3.2** (`01 Framework Decision Matrix.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Hardening SQL, REST and Microsoft Graph Tools + Decoupling via MCP:** Covered in **Modules 3.3 and 3.4**.
-> * $\color{#0288D1}\blacktriangleright$ **Human Approval Gates Before Worker Writes (`interrupt()`):** Covered in **Module 3.5 Lesson 02**.
+> * **Nested Subgraph Persistence Rules (`checkpointer=True` vs `False`), Dynamic Graphs and LangSmith Deployment:** Covered next in **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
+> * **Putting It All Together into Portfolio Project 2:** Built step-by-step in **Lesson 06** (`06 Milestone - Multi-Agent Enterprise Assistant.md`).
+> * **Comparing LangGraph Against CrewAI, Microsoft Agent Framework and OpenAI SDK:** Covered in **Module 3.2** (`01 Framework Decision Matrix.md`).
+> * **Hardening SQL, REST and Microsoft Graph Tools + Decoupling via MCP:** Covered in **Modules 3.3 and 3.4**.
+> * **Human Approval Gates Before Worker Writes (`interrupt()`):** Covered in **Module 3.5 Lesson 02**.
 
 ---
 
@@ -549,10 +549,10 @@ def fan_out(state: MRState) -> list[Send]:
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Specialize to Protect Accuracy:** Split overloaded 20-tool agents into 3–4 tool workers returning distilled summaries.
-* $\color{#2E7D32}\bullet$ **Avoid `langgraph-supervisor`:** Use **Subagents-as-Tools (`create_agent`)** for fast isolation, or **Explicit `Command` `StateGraph`s** for full checkpoint control.
-* $\color{#2E7D32}\bullet$ **`Command` Routes One; `Send()` Fans Out Many:** Pair `Send()` with an `operator.add` accumulator, a downstream `aggregate` node, and top-level `max_concurrency`.
-* $\color{#2E7D32}\bullet$ **Always Guard Loops:** Track `hop_count` in Supervisor and Swarm topologies so agents never ping-pong endlessly.
+* **Specialize to Protect Accuracy:** Split overloaded 20-tool agents into 3–4 tool workers returning distilled summaries.
+* **Avoid `langgraph-supervisor`:** Use **Subagents-as-Tools (`create_agent`)** for fast isolation, or **Explicit `Command` `StateGraph`s** for full checkpoint control.
+* **`Command` Routes One; `Send()` Fans Out Many:** Pair `Send()` with an `operator.add` accumulator, a downstream `aggregate` node, and top-level `max_concurrency`.
+* **Always Guard Loops:** Track `hop_count` in Supervisor and Swarm topologies so agents never ping-pong endlessly.
 
 ---
 

@@ -17,11 +17,11 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 03, your Cross-Encoder Reranker hands you the exact top-5 chunks. Yet on verbose legal contracts, long parent chunks (`800` tokens each), or dense regulatory manuals, those 5 chunks can still total **`4,000+` tokens** where **`70%` is boilerplate filler** wrapped around the `2` sentences that actually answer the question! That filler burns input tokens on every call and feeds **Lost-in-the-Middle** (Module `1.3`), where LLMs pay peak attention to the start and end of context while overlooking facts buried in the middle.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 03, your Cross-Encoder Reranker hands you the exact top-5 chunks. Yet on verbose legal contracts, long parent chunks (`800` tokens each), or dense regulatory manuals, those 5 chunks can still total **`4,000+` tokens** where **`70%` is boilerplate filler** wrapped around the `2` sentences that actually answer the question! That filler burns input tokens on every call and feeds **Lost-in-the-Middle** (Module `1.3`), where LLMs pay peak attention to the start and end of context while overlooking facts buried in the middle.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 1.3 (Context Window Engineering):** The Lost-in-the-Middle U-curve.
   * **Lesson 2.3.03 (Cross-Encoder Reranking):** Starting with an already-ranked top-`k` shortlist (plus Cohere Rerank 5 Context Focus).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Token-bill reduction on bloated RAG prompts and zero-cost position ordering (`LongContextReorder`) before handing chunks to your LLM.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Token-bill reduction on bloated RAG prompts and zero-cost position ordering (`LongContextReorder`) before handing chunks to your LLM.
 
 ---
 

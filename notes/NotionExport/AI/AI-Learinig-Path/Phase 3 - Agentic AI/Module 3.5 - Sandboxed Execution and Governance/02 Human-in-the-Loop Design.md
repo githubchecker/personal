@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lesson 01**, you quarantined untrusted LLM-written Python inside E2B and Docker sandboxes. Now face the harder enterprise governance challenge: **legitimate, authorized tools** — issuing a $2,500 customer refund, executing an `UPDATE` / `DELETE` against PostgreSQL (`Module 3.1.06`), exporting GDPR personal records, or clicking "Send" on an external customer email via Microsoft Graph (`Module 3.3.03`). No company on earth will let an LLM pull those irreversible triggers completely unsupervised! Yet running a blocking `input("Approve? y/n")` inside a FastAPI server stalls a web container forever. **Human-in-the-Loop (HITL)** solves this using the **PostgreSQL checkpointer (`Module 3.1.03`)**: LangGraph calls **`interrupt()`**, freezes the exact graph state to Postgres, shuts down zero-CPU-cost while waiting minutes or hours for a manager to approve/edit/reject via Slack/email/UI webhook, and resumes right where it stopped via **`Command(resume=...)`**, writing an immutable compliance audit trail.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Durable `AsyncPostgresSaver` checkpoints & `thread_id` (`Module 3.1.03`), `Command` routing (`Module 3.1.04`), and high-risk write tools from `Module 3.3.03`.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Deployable regulated assistants in finance, healthcare, and GDPR-covered enterprises — completing the final governance gate on **Portfolio Project 2**.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"HITL webhook design"** sits in **~50%+ of Lead/Architect JDs** and is the literal line separating toy AI chatbots from enterprise systems cleared by Legal and InfoSec.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Durable `AsyncPostgresSaver` checkpoints & `thread_id` (`Module 3.1.03`), `Command` routing (`Module 3.1.04`), and high-risk write tools from `Module 3.3.03`.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Deployable regulated assistants in finance, healthcare, and GDPR-covered enterprises — completing the final governance gate on **Portfolio Project 2**.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"HITL webhook design"** sits in **~50%+ of Lead/Architect JDs** and is the literal line separating toy AI chatbots from enterprise systems cleared by Legal and InfoSec.
 
 ---
 
@@ -84,8 +84,8 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Choosing Your HITL Integration}}$
-> * $\color{#00C853}\blacktriangleright$ **Core Tool-Level Gates (`create_agent`):** Use **`HumanInTheLoopMiddleware`** whenever pausing strictly before specific dangerous `@tool`s (`send_email`, `execute_sql_write`).
-> * $\color{#00C853}\blacktriangleright$ **Core Conditional / Threshold Gates (`StateGraph`):** Use explicit **`interrupt()` + `Command(resume=...)`** when pausing depends on dynamic state conditions (e.g., *only pause if `refund_usd > 500` or `confidence < 0.80`*)!
+> * **Core Tool-Level Gates (`create_agent`):** Use **`HumanInTheLoopMiddleware`** whenever pausing strictly before specific dangerous `@tool`s (`send_email`, `execute_sql_write`).
+> * **Core Conditional / Threshold Gates (`StateGraph`):** Use explicit **`interrupt()` + `Command(resume=...)`** when pausing depends on dynamic state conditions (e.g., *only pause if `refund_usd > 500` or `confidence < 0.80`*)!
 
 #### Option A: `HumanInTheLoopMiddleware` (Fastest Inside `create_agent`)
 ```python
@@ -307,9 +307,9 @@ if __name__ == "__main__":
 ```
 
 #### Line-by-Line Mechanics for Async Production Webhooks
-* $\color{#D84315}\blacktriangleright$ **Triggering the Webhook (`if "__interrupt__" in step1`):** Your FastAPI endpoint sees `"__interrupt__"` in the response, saves a ticket (`approval_id -> thread_id`), posts an interactive card to Slack/Teams/Email, and returns `202 Accepted (Pending Human Approval)` immediately!
-* $\color{#D84315}\blacktriangleright$ **Resuming Hours Later (`POST /webhooks/hitl-resume`):** When the manager clicks **Approve** (verified via signed webhook/user session!), your FastAPI handler checks `snap = await graph.aget_state(cfg)` (confirming `snap.next` is still `"approval_gate"` so duplicate clicks do not fire twice!), then calls `await graph.ainvoke(Command(resume=...), config=cfg)`.
-* $\color{#D84315}\blacktriangleright$ **`durability="sync"` (`Module 3.1.03`):** Always flush pause checkpoints with `"sync"` durability so a fast pod restart right after sending the Slack notification never loses the paused thread!
+* **Triggering the Webhook (`if "__interrupt__" in step1`):** Your FastAPI endpoint sees `"__interrupt__"` in the response, saves a ticket (`approval_id -> thread_id`), posts an interactive card to Slack/Teams/Email, and returns `202 Accepted (Pending Human Approval)` immediately!
+* **Resuming Hours Later (`POST /webhooks/hitl-resume`):** When the manager clicks **Approve** (verified via signed webhook/user session!), your FastAPI handler checks `snap = await graph.aget_state(cfg)` (confirming `snap.next` is still `"approval_gate"` so duplicate clicks do not fire twice!), then calls `await graph.ainvoke(Command(resume=...), config=cfg)`.
+* **`durability="sync"` (`Module 3.1.03`):** Always flush pause checkpoints with `"sync"` durability so a fast pod restart right after sending the Slack notification never loses the paused thread!
 
 > [!NOTE]
 > ### $\color{#0D47A1}\textsf{Under the Hood: How}$ `interrupt()` $\color{#0D47A1}\textsf{Works Without Blocking Threads}$
@@ -329,9 +329,9 @@ In interviews, emphasize **risk-tiered escalation triggers** over *"we put human
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Low-Code Business Trigger Workflows (`n8n` Event Pipelines + Webhooks):** Covered next in **Module 3.6 (`01 n8n for AI Workflow Orchestration.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Reviewing Agent Approval Traces and Building Annotation Queues (`LangSmith`):** Covered in **Phase 4 (Module 4.2)**.
-> * $\color{#0288D1}\blacktriangleright$ **Scrubbing PII/PHI Before Logging Audit Records (`Presidio DLP`) and EU AI Act Technical Documentation:** Covered deeply in **Phase 4 (Module 4.3)**.
+> * **Low-Code Business Trigger Workflows (`n8n` Event Pipelines + Webhooks):** Covered next in **Module 3.6 (`01 n8n for AI Workflow Orchestration.md`)**.
+> * **Reviewing Agent Approval Traces and Building Annotation Queues (`LangSmith`):** Covered in **Phase 4 (Module 4.2)**.
+> * **Scrubbing PII/PHI Before Logging Audit Records (`Presidio DLP`) and EU AI Act Technical Documentation:** Covered deeply in **Phase 4 (Module 4.3)**.
 
 ---
 
@@ -403,10 +403,10 @@ final = await graph.ainvoke(Command(resume={"action": "approve", "reviewer": "al
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Checkpointer Required:** HITL physically depends on `AsyncPostgresSaver` + `thread_id` + `durability="sync"`.
-* $\color{#2E7D32}\bullet$ **Idempotency Law:** Never place side effects *before* `interrupt()` inside the same node, and never wrap `interrupt()` inside `except Exception:`.
-* $\color{#2E7D32}\bullet$ **Escalate Smartly:** Gate by dollar threshold, mutating writes/GDPR, or low confidence — never gate harmless reads.
-* $\color{#2E7D32}\bullet$ **Always Audit:** Record `timestamp`, `reviewer`, `proposed_action`, `decision`, and `outcome` for every paused action.
+* **Checkpointer Required:** HITL physically depends on `AsyncPostgresSaver` + `thread_id` + `durability="sync"`.
+* **Idempotency Law:** Never place side effects *before* `interrupt()` inside the same node, and never wrap `interrupt()` inside `except Exception:`.
+* **Escalate Smartly:** Gate by dollar threshold, mutating writes/GDPR, or low confidence — never gate harmless reads.
+* **Always Audit:** Record `timestamp`, `reviewer`, `proposed_action`, `decision`, and `outcome` for every paused action.
 
 ---
 

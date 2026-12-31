@@ -69,9 +69,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Slicing `s[start:stop]`, f-strings `f"{var}"`, immutability awareness, and essential methods: `.strip()` (clean user/LLM input), `.split()` and `"".join()` (tokenization and prompt building), `.replace()` (prompt templates), `.lower()` (text normalization), `.startswith()` / `.endswith()` (file and URL routing).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Parsing):** `.find()` / `.index()`, `.count()`, `.encode("utf-8")` / `.decode("utf-8")` (network byte streams).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive Lookups):** `.isalnum()`, `.capitalize()`, `.center()`, `.zfill()`, `.partition()`.
+> * **Daily Core (90% of Real AI Work):** Slicing `s[start:stop]`, f-strings `f"{var}"`, immutability awareness, and essential methods: `.strip()` (clean user/LLM input), `.split()` and `"".join()` (tokenization and prompt building), `.replace()` (prompt templates), `.lower()` (text normalization), `.startswith()` / `.endswith()` (file and URL routing).
+> * **Occasional (Specialized Parsing):** `.find()` / `.index()`, `.count()`, `.encode("utf-8")` / `.decode("utf-8")` (network byte streams).
+> * **Reference Only (Exhaustive Lookups):** `.isalnum()`, `.capitalize()`, `.center()`, `.zfill()`, `.partition()`.
 
 ---
 
@@ -264,18 +264,18 @@ print(f"{tokens=}")    # 'tokens=1500' — prints both the variable name and val
 
 Text is the universal interface of modern Generative AI:
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Dynamic Prompt Templating:}}$** You'll construct zero-shot and few-shot prompts using f-strings and multi-line strings (`f"Context: {retrieved_doc}\nQuestion: {query}"`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Output Sanitization:}}$** LLMs often wrap outputs in whitespace or markdown fences. You'll use `.strip()` and `.replace("```json", "")` to sanitize raw completions before parsing.
-* $\color{#E65100}\blacktriangleright$ **$\color{#BF360C}{\textsf{RAG Document Chunking:}}$** In Retrieval-Augmented Generation, you split long documents on delimiters (`text.split("\n\n")`) and merge small chunks with `" ".join(chunk_parts)`.
-* $\color{#7B1FA2}\blacktriangleright$ **$\color{#4A148C}{\textsf{Error Guardrails:}}$** Check model failure modes quickly using substring membership (`if "apology" in response.lower():`).
+* **$\color{#01579B}{\textsf{Dynamic Prompt Templating:}}$** You'll construct zero-shot and few-shot prompts using f-strings and multi-line strings (`f"Context: {retrieved_doc}\nQuestion: {query}"`).
+* **$\color{#004D40}{\textsf{Output Sanitization:}}$** LLMs often wrap outputs in whitespace or markdown fences. You'll use `.strip()` and `.replace("```json", "")` to sanitize raw completions before parsing.
+* **$\color{#BF360C}{\textsf{RAG Document Chunking:}}$** In Retrieval-Augmented Generation, you split long documents on delimiters (`text.split("\n\n")`) and merge small chunks with `" ".join(chunk_parts)`.
+* **$\color{#4A148C}{\textsf{Error Guardrails:}}$** Check model failure modes quickly using substring membership (`if "apology" in response.lower():`).
 
 ### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Common Beginner Mistakes (The Reasoning)}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **Trying to mutate a string:** `s[0] = "x"` raises `TypeError`. Build a new one instead: `"x" + s[1:]`.  
+* **Trying to mutate a string:** `s[0] = "x"` raises `TypeError`. Build a new one instead: `"x" + s[1:]`.  
   *Reason:* strings are immutable.
-* $\color{#D32F2F}\blacktriangleright$ **Forgetting methods return a new value:** `text.strip()` alone does nothing lasting; you must capture it: `text = text.strip()`.
-* $\color{#D32F2F}\blacktriangleright$ **Off-by-one in slices:** `s[0:3]` gives 3 chars (0,1,2), not 4. The stop index is excluded.
-* $\color{#D32F2F}\blacktriangleright$ **`+` to build big strings in a loop:** slow and clumsy — collect parts in a list and `"".join(parts)` at the end.
+* **Forgetting methods return a new value:** `text.strip()` alone does nothing lasting; you must capture it: `text = text.strip()`.
+* **Off-by-one in slices:** `s[0:3]` gives 3 chars (0,1,2), not 4. The stop index is excluded.
+* **`+` to build big strings in a loop:** slow and clumsy — collect parts in a list and `"".join(parts)` at the end.
 
 ### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Try It Yourself}}$
 Given `path = "report_2026.pdf"`, use slicing and/or methods to print the extension (`pdf`) and the name without extension (`report_2026`).
@@ -294,9 +294,9 @@ s.replace("a", "b"); s.startswith("x"); "x" in s
 f"{name} scored {score:.2%}"          # formatting
 ```
 
-* $\color{#2E7D32}\bullet$ **Immutability:** Strings cannot be changed in place; always reassign or capture the return value.
-* $\color{#2E7D32}\bullet$ **Slicing rule:** `s[start:stop]` includes `start` up to but *excluding* `stop`.
-* $\color{#2E7D32}\bullet$ **f-strings:** Always use `f"..."` for clear, modern variable interpolation.
+* **Immutability:** Strings cannot be changed in place; always reassign or capture the return value.
+* **Slicing rule:** `s[start:stop]` includes `start` up to but *excluding* `stop`.
+* **f-strings:** Always use `f"..."` for clear, modern variable interpolation.
 
 ---
 

@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 02, your mailroom ingestion pipeline outputs 500 pages of clean Markdown and text stamped with metadata. Now you hit a fundamental trade-off: embed a whole 50-page chapter into **one single vector** and its meaning blurs into useless average mush (a single list of `1536` numbers cannot represent 40 distinct topics!). On the other extreme, embed every **single sentence** alone and chunks lose all surrounding context (*"The limit is 30 days"* — 30 days of what?). **Chunking** cuts documents into right-sized, coherent passages so every stored vector represents **one sharp, retrievable idea**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 02, your mailroom ingestion pipeline outputs 500 pages of clean Markdown and text stamped with metadata. Now you hit a fundamental trade-off: embed a whole 50-page chapter into **one single vector** and its meaning blurs into useless average mush (a single list of `1536` numbers cannot represent 40 distinct topics!). On the other extreme, embed every **single sentence** alone and chunks lose all surrounding context (*"The limit is 30 days"* — 30 days of what?). **Chunking** cuts documents into right-sized, coherent passages so every stored vector represents **one sharp, retrievable idea**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 0.3 (Core AI Constructs):** Token counting with `tiktoken` (why tokens, not raw characters, control AI budgets).
   * **Lesson 02 (Document Ingestion Pipeline):** Clean Markdown output (with `#` headings and `| table |` blocks) plus `{doc_id, source, page}` metadata.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Clean, context-rich chunks sized safely for **Embedding Model Selection** (Lesson 04), measurable before-and-after experiments in **Retrieval Evaluation** (Lesson 05), and the **Module 2.1 Milestone** (Lesson 06).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Chunking is the single biggest quality lever in RAG.** Most real-world *"our RAG gives vague or incomplete answers"* complaints turn out to be bad chunking — not a weak LLM. Choosing *"which chunking strategy for which document type"* is an explicit **Architect Decision** in the Road Map and a staple interview question.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Clean, context-rich chunks sized safely for **Embedding Model Selection** (Lesson 04), measurable before-and-after experiments in **Retrieval Evaluation** (Lesson 05), and the **Module 2.1 Milestone** (Lesson 06).
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Chunking is the single biggest quality lever in RAG.** Most real-world *"our RAG gives vague or incomplete answers"* complaints turn out to be bad chunking — not a weak LLM. Choosing *"which chunking strategy for which document type"* is an explicit **Architect Decision** in the Road Map and a staple interview question.
 
 ---
 
@@ -110,9 +110,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (90% of Production RAG):** `RecursiveCharacterTextSplitter.from_tiktoken_encoder` (`300–500` tokens, `10–15%` overlap), `MarkdownHeaderTextSplitter` (chained with recursive caps + atomic table preservation), and **Contextual Chunk Headers** (`[Doc Title > Section]`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (High-Value Upgrades):** **Parent-Child (Small-to-Big)** retrieval for dense legal/policy/technical manuals, and **LLM-Written Contextual Retrieval** (with prompt caching) when recall still stalls.
-> * $\color{#757575}\blacktriangleright$ **Reference / Specialized:** **Semantic Chunking** (test against recursive before paying its extra embedding bill!), Proposition Chunking, and Sentence-Window Retrieval.
+> * **Core 80/20 (90% of Production RAG):** `RecursiveCharacterTextSplitter.from_tiktoken_encoder` (`300–500` tokens, `10–15%` overlap), `MarkdownHeaderTextSplitter` (chained with recursive caps + atomic table preservation), and **Contextual Chunk Headers** (`[Doc Title > Section]`).
+> * **Occasional (High-Value Upgrades):** **Parent-Child (Small-to-Big)** retrieval for dense legal/policy/technical manuals, and **LLM-Written Contextual Retrieval** (with prompt caching) when recall still stalls.
+> * **Reference / Specialized:** **Semantic Chunking** (test against recursive before paying its extra embedding bill!), Proposition Chunking, and Sentence-Window Retrieval.
 
 ---
 
@@ -120,9 +120,9 @@ flowchart LR
 
 * **What and why:** Cuts text strictly every `N` tokens with a fixed overlap — zero awareness of paragraphs or headings, giving you a fast, predictable baseline to beat.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Strictly deterministic token counts — easy to forecast embedding and storage bills.
-  * $\color{#2E7D32}\bullet$ Ultra-fast, zero extra API calls.
-  * $\color{#2E7D32}\bullet$ Completely structure-blind (ignores paragraphs, headings, and tables).
+  * Strictly deterministic token counts — easy to forecast embedding and storage bills.
+  * Ultra-fast, zero extra API calls.
+  * Completely structure-blind (ignores paragraphs, headings, and tables).
 * **Syntax:**
 
 ```python
@@ -148,9 +148,9 @@ chunks = baseline_splitter.split_text(raw_text)
 
 * **What and why:** Walks down a hierarchy of natural separators `["\n\n", "\n", " ", ""]` — splits by paragraphs first; only if a paragraph is still over `chunk_size`, falls back to lines, then words — preserving natural prose coherence automatically.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Keeps paragraphs and sentences intact whenever possible.
-  * $\color{#2E7D32}\bullet$ `.from_tiktoken_encoder(...)` measures `chunk_size` in **tokens** instead of raw characters.
-  * $\color{#2E7D32}\bullet$ Accepts custom `separators=[...]` for domain formats (like `"\n---PAGE---\n"`).
+  * Keeps paragraphs and sentences intact whenever possible.
+  * `.from_tiktoken_encoder(...)` measures `chunk_size` in **tokens** instead of raw characters.
+  * Accepts custom `separators=[...]` for domain formats (like `"\n---PAGE---\n"`).
 * **Syntax:**
 
 ```python
@@ -175,9 +175,9 @@ chunks = recursive_splitter.split_text(clean_prose)
 
 * **What and why:** Splits along the document's own structural grammar — Markdown headers, code functions/classes, page boundaries, and **intact tables** — so structural meaning and citation metadata survive untouched.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ `MarkdownHeaderTextSplitter` captures the full heading trail (`{"h1": "HR Policy", "h2": "Refunds"}`) as structured metadata automatically!
-  * $\color{#2E7D32}\bullet$ `RecursiveCharacterTextSplitter.from_language(Language.PYTHON)` respects `class` and `def` boundaries when indexing source code.
-  * $\color{#2E7D32}\bullet$ **Atomic Table Preservation:** Isolates Markdown tables (`| col | val |`) so a header row is **never** separated from its numeric rows!
+  * `MarkdownHeaderTextSplitter` captures the full heading trail (`{"h1": "HR Policy", "h2": "Refunds"}`) as structured metadata automatically!
+  * `RecursiveCharacterTextSplitter.from_language(Language.PYTHON)` respects `class` and `def` boundaries when indexing source code.
+  * **Atomic Table Preservation:** Isolates Markdown tables (`| col | val |`) so a header row is **never** separated from its numeric rows!
 * **Syntax (Two-Stage Header Split + Table-Safe Size Cap):**
 
 ```python
@@ -244,10 +244,10 @@ code_splitter = RecursiveCharacterTextSplitter.from_language(
 ```
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Line-by-Line Walkthrough}}$
-* $\color{#0288D1}\blacktriangleright$ **`strip_headers=False`:** Keeps the actual `#` / `##` heading words inside the chunk text so both dense embeddings and BM25 keyword search (Module 2.3) can match the section title!
-* $\color{#0288D1}\blacktriangleright$ **`TABLE_BLOCK_RE.split(...)`:** Detects contiguous Markdown table blocks (`| ... |`) and bypasses the prose splitter so headers (`| Quarter | Revenue |`) always stay attached to their rows (`| Q3 | $18.4M |`).
-* $\color{#0288D1}\blacktriangleright$ **Chaining `prose_cap`:** Solves the #1 `MarkdownHeaderTextSplitter` gotcha — a 3,000-token section under one `##` heading gets cleanly capped to `450` tokens instead of overflowing your embedder!
-* $\color{#0288D1}\blacktriangleright$ **`[{source} | p.{page_no} | {breadcrumb}]`:** Respects page boundaries (we process page-by-page from Lesson 02) **and** bakes in the cheap Contextual Chunk Header for free!
+* **`strip_headers=False`:** Keeps the actual `#` / `##` heading words inside the chunk text so both dense embeddings and BM25 keyword search (Module 2.3) can match the section title!
+* **`TABLE_BLOCK_RE.split(...)`:** Detects contiguous Markdown table blocks (`| ... |`) and bypasses the prose splitter so headers (`| Quarter | Revenue |`) always stay attached to their rows (`| Q3 | $18.4M |`).
+* **Chaining `prose_cap`:** Solves the #1 `MarkdownHeaderTextSplitter` gotcha — a 3,000-token section under one `##` heading gets cleanly capped to `450` tokens instead of overflowing your embedder!
+* **`[{source} | p.{page_no} | {breadcrumb}]`:** Respects page boundaries (we process page-by-page from Lesson 02) **and** bakes in the cheap Contextual Chunk Header for free!
 
 * **✅ Use when:** Markdown from `Docling` / Azure Document Intelligence, Confluence/Notion wikis, HTML docs, financial reports with tables, or source-code repositories.
 * **🚫 Avoid when → use Strategy 2 (Recursive):** Flat unstructured prose (novels, plain transcripts) that have no headings or markup.
@@ -259,8 +259,8 @@ code_splitter = RecursiveCharacterTextSplitter.from_language(
 
 * **What and why:** Splits a document into sentences, embeds consecutive sentence windows, and places a chunk boundary whenever the **cosine similarity drops sharply** — signaling that the author just switched topics.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Variable-length, topic-coherent chunks without relying on headings.
-  * $\color{#2E7D32}\bullet$ Configurable breakpoint threshold (e.g., percentile drop in cosine similarity between neighboring sentences).
+  * Variable-length, topic-coherent chunks without relying on headings.
+  * Configurable breakpoint threshold (e.g., percentile drop in cosine similarity between neighboring sentences).
 * **Syntax (Clean Pure-Python Semantic Breakpoint Sketch — Zero Fragile Experimental Packages):**
 
 ```python
@@ -306,9 +306,9 @@ def semantic_chunk(text: str, embed_fn, drop_percentile: float = 20.0, max_sente
 
 * **What and why:** Solves the fundamental chunk-size tug-of-war! **Small chunks (`~150` tokens)** give razor-sharp embedding matches, while **large chunks (`~800` tokens)** give the LLM rich surrounding context to reason accurately. Parent-Child decouples them: **embed and search the small child, hand the LLM its big parent!**
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Decouples the **retrieval unit** (small child vector) from the **generation unit** (large parent passage).
-  * $\color{#2E7D32}\bullet$ Deduplicates parent IDs automatically if two child matches belong to the same parent!
-  * $\color{#2E7D32}\bullet$ **Dec 2026 Currency Note:** Legacy tutorials import `from langchain.retrievers import ParentDocumentRetriever`, which raises **`ImportError`** in modern LangChain `1.x` (it moved to `langchain-classic`). Building it in ~20 lines of pure Python is cleaner, faster, and works directly with `pgvector`, Pinecone, or Qdrant!
+  * Decouples the **retrieval unit** (small child vector) from the **generation unit** (large parent passage).
+  * Deduplicates parent IDs automatically if two child matches belong to the same parent!
+  * **Dec 2026 Currency Note:** Legacy tutorials import `from langchain.retrievers import ParentDocumentRetriever`, which raises **`ImportError`** in modern LangChain `1.x` (it moved to `langchain-classic`). Building it in ~20 lines of pure Python is cleaner, faster, and works directly with `pgvector`, Pinecone, or Qdrant!
 * **Syntax (Durable Pure-Python Parent-Child Builder):**
 
 ```python

@@ -15,9 +15,9 @@
 
 **The problem first:** In **Module 3.3**, you hardened five vital enterprise tools (SQL, REST, Filesystem, Microsoft Graph, and Code Execution). Yet every single one of those tools was written specifically as a Python LangChain `@tool`. Now picture a growing company running **5 AI applications** (LangGraph, CrewAI, Microsoft Agent Framework, OpenAI Agents SDK, and desktop IDE copilots) that all need **5 enterprise data systems** (PostgreSQL, Object Storage, SharePoint, Jira, and Billing). Without a universal standard, your engineering team has to write and maintain **$5 \times 5 = 25$ brittle custom integrations** — and every time a database API changes, all 5 agent repositories break at once. **Model Context Protocol (MCP)** eliminates that $M \times N$ integration explosion with **one open USB-C connector** (`M + N`).
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** JSON Schema tool contracts (`Module 3.3.01`), framework diversity (`Module 3.2`), and Streamable HTTP / JSON-RPC fundamentals (`Phase 1`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Building servers & LangGraph clients (`Lesson 02`), OAuth 2.1 enterprise security (`Lesson 03`), MCP Gateways & A2A (`Lesson 04`), and the decoupled Portfolio Project 2 Capstone (`Lesson 05`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** With hundreds of production servers and governance under the Linux Foundation's **Agentic AI Foundation (AAIF)**, MCP appears in **~58%+ of AI job descriptions** as table stakes. Knowing the Host/Client/Server split, the **`2026-07-28` Stateless HTTP** model, and the **3 Primitives** lets you design portable tools that survive every framework migration!
+* **$\color{#01579B}{\textsf{Builds on:}}$** JSON Schema tool contracts (`Module 3.3.01`), framework diversity (`Module 3.2`), and Streamable HTTP / JSON-RPC fundamentals (`Phase 1`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Building servers & LangGraph clients (`Lesson 02`), OAuth 2.1 enterprise security (`Lesson 03`), MCP Gateways & A2A (`Lesson 04`), and the decoupled Portfolio Project 2 Capstone (`Lesson 05`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** With hundreds of production servers and governance under the Linux Foundation's **Agentic AI Foundation (AAIF)**, MCP appears in **~58%+ of AI job descriptions** as table stakes. Knowing the Host/Client/Server split, the **`2026-07-28` Stateless HTTP** model, and the **3 Primitives** lets you design portable tools that survive every framework migration!
 
 ---
 
@@ -89,9 +89,9 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (Daily MCP Architecture):** **Host vs. Client vs. Server**, **`Streamable HTTP` (Stateless `2026-07-28` default)** for cloud services vs **`stdio`** for local CLI/desktop tools, and **Tools vs. Resources vs. Prompts**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Gateways & Interactive Agents):** **`Mcp-Method` / `Mcp-Name`** HTTP routing headers and **Elicitation** (pausing for human/client input).
-> * $\color{#757575}\blacktriangleright$ **Legacy / Deprecated:** Old dual-endpoint **`SSE`** transport, **SDK v1** `mcp.server.fastmcp` imports, and `SEP-2577`-deprecated server-initiated `Roots`/`Sampling` calls.
+> * **Core (Daily MCP Architecture):** **Host vs. Client vs. Server**, **`Streamable HTTP` (Stateless `2026-07-28` default)** for cloud services vs **`stdio`** for local CLI/desktop tools, and **Tools vs. Resources vs. Prompts**.
+> * **Occasional (Gateways & Interactive Agents):** **`Mcp-Method` / `Mcp-Name`** HTTP routing headers and **Elicitation** (pausing for human/client input).
+> * **Legacy / Deprecated:** Old dual-endpoint **`SSE`** transport, **SDK v1** `mcp.server.fastmcp` imports, and `SEP-2577`-deprecated server-initiated `Roots`/`Sampling` calls.
 
 ---
 
@@ -199,10 +199,10 @@ Standardizing on **MCP (`2026-07-28` Stateless HTTP)** completely changes how en
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Directly Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Building Your First SDK v2 `MCPServer` / `FastMCP 4` Server, FastAPI Mount and `MCPAdapter` Client:** Built hands-on right next in **Lesson 02 (`02 Building MCP Servers and Clients.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Securing Postgres, Azure Blob and SharePoint Servers With OAuth 2.1 + Schema Pinning:** Taught in **Lesson 03 (`03 Enterprise MCP Integrations and Security.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Routing Multiple Servers Through an HA MCP Gateway + A2A `v1.0` Collaboration:** Covered in **Lesson 04 (`04 MCP Multi-Agent, Gateways and A2A.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Full Decoupled Capstone With Live Backend Swap Proof:** Built in **Lesson 05 (`05 Milestone - MCP Server and LangGraph Agent.md`)**.
+> * **Building Your First SDK v2 `MCPServer` / `FastMCP 4` Server, FastAPI Mount and `MCPAdapter` Client:** Built hands-on right next in **Lesson 02 (`02 Building MCP Servers and Clients.md`)**.
+> * **Securing Postgres, Azure Blob and SharePoint Servers With OAuth 2.1 + Schema Pinning:** Taught in **Lesson 03 (`03 Enterprise MCP Integrations and Security.md`)**.
+> * **Routing Multiple Servers Through an HA MCP Gateway + A2A `v1.0` Collaboration:** Covered in **Lesson 04 (`04 MCP Multi-Agent, Gateways and A2A.md`)**.
+> * **Full Decoupled Capstone With Live Backend Swap Proof:** Built in **Lesson 05 (`05 Milestone - MCP Server and LangGraph Agent.md`)**.
 
 ---
 
@@ -250,10 +250,10 @@ Standardizing on **MCP (`2026-07-28` Stateless HTTP)** completely changes how en
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
-* $\color{#2E7D32}\bullet$ **Core Math:** $M$ agents $\times$ $N$ data sources = $M \times N$ custom integrations $\xrightarrow{\text{MCP}}$ **$M + N$** portable endpoints.
-* $\color{#2E7D32}\bullet$ **Topology:** **Host** (owns LLM + users) $\rightarrow$ **Client** (1-to-1 isolated session) $\rightarrow$ **Server** (exposes capabilities).
-* $\color{#2E7D32}\bullet$ **2026 Transports:** **`stdio`** (local subprocess; logs on `stderr`!) · **`Streamable HTTP`** (stateless `POST /mcp` + `Mcp-Method`/`Mcp-Name` headers; cloud default) · **`SSE`** (legacy; migrate off).
-* $\color{#2E7D32}\bullet$ **Primitives:** **Tools** (Model calls, actions) · **Resources** (App reads, URIs) · **Prompts** (User invokes, templates) · **Elicitation** (Stateless mid-tool pause); note `Roots`/`Sampling` deprecated in `2026-07-28`.
+* **Core Math:** $M$ agents $\times$ $N$ data sources = $M \times N$ custom integrations $\xrightarrow{\text{MCP}}$ **$M + N$** portable endpoints.
+* **Topology:** **Host** (owns LLM + users) $\rightarrow$ **Client** (1-to-1 isolated session) $\rightarrow$ **Server** (exposes capabilities).
+* **2026 Transports:** **`stdio`** (local subprocess; logs on `stderr`!) · **`Streamable HTTP`** (stateless `POST /mcp` + `Mcp-Method`/`Mcp-Name` headers; cloud default) · **`SSE`** (legacy; migrate off).
+* **Primitives:** **Tools** (Model calls, actions) · **Resources** (App reads, URIs) · **Prompts** (User invokes, templates) · **Elicitation** (Stateless mid-tool pause); note `Roots`/`Sampling` deprecated in `2026-07-28`.
 
 ---
 

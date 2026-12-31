@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01 Structured Outputs` (Pydantic schemas), `1.1.07` (clean config separation), and `1.2.06` (least-privilege tools).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `03 Reasoning Patterns` (rendering balanced Few-Shot examples via `StrictUndefined` Jinja2 loops), `06 Milestone` (comparing versioned prompt variants), and `Phase 4` (LangSmith Hub + Llama Guard / NeMo Guardrails).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Prompts *are* production business logic. Treating prompts as **versioned, tested, injection-hardened code artifacts** is what separates serious AI engineering from ad-hoc chat tinkering.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01 Structured Outputs` (Pydantic schemas), `1.1.07` (clean config separation), and `1.2.06` (least-privilege tools).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `03 Reasoning Patterns` (rendering balanced Few-Shot examples via `StrictUndefined` Jinja2 loops), `06 Milestone` (comparing versioned prompt variants), and `Phase 4` (LangSmith Hub + Llama Guard / NeMo Guardrails).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** Prompts *are* production business logic. Treating prompts as **versioned, tested, injection-hardened code artifacts** is what separates serious AI engineering from ad-hoc chat tinkering.
 
 ---
 
@@ -77,9 +77,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`jinja2.Environment(undefined=StrictUndefined)`**, storing prompts in Git under `prompts/` (`v1`, `v2`), rendering few-shot lists with `{% for %}`, and separating fixed `system` rules from XML-delimited `user` data!
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Team Ops):** Loading `.j2` files via `FileSystemLoader` and tagging prompt versions in telemetry logs for A/B experiments.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Phase 4 Registries):** Managed prompt registries (**LangSmith Hub**, Langfuse, PromptLayer — explored in `Phase 4.2`).
+> * **Daily Core (90% of Real AI Work):** Using **`jinja2.Environment(undefined=StrictUndefined)`**, storing prompts in Git under `prompts/` (`v1`, `v2`), rendering few-shot lists with `{% for %}`, and separating fixed `system` rules from XML-delimited `user` data!
+> * **Occasional (Team Ops):** Loading `.j2` files via `FileSystemLoader` and tagging prompt versions in telemetry logs for A/B experiments.
+> * **Reference Only (Phase 4 Registries):** Managed prompt registries (**LangSmith Hub**, Langfuse, PromptLayer — explored in `Phase 4.2`).
 
 ---
 
@@ -180,14 +180,14 @@ def render_prompt(version: str, **kwargs) -> str:
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Reproducible Experiments (`06 Milestone`):** When `classify_v2.j2` boosts accuracy from `78%` to `94%`, Git history + logged `prompt_version` tags let you prove *exactly* which wording earned the win and roll back in 10 seconds if a regression appears!
-* $\color{#00897B}\bullet$ **Clean Bridge to `03 Reasoning Patterns`:** Next lesson builds balanced Few-Shot and CoT prompts directly on top of the exact `Environment(undefined=StrictUndefined)` pattern you just mastered.
+* **Reproducible Experiments (`06 Milestone`):** When `classify_v2.j2` boosts accuracy from `78%` to `94%`, Git history + logged `prompt_version` tags let you prove *exactly* which wording earned the win and roll back in 10 seconds if a regression appears!
+* **Clean Bridge to `03 Reasoning Patterns`:** Next lesson builds balanced Few-Shot and CoT prompts directly on top of the exact `Environment(undefined=StrictUndefined)` pattern you just mastered.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Choosing Zero-Shot vs. Few-Shot vs. CoT vs. ReAct inside your templates** → next lesson (`03 Reasoning Patterns`)
-> * $\color{#0288D1}\bullet$ **Hosted prompt registries & trace-linked A/B experiments (`LangSmith Hub`)** → `Phase 4` (`Module 4.2`)
-> * $\color{#0288D1}\bullet$ **Dedicated Prompt-Injection classifiers (`Llama Guard 3`, `NeMo Guardrails`) & PII DLP** → `Phase 4` (`Module 4.3`)
+> * **Choosing Zero-Shot vs. Few-Shot vs. CoT vs. ReAct inside your templates** → next lesson (`03 Reasoning Patterns`)
+> * **Hosted prompt registries & trace-linked A/B experiments (`LangSmith Hub`)** → `Phase 4` (`Module 4.2`)
+> * **Dedicated Prompt-Injection classifiers (`Llama Guard 3`, `NeMo Guardrails`) & PII DLP** → `Phase 4` (`Module 4.3`)
 
 ---
 
@@ -231,7 +231,7 @@ messages = [
 ]
 ```
 
-* $\color{#2E7D32}\bullet$ **3 Rules:** `StrictUndefined` always · `.j2` files versioned in Git (`v1`/`v2`) · fixed `system` + XML-wrapped `user` data.
+* **3 Rules:** `StrictUndefined` always · `.j2` files versioned in Git (`v1`/`v2`) · fixed `system` + XML-wrapped `user` data.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -252,12 +252,12 @@ messages = [
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Jinja2's Silent Empty-String Typo}}$
-* $\color{#D32F2F}\bullet$ **Zero error is raised!** Because `lang` ≠ `language`, default Jinja2 silently replaces `{{ lang }}` with `""`, sending `"Answer in : Hi"` to the LLM!
-* $\color{#2E7D32}\bullet$ **Fix:** Always use **`Environment(undefined=StrictUndefined)`** so typos crash loudly with `UndefinedError` during testing!
+* **Zero error is raised!** Because `lang` ≠ `language`, default Jinja2 silently replaces `{{ lang }}` with `""`, sending `"Answer in : Hi"` to the LLM!
+* **Fix:** Always use **`Environment(undefined=StrictUndefined)`** so typos crash loudly with `UndefinedError` during testing!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Hardening Against Prompt Injection (OWASP LLM01)}}$
-* $\color{#D32F2F}\bullet$ **Vulnerability:** Direct **Prompt Injection**—the user's untrusted text is promoted into high-authority `system` instructions!
-* $\color{#2E7D32}\bullet$ **Two structural fixes:** (1) Keep `system` completely fixed and move `user_message` into a separate **`role="user"`** turn wrapped in explicit XML delimiters (`<user_ticket>...</user_ticket>`), and (2) constrain outputs with a strict **Pydantic `Literal`/`Enum` schema** + least-privilege tools!
+* **Vulnerability:** Direct **Prompt Injection**—the user's untrusted text is promoted into high-authority `system` instructions!
+* **Two structural fixes:** (1) Keep `system` completely fixed and move `user_message` into a separate **`role="user"`** turn wrapped in explicit XML delimiters (`<user_ticket>...</user_ticket>`), and (2) constrain outputs with a strict **Pydantic `Literal`/`Enum` schema** + least-privilege tools!
 
 ---
 

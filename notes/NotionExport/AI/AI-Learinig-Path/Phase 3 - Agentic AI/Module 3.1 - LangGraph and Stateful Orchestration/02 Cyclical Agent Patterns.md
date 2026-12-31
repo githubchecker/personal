@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lesson 01**, you built a forward-only graph (`START -> classify -> draft -> END`). It could branch left or right once, then stop. Now ask that support bot a real question: *"Check whether order #4419 shipped; if it is delayed, check our SLA policy and compute a refund amount."* The model does not know live shipping status or run live math on its own. Worse, you do **not** know ahead of time whether answering will take one lookup, three lookups, or a retry after a timeout. To solve open-ended tasks, your graph cannot just march forward to `END` — it needs a **cycle** (a backward arrow) that lets the model think, take an action, inspect the result, and loop again until the job is genuinely done.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `StateGraph`, `MessagesState` / `add_messages` reducer, fixed edges (`add_edge`), and conditional edges (`add_conditional_edges`) from `Lesson 01`.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Multi-turn stateful memory (`Lesson 03`), multi-agent teams (`Lesson 04`), and human approval pauses (`Module 3.5`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Every modern AI agent runs on one of **four cyclical graph shapes** taught in this lesson (`ReAct`, `Reflection`, `Plan-and-Execute`, and `Error-Recovery`). Knowing how to wire the cycle by hand **and** when to use LangChain's modern `create_agent` shortcut with safety middleware is the core technical test in agentic interviews.
+* **$\color{#01579B}{\textsf{Builds on:}}$** `StateGraph`, `MessagesState` / `add_messages` reducer, fixed edges (`add_edge`), and conditional edges (`add_conditional_edges`) from `Lesson 01`.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Multi-turn stateful memory (`Lesson 03`), multi-agent teams (`Lesson 04`), and human approval pauses (`Module 3.5`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Every modern AI agent runs on one of **four cyclical graph shapes** taught in this lesson (`ReAct`, `Reflection`, `Plan-and-Execute`, and `Error-Recovery`). Knowing how to wire the cycle by hand **and** when to use LangChain's modern `create_agent` shortcut with safety middleware is the core technical test in agentic interviews.
 
 ---
 
@@ -195,11 +195,11 @@ if __name__ == "__main__":
 ```
 
 #### Line-by-Line Walkthrough (What Each Part Does and Why)
-* $\color{#D84315}\blacktriangleright$ **`@tool` + Docstrings (Lines 9–24):** `bind_tools` sends each function's type hints and docstring to the LLM. If you skip the docstring, the LLM has no clue *when* to pick that tool.
-* $\color{#D84315}\blacktriangleright$ **`MessagesState` (Line 34):** Recall from `Lesson 01` that `MessagesState` already defines `messages: Annotated[list, add_messages]`. Returning `{"messages": [response]}` safely appends the model's reply.
-* $\color{#D84315}\blacktriangleright$ **`ToolNode(tools)` (Line 44):** Automatically handles multiple parallel tool calls if the LLM requests two tools in one turn, catches standard `ToolException` errors (`handle_tool_errors=True` by default!), and tags every `ToolMessage` with the exact `tool_call_id`.
-* $\color{#D84315}\blacktriangleright$ **`tools_condition` (Line 47):** Checks `state["messages"][-1].tool_calls`. If non-empty, returns `"tools"`. If empty (meaning the LLM wrote its final text reply), returns `END`.
-* $\color{#D84315}\blacktriangleright$ **`config={"recursion_limit": 12}` (Line 56):** Caps maximum super-steps at 12 so a confused tool loop fails fast instead of burning thousands of calls!
+* **`@tool` + Docstrings (Lines 9–24):** `bind_tools` sends each function's type hints and docstring to the LLM. If you skip the docstring, the LLM has no clue *when* to pick that tool.
+* **`MessagesState` (Line 34):** Recall from `Lesson 01` that `MessagesState` already defines `messages: Annotated[list, add_messages]`. Returning `{"messages": [response]}` safely appends the model's reply.
+* **`ToolNode(tools)` (Line 44):** Automatically handles multiple parallel tool calls if the LLM requests two tools in one turn, catches standard `ToolException` errors (`handle_tool_errors=True` by default!), and tags every `ToolMessage` with the exact `tool_call_id`.
+* **`tools_condition` (Line 47):** Checks `state["messages"][-1].tool_calls`. If non-empty, returns `"tools"`. If empty (meaning the LLM wrote its final text reply), returns `END`.
+* **`config={"recursion_limit": 12}` (Line 56):** Caps maximum super-steps at 12 so a confused tool loop fails fast instead of burning thousands of calls!
 
 ---
 
@@ -267,8 +267,8 @@ print(out["messages"][-1].content)
 > [!TIP]
 > ### $\color{#1B5E20}{\textsf{How Middleware Hooks Work Under the Hood}}$
 > In `create_agent`, middleware runs at two layers around the exact same `agent -> tools -> agent` Pregel cycle:
-> * $\color{#2E7D32}\bullet$ **Node-style hooks** (`before_agent`, `before_model`, `after_model`, `after_agent`) observe or update state right before/after steps — `ModelCallLimitMiddleware` uses this to halt cleanly when `run_limit` hits.
-> * $\color{#2E7D32}\bullet$ **Wrap-style hooks** (`wrap_model_call`, `wrap_tool_call`) intercept the actual API/tool function call to implement retries, fallbacks, or caching (`ToolRetryMiddleware`).
+> * **Node-style hooks** (`before_agent`, `before_model`, `after_model`, `after_agent`) observe or update state right before/after steps — `ModelCallLimitMiddleware` uses this to halt cleanly when `run_limit` hits.
+> * **Wrap-style hooks** (`wrap_model_call`, `wrap_tool_call`) intercept the actual API/tool function call to implement retries, fallbacks, or caching (`ToolRetryMiddleware`).
 > * **When to drop back to raw `StateGraph`:** Drop to a manual `StateGraph` the moment your workflow needs **custom graph topology** — such as dedicated Reflection critique nodes, separate Plan-and-Execute stages, custom escalation edges, or multi-agent supervisors (`Lesson 04`).
 
 ---
@@ -277,8 +277,8 @@ print(out["messages"][-1].content)
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Which Agent Loop Pattern You Actually Use}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (Daily AI Use — 85% of Agents):** **ReAct** (`create_agent` or `ToolNode`+`tools_condition`) paired with **Error-Recovery / Call Limits**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (High-Stakes Quality or Long Tasks):** **Reflection** (self-critique & revision) for code/legal/report generation, and **Plan-and-Execute** for multi-step research workflows.
+> * **Core (Daily AI Use — 85% of Agents):** **ReAct** (`create_agent` or `ToolNode`+`tools_condition`) paired with **Error-Recovery / Call Limits**.
+> * **Occasional (High-Stakes Quality or Long Tasks):** **Reflection** (self-critique & revision) for code/legal/report generation, and **Plan-and-Execute** for multi-step research workflows.
 
 ```mermaid
 flowchart TB
@@ -475,10 +475,10 @@ Right now, however, every cycle you just built suffers from **complete amnesia**
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped to Later Lessons)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Remembering Across Turns and Crashes (`checkpointer` + `thread_id`):** Adding short-term and long-term persistence to your cyclical agent happens next in **Lesson 03** (`03 Memory and Persistence.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Splitting 20+ Tools Across Specialist Agents:** Multi-agent supervisors and `Send()` parallel fan-out belong in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Production Tool Contracts (`StructuredTool`, `BaseTool`, `InjectedToolArg`, SQL/REST/Graph):** Covered thoroughly in **Module 3.3**.
-> * $\color{#0288D1}\blacktriangleright$ **Pausing the Loop for Human Sign-Off (`HumanInTheLoopMiddleware` / `interrupt()`):** Taught safely with idempotency rules in **Module 3.5 Lesson 02**.
+> * **Remembering Across Turns and Crashes (`checkpointer` + `thread_id`):** Adding short-term and long-term persistence to your cyclical agent happens next in **Lesson 03** (`03 Memory and Persistence.md`).
+> * **Splitting 20+ Tools Across Specialist Agents:** Multi-agent supervisors and `Send()` parallel fan-out belong in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`).
+> * **Production Tool Contracts (`StructuredTool`, `BaseTool`, `InjectedToolArg`, SQL/REST/Graph):** Covered thoroughly in **Module 3.3**.
+> * **Pausing the Loop for Human Sign-Off (`HumanInTheLoopMiddleware` / `interrupt()`):** Taught safely with idempotency rules in **Module 3.5 Lesson 02**.
 
 ---
 
@@ -560,10 +560,10 @@ graph.invoke(inp, config={"recursion_limit": 12})   # Top-level safety cap!
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **The Core Loop:** `agent -> (tool_calls?) -> tools -> back to agent`; exiting happens only when the LLM replies *without* `tool_calls`.
-* $\color{#2E7D32}\bullet$ **2026 Entry Point:** Prefer `from langchain.agents import create_agent` + `ModelCallLimitMiddleware` over deprecated `create_react_agent`.
-* $\color{#2E7D32}\bullet$ **Never Trust `10,007`:** Explicitly cap loops via `config={"recursion_limit": 15}` (top level, **not** inside `"configurable"`!) or middleware.
-* $\color{#2E7D32}\bullet$ **Pick the Right Shape:** ReAct (general) · Reflection (quality with max revisions) · Plan-and-Execute (long tasks with re-planner) · Error-Recovery (production).
+* **The Core Loop:** `agent -> (tool_calls?) -> tools -> back to agent`; exiting happens only when the LLM replies *without* `tool_calls`.
+* **2026 Entry Point:** Prefer `from langchain.agents import create_agent` + `ModelCallLimitMiddleware` over deprecated `create_react_agent`.
+* **Never Trust `10,007`:** Explicitly cap loops via `config={"recursion_limit": 15}` (top level, **not** inside `"configurable"`!) or middleware.
+* **Pick the Right Shape:** ReAct (general) · Reflection (quality with max revisions) · Plan-and-Execute (long tasks with re-planner) · Error-Recovery (production).
 
 ---
 

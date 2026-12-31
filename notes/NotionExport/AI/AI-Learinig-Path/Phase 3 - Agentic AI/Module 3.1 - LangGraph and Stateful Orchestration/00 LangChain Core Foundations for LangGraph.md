@@ -10,11 +10,11 @@
 > [!TIP]
 > ### $\color{#1B5E20}{\textsf{Minimum Prerequisites (If You Only Know Plain Python)}}$
 > Skip repeating fundamentals here — read these existing short lessons first (~2–3 hours total) if you have not covered Phases 0–1 yet:
-> * $\color{#0288D1}\blacktriangleright$ **AI Mental Models (`Phase 0.0`):** [0.0.7 Core Vocabulary and Inference](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.7%20Core%20Vocabulary%20and%20How%20Inference%20Works.md) · [0.0.10 Encoder vs Decoder](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.10%20Encoder%20vs%20Decoder%20-%20The%20Split%20That%20Powers%20RAG.md) · [0.0.11 Model Lifecycle](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.11%20The%20Model%20Lifecycle%20and%20Adaptation%20Ladder.md) · [0.0.12 Model Selection](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.12%20The%20AI%20Landscape%20-%20Unified%20Model%20Selection%20Guide.md)
-> * $\color{#0288D1}\blacktriangleright$ **Python Prerequisites (`Phase 0.1`):** [22 Type Hints and Pydantic](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/22%20Type%20Hints%20and%20Pydantic.md) (`BaseModel`, `Field`, `Literal`, `TypedDict`, `Annotated`) · [23 Concurrency](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/23%20Concurrency.md) (`async def`, `await`)
-> * $\color{#0288D1}\blacktriangleright$ **Core AI Constructs (`Phase 0.3`):** [0.3.1 Tokenomics](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.1%20Tokenomics.md) · [0.3.2 Embedding Vectors](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.2%20Embedding%20Vectors.md) · [0.3.3 LLM API Fundamentals](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.3%20LLM%20API%20Fundamentals.md)
-> * $\color{#757575}\blacktriangleright$ **Optional Deep Context (`Phase 1`):** [1.2.01 OpenAI SDK](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.2%20-%20LLM%20APIs%20and%20Multi-Provider/01%20OpenAI%20SDK%20-%20Chat%20Completions%20and%20Responses.md) · [1.3.01 Structured Outputs](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.3%20-%20Programmatic%20Prompting/01%20Structured%20Outputs%20with%20Pydantic%20and%20Instructor.md)
-> * $\color{#2E7D32}\bullet$ **No Paid API Key Needed in Module 3.1:** Every LangGraph lesson ahead starts with pure Python or a `$0.00` offline mock mode (`FakeListChatModel` / `GenericFakeChatModel`) before optional live `.env` cloud calls.
+> * **AI Mental Models (`Phase 0.0`):** [0.0.7 Core Vocabulary and Inference](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.7%20Core%20Vocabulary%20and%20How%20Inference%20Works.md) · [0.0.10 Encoder vs Decoder](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.10%20Encoder%20vs%20Decoder%20-%20The%20Split%20That%20Powers%20RAG.md) · [0.0.11 Model Lifecycle](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.11%20The%20Model%20Lifecycle%20and%20Adaptation%20Ladder.md) · [0.0.12 Model Selection](../../Phase%200%20-%20Foundations/Phase%200.0%20-%20Conceptual%20Foundations/0.0.12%20The%20AI%20Landscape%20-%20Unified%20Model%20Selection%20Guide.md)
+> * **Python Prerequisites (`Phase 0.1`):** [22 Type Hints and Pydantic](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/22%20Type%20Hints%20and%20Pydantic.md) (`BaseModel`, `Field`, `Literal`, `TypedDict`, `Annotated`) · [23 Concurrency](../../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/23%20Concurrency.md) (`async def`, `await`)
+> * **Core AI Constructs (`Phase 0.3`):** [0.3.1 Tokenomics](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.1%20Tokenomics.md) · [0.3.2 Embedding Vectors](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.2%20Embedding%20Vectors.md) · [0.3.3 LLM API Fundamentals](../../Phase%200%20-%20Foundations/Phase%200.3%20-%20Core%20AI%20Constructs/0.3.3%20LLM%20API%20Fundamentals.md)
+> * **Optional Deep Context (`Phase 1`):** [1.2.01 OpenAI SDK](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.2%20-%20LLM%20APIs%20and%20Multi-Provider/01%20OpenAI%20SDK%20-%20Chat%20Completions%20and%20Responses.md) · [1.3.01 Structured Outputs](../../Phase%201%20-%20AI%20API%20Mechanics/Module%201.3%20-%20Programmatic%20Prompting/01%20Structured%20Outputs%20with%20Pydantic%20and%20Instructor.md)
+> * **No Paid API Key Needed in Module 3.1:** Every LangGraph lesson ahead starts with pure Python or a `$0.00` offline mock mode (`FakeListChatModel` / `GenericFakeChatModel`) before optional live `.env` cloud calls.
 
 ---
 
@@ -24,9 +24,9 @@
 
 **The problem first:** In **Phase 1** and **Phase 2**, you called AI models directly using raw provider SDKs (`AsyncOpenAI`, `AsyncAnthropic`) and built your own Hybrid RAG pipeline. The moment you open **Phase 3 (`Lesson 01`)**, brand-new imports appear right on line 1: `SystemMessage`, `HumanMessage`, `AIMessage`, `ToolMessage`, `ChatOpenAI`, `init_chat_model`, `.invoke()`, and `.with_structured_output()`. Jumping straight into LangGraph graphs without a quick plain-English tour of those **four shared building blocks** makes the code feel mysterious — and older courses still mix in retired 2023 names like `LLMChain` and `ConversationBufferMemory`. This quick bridge lesson gives you **only the clean modern pieces** you actually need for Phase 3.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Chat message roles (`Phase 0.3.3`), Pydantic models (`Phase 1.3`), and chunked RAG retrieval (`Phase 2`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Smooth, zero-confusion entry into **Lesson `01` (`StateGraph`)**, **Lesson `02` (`create_agent` & ReAct)**, **Lesson `03` (`Memory & Persistence`)**, and **Module `3.3` (`Tools`)**.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Every LangGraph workflow passes `langchain-core` messages and calls `Runnable` models underneath. Learning these four pieces cleanly keeps you fluent across modern 2026 agent codebases while knowing which outdated 2023 tutorials to ignore completely.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Chat message roles (`Phase 0.3.3`), Pydantic models (`Phase 1.3`), and chunked RAG retrieval (`Phase 2`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Smooth, zero-confusion entry into **Lesson `01` (`StateGraph`)**, **Lesson `02` (`create_agent` & ReAct)**, **Lesson `03` (`Memory & Persistence`)**, and **Module `3.3` (`Tools`)**.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Every LangGraph workflow passes `langchain-core` messages and calls `Runnable` models underneath. Learning these four pieces cleanly keeps you fluent across modern 2026 agent codebases while knowing which outdated 2023 tutorials to ignore completely.
 
 ---
 
@@ -90,11 +90,11 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: The 4 Things You Actually Need}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Used in Every Phase 3 Lesson):**
+> * **Core 80/20 (Used in Every Phase 3 Lesson):**
 >   1. Typed Messages (`SystemMessage`, `HumanMessage`, `AIMessage`, `ToolMessage`) + `Document`.
 >   2. Chat Models (`init_chat_model` / `ChatOpenAI`) + `.invoke()`, `.ainvoke()`, `.astream()`, `.bind_tools()`, `.with_structured_output()`.
 >   3. Safe Context Trimming (`trim_messages` / `SummarizationMiddleware`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Simple 1-Step Helpers):** `ChatPromptTemplate`, `StrOutputParser`, and short `|` pipes (`prompt | llm | parser`).
+> * **Occasional (Simple 1-Step Helpers):** `ChatPromptTemplate`, `StrOutputParser`, and short `|` pipes (`prompt | llm | parser`).
 
 ---
 
@@ -229,10 +229,10 @@ def trim_for_model(messages: list) -> list:
 > [!WARNING]
 > ### ⚠️ $\color{#D84315}{\textsf{Skip These Dead 2023 Terms If You See Them in Older Courses}}$
 > Many older blog posts and recorded 2023 courses teach retired `langchain-classic` classes. **Do NOT study or write new code with them** — here is what replaced each one cleanly in our curriculum:
-> * $\color{#B71C1C}\bullet$ **`LLMChain` / `SimpleSequentialChain` / `load_summarize_chain`** $\rightarrow$ Replaced by `prompt | llm | StrOutputParser()` (1-step) or **LangGraph `StateGraph`** (`Lessons 01 & 04`).
-> * $\color{#B71C1C}\bullet$ **`RetrievalQA` / `PyPDFLoader` / `Chroma`** $\rightarrow$ Replaced by your much stronger **Phase 2 Hybrid RAG** pipeline (`PyMuPDF`/`Docling`, `pgvector`, RRF, Rerank).
-> * $\color{#B71C1C}\bullet$ **`ConversationBufferMemory` / `ChatMessageHistory`** $\rightarrow$ Replaced by LangGraph **Checkpointers** (`AsyncPostgresSaver` in `Lesson 03`) + `trim_messages` / `SummarizationMiddleware`.
-> * $\color{#B71C1C}\bullet$ **`initialize_agent("zero-shot-react-description")` / `AgentExecutor`** $\rightarrow$ Deleted in LangChain `1.0`! Replaced by **`create_agent`** & **`StateGraph` (`Lesson 02`)**.
+> * **`LLMChain` / `SimpleSequentialChain` / `load_summarize_chain`** $\rightarrow$ Replaced by `prompt | llm | StrOutputParser()` (1-step) or **LangGraph `StateGraph`** (`Lessons 01 & 04`).
+> * **`RetrievalQA` / `PyPDFLoader` / `Chroma`** $\rightarrow$ Replaced by your much stronger **Phase 2 Hybrid RAG** pipeline (`PyMuPDF`/`Docling`, `pgvector`, RRF, Rerank).
+> * **`ConversationBufferMemory` / `ChatMessageHistory`** $\rightarrow$ Replaced by LangGraph **Checkpointers** (`AsyncPostgresSaver` in `Lesson 03`) + `trim_messages` / `SummarizationMiddleware`.
+> * **`initialize_agent("zero-shot-react-description")` / `AgentExecutor`** $\rightarrow$ Deleted in LangChain `1.0`! Replaced by **`create_agent`** & **`StateGraph` (`Lesson 02`)**.
 
 ---
 
@@ -254,10 +254,10 @@ You now recognize every building block that Lessons `01`–`06` immediately use:
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Directly Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Building Your First Stateful Workflow (`StateGraph`, Reducers, Conditional Edges):** Starts immediately next in **Lesson `01` (`01 LangGraph Fundamentals.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **ReAct Agent Loops, `create_agent`, Middleware and `ToolNode`:** Taught hands-on in **Lesson `02` (`02 Cyclical Agent Patterns.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Durable Checkpointers (`AsyncPostgresSaver`) and Cross-Session `Store`:** Taught in **Lesson `03` (`03 Memory and Persistence.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Deep Tool Creation (`@tool`, `StructuredTool`, `BaseTool`, `ToolRuntime`):** Covered in **Module `3.3` (`02 LangChain Tool Patterns.md`)**.
+> * **Building Your First Stateful Workflow (`StateGraph`, Reducers, Conditional Edges):** Starts immediately next in **Lesson `01` (`01 LangGraph Fundamentals.md`)**.
+> * **ReAct Agent Loops, `create_agent`, Middleware and `ToolNode`:** Taught hands-on in **Lesson `02` (`02 Cyclical Agent Patterns.md`)**.
+> * **Durable Checkpointers (`AsyncPostgresSaver`) and Cross-Session `Store`:** Taught in **Lesson `03` (`03 Memory and Persistence.md`)**.
+> * **Deep Tool Creation (`@tool`, `StructuredTool`, `BaseTool`, `ToolRuntime`):** Covered in **Module `3.3` (`02 LangChain Tool Patterns.md`)**.
 
 ---
 
@@ -330,10 +330,10 @@ safe_msgs = trim_messages(
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Messages + `Document`:** Always read `.content`; keep `ToolMessage.tool_call_id` matched.
-* $\color{#2E7D32}\bullet$ **One `Runnable` Plug:** `.invoke()` / `.ainvoke()` / `.astream()` / `.abatch()`, `init_chat_model` via `.env`.
-* $\color{#2E7D32}\bullet$ **Pipes vs. Graphs:** Use `|` only for tiny 1-step helpers; use **LangGraph `StateGraph` (`Lesson 01`)** for agents and multi-step flows.
-* $\color{#2E7D32}\bullet$ **Skip Retired 2023 Code:** Ignore `LLMChain`, `RetrievalQA`, `ConversationBufferMemory`, and `initialize_agent`.
+* **Messages + `Document`:** Always read `.content`; keep `ToolMessage.tool_call_id` matched.
+* **One `Runnable` Plug:** `.invoke()` / `.ainvoke()` / `.astream()` / `.abatch()`, `init_chat_model` via `.env`.
+* **Pipes vs. Graphs:** Use `|` only for tiny 1-step helpers; use **LangGraph `StateGraph` (`Lesson 01`)** for agents and multi-step flows.
+* **Skip Retired 2023 Code:** Ignore `LLMChain`, `RetrievalQA`, `ConversationBufferMemory`, and `initialize_agent`.
 
 ---
 

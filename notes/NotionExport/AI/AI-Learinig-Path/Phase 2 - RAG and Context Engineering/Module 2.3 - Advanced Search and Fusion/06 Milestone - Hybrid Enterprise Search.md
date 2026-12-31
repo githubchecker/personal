@@ -13,16 +13,16 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Milestone Goal and Architecture}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Challenge:}}$** Across Module 2.3, you learned why pure dense search blurs exact codes (`01`), how Reciprocal Rank Fusion merges incompatible score scales cleanly (`02`), and how Cross-Encoder Reranking promotes the true #1 answer out of a wide top-50 shortlist (`03`). Now prove it with **hard metrics**: build a complete **Hybrid Enterprise Search** engine and benchmark **Pure Dense** vs. **Pure BM25** vs. **Hybrid RRF** vs. **Hybrid RRF + Reranking** on **`Precision@5`**, **`Recall@5`**, and **`MRR`**!
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Lessons `2.3.01` (`BM25`), `2.3.02` (`RRF`), `2.3.03` (`Cross-Encoder Rerank`), `2.3.04` (`LongContextReorder`), plus `2.1.05` evaluation metrics.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** The exact production retrieval core you will embed inside the **Phase 2 Capstone** — leaving only **visual / chart-heavy PDFs** (Module 2.4) left to solve!
+* **$\color{#B71C1C}{\textsf{The Challenge:}}$** Across Module 2.3, you learned why pure dense search blurs exact codes (`01`), how Reciprocal Rank Fusion merges incompatible score scales cleanly (`02`), and how Cross-Encoder Reranking promotes the true #1 answer out of a wide top-50 shortlist (`03`). Now prove it with **hard metrics**: build a complete **Hybrid Enterprise Search** engine and benchmark **Pure Dense** vs. **Pure BM25** vs. **Hybrid RRF** vs. **Hybrid RRF + Reranking** on **`Precision@5`**, **`Recall@5`**, and **`MRR`**!
+* **$\color{#01579B}{\textsf{Builds on:}}$** Lessons `2.3.01` (`BM25`), `2.3.02` (`RRF`), `2.3.03` (`Cross-Encoder Rerank`), `2.3.04` (`LongContextReorder`), plus `2.1.05` evaluation metrics.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** The exact production retrieval core you will embed inside the **Phase 2 Capstone** — leaving only **visual / chart-heavy PDFs** (Module 2.4) left to solve!
 
 ### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Success Criteria (Definition of Done)}}$
 
-* $\color{#2E7D32}\bullet$ Runs **both** Dense retrieval and punctuation-safe **BM25** (`rank_bm25`) using one shared canonical `doc_id`.
-* $\color{#2E7D32}\bullet$ Fuses wide shortlists with **`RRF (k = 60)`** implemented cleanly from scratch.
-* $\color{#2E7D32}\bullet$ Re-scores the fused shortlist with a **Cross-Encoder Reranker** (local `MiniLM` / zero-download scorer in Stage A; **`cohere.AsyncClientV2`** `rerank-v5.0-fast` with outage fallback in Stage B).
-* $\color{#2E7D32}\bullet$ Prints a side-by-side **`Precision@5`**, **`Recall@5`**, and **`MRR`** comparison proving **Hybrid + Rerank** beats Pure Dense search!
+* Runs **both** Dense retrieval and punctuation-safe **BM25** (`rank_bm25`) using one shared canonical `doc_id`.
+* Fuses wide shortlists with **`RRF (k = 60)`** implemented cleanly from scratch.
+* Re-scores the fused shortlist with a **Cross-Encoder Reranker** (local `MiniLM` / zero-download scorer in Stage A; **`cohere.AsyncClientV2`** `rerank-v5.0-fast` with outage fallback in Stage B).
+* Prints a side-by-side **`Precision@5`**, **`Recall@5`**, and **`MRR`** comparison proving **Hybrid + Rerank** beats Pure Dense search!
 
 ```mermaid
 flowchart LR
@@ -255,10 +255,10 @@ if __name__ == "__main__":
 ```
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{What You Will Observe When You Run Stage A}}$
-* $\color{#0288D1}\blacktriangleright$ **Pure Dense** nails paraphrases (*"vacation days"*, *"food allowance"*, *"laptops"*), yet loses rank precision on `ORA-00942` vs. `ORA-00943` and `SKU-X991` vs. `SKU-X992`!
-* $\color{#0288D1}\blacktriangleright$ **Pure BM25** nails every exact code (`ORA-00942`, `SKU-X991`, `CVE-2026-1042`, `ERR-8821`), yet completely misses pure synonyms (*"vacation days"* → `0` hits!).
-* $\color{#0288D1}\blacktriangleright$ **Hybrid RRF (`k = 60`)** immediately rescues **`Recall@5`** across *all* query types!
-* $\color{#0288D1}\blacktriangleright$ **Hybrid + Rerank** promotes the exact matching code or contractor-exclusion clause cleanly into **Rank #1**, delivering the highest **`MRR`** and **`Precision@5`**!
+* **Pure Dense** nails paraphrases (*"vacation days"*, *"food allowance"*, *"laptops"*), yet loses rank precision on `ORA-00942` vs. `ORA-00943` and `SKU-X991` vs. `SKU-X992`!
+* **Pure BM25** nails every exact code (`ORA-00942`, `SKU-X991`, `CVE-2026-1042`, `ERR-8821`), yet completely misses pure synonyms (*"vacation days"* → `0` hits!).
+* **Hybrid RRF (`k = 60`)** immediately rescues **`Recall@5`** across *all* query types!
+* **Hybrid + Rerank** promotes the exact matching code or contractor-exclusion clause cleanly into **Rank #1**, delivering the highest **`MRR`** and **`Precision@5`**!
 
 ---
 

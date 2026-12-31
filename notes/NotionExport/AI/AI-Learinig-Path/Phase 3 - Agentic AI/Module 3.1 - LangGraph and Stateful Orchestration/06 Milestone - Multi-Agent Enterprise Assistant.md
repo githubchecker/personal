@@ -15,9 +15,9 @@
 
 **The problem first:** Across **Lessons 01 through 05**, you mastered every single building block of LangGraph individually — `StateGraph` and reducers (`01`), `create_agent` + ReAct loops (`02`), PostgreSQL checkpointing (`03`), `Command` / `Send()` multi-agent teams (`04`), and Subgraphs + live UI streaming (`05`). Knowing isolated pieces is never enough in an interview or on the job: you have to assemble them into **one working, stateful, multi-agent backend**. This capstone builds the **Orchestration Skeleton of Portfolio Project 2 (Stateful Multi-Agent Business Analyst)**: one Supervisor coordinating three distinct specialists (**SQL Analyst**, **Document-RAG Researcher**, and **External REST API Worker**) with PostgreSQL durability and live progress streaming.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Every single lesson in Module 3.1 (`01`–`05`) plus your Phase 2 RAG Retriever pipeline.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** An iterative **Portfolio Project 2** codebase that we will benchmark in CrewAI (`Module 3.2`), harden with secure SQL/REST/Graph tools (`Module 3.3`), decouple over MCP (`Module 3.4`), and guard with human approval gates (`Module 3.5`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Being able to demo a live multi-agent assistant — showing real PostgreSQL checkpoint threads surviving container restarts and multi-step `Command` traces — proves **75%+ of the Phase 3 Lead / Architect bar** on its own.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Every single lesson in Module 3.1 (`01`–`05`) plus your Phase 2 RAG Retriever pipeline.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** An iterative **Portfolio Project 2** codebase that we will benchmark in CrewAI (`Module 3.2`), harden with secure SQL/REST/Graph tools (`Module 3.3`), decouple over MCP (`Module 3.4`), and guard with human approval gates (`Module 3.5`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Being able to demo a live multi-agent assistant — showing real PostgreSQL checkpoint threads surviving container restarts and multi-step `Command` traces — proves **75%+ of the Phase 3 Lead / Architect bar** on its own.
 
 ---
 
@@ -421,11 +421,11 @@ To turn this repository into a standout **Portfolio Project 2 (`Stateful Multi-A
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Comparing LangGraph vs CrewAI, Microsoft Agent Framework and OpenAI Agents SDK:** Covered immediately next in **Module 3.2**.
-> * $\color{#0288D1}\blacktriangleright$ **Hardened SQL, REST, Filesystem, Microsoft Graph and Code-Exec Tools:** Built in **Module 3.3**.
-> * $\color{#0288D1}\blacktriangleright$ **Decoupling Data Layers with Model Context Protocol (MCP) and A2A:** Built in **Module 3.4**.
-> * $\color{#0288D1}\blacktriangleright$ **Sandboxed Execution and `interrupt()` Human Approval Gates:** Built in **Module 3.5**.
-> * $\color{#0288D1}\blacktriangleright$ **Automated CI Evaluation (Ragas/DeepEval), LangSmith Traces, DLP & Cost Dashboards:** Built in **Phase 4**.
+> * **Comparing LangGraph vs CrewAI, Microsoft Agent Framework and OpenAI Agents SDK:** Covered immediately next in **Module 3.2**.
+> * **Hardened SQL, REST, Filesystem, Microsoft Graph and Code-Exec Tools:** Built in **Module 3.3**.
+> * **Decoupling Data Layers with Model Context Protocol (MCP) and A2A:** Built in **Module 3.4**.
+> * **Sandboxed Execution and `interrupt()` Human Approval Gates:** Built in **Module 3.5**.
+> * **Automated CI Evaluation (Ragas/DeepEval), LangSmith Traces, DLP & Cost Dashboards:** Built in **Phase 4**.
 
 ---
 
@@ -461,9 +461,9 @@ python src/main.py
 ```
 
 ### $\color{#1B5E20}{\textsf{Module 3.1 Mastery Verified When You Can:}}$
-* $\color{#2E7D32}\bullet$ Sketch the exact **Pregel super-step cycle** (`StateGraph`, reducers, `Command`, `Send()`) on a whiteboard.
-* $\color{#2E7D32}\bullet$ Explain why **Checkpointer (`thread_id`)** and **Store (`namespace`)** solve separate memory problems.
-* $\color{#2E7D32}\bullet$ Run and demonstrate live **multi-agent streaming** backed by **PostgreSQL durability**.
+* Sketch the exact **Pregel super-step cycle** (`StateGraph`, reducers, `Command`, `Send()`) on a whiteboard.
+* Explain why **Checkpointer (`thread_id`)** and **Store (`namespace`)** solve separate memory problems.
+* Run and demonstrate live **multi-agent streaming** backed by **PostgreSQL durability**.
 
 ---
 

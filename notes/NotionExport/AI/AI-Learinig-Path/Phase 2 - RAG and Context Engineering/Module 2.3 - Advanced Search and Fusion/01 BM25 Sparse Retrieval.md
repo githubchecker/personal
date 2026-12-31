@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** By the end of Module 2.2, your dense vector database (`pgvector`, Pinecone, or Qdrant) is fast, private, and cost-tuned — and it shines on human phrasing (*"vacation days"* matches *"annual leave"* effortlessly). Now watch it **crash and burn** on real enterprise support queries: paste error code **`ORA-00942`**, part SKU **`SKU-A9920`**, CVE **`CVE-2026-1042`**, or a customer's rare surname into pure vector search, and the embedder blurs `ORA-00942` into *"some generic database error"* — returning `ORA-00943`, `ORA-01017`, or random SQL notes instead! A battle-tested keyword algorithm called **BM25** nails those exact tokens in milliseconds.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** By the end of Module 2.2, your dense vector database (`pgvector`, Pinecone, or Qdrant) is fast, private, and cost-tuned — and it shines on human phrasing (*"vacation days"* matches *"annual leave"* effortlessly). Now watch it **crash and burn** on real enterprise support queries: paste error code **`ORA-00942`**, part SKU **`SKU-A9920`**, CVE **`CVE-2026-1042`**, or a customer's rare surname into pure vector search, and the embedder blurs `ORA-00942` into *"some generic database error"* — returning `ORA-00943`, `ORA-01017`, or random SQL notes instead! A battle-tested keyword algorithm called **BM25** nails those exact tokens in milliseconds.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 2.1 (`03` and `04`):** Clean chunks and dense vector embeddings (meaning-based retrieval).
   * **Module 2.2 (`01`–`05`):** Fast dense retrieval infrastructure that now needs a literal-keyword partner.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** **Hybrid Search + Reciprocal Rank Fusion** (Lesson `02`), **Cross-Encoder Reranking** (Lesson `03`), and the **Module 2.3 Hybrid Enterprise Search Milestone** (Lesson `06`)!
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Hybrid search (Dense + BM25) appears in ~72% of RAG job descriptions.** Knowing *why* dense vectors silently blur exact codes and *how* to pair BM25 cleanly without falling for tokenization traps is a hallmark of production RAG engineering.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** **Hybrid Search + Reciprocal Rank Fusion** (Lesson `02`), **Cross-Encoder Reranking** (Lesson `03`), and the **Module 2.3 Hybrid Enterprise Search Milestone** (Lesson `06`)!
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Hybrid search (Dense + BM25) appears in ~72% of RAG job descriptions.** Knowing *why* dense vectors silently blur exact codes and *how* to pair BM25 cleanly without falling for tokenization traps is a hallmark of production RAG engineering.
 
 ---
 
@@ -94,8 +94,8 @@ You do **not** need to memorize BM25's algebraic equation — memorize those **t
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily RAG Engineering):** Code-preserving regex tokenization (`r"[a-z0-9]+(?:-[a-z0-9]+)*"`), `rank_bm25` for fast prototypes & unit evals, and a real persistent BM25 engine in production (**PostgreSQL `tsvector` + GIN**, **Azure AI Search**, **Elasticsearch/OpenSearch**, or **Qdrant `TextQuery`**).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Search Tuning):** Custom analyzers (stemming, synonym lists, camelCase splitting for codebases) and tuning BM25 `k1` / `b` parameters.
+> * **Core 80/20 (Daily RAG Engineering):** Code-preserving regex tokenization (`r"[a-z0-9]+(?:-[a-z0-9]+)*"`), `rank_bm25` for fast prototypes & unit evals, and a real persistent BM25 engine in production (**PostgreSQL `tsvector` + GIN**, **Azure AI Search**, **Elasticsearch/OpenSearch**, or **Qdrant `TextQuery`**).
+> * **Occasional (Specialized Search Tuning):** Custom analyzers (stemming, synonym lists, camelCase splitting for codebases) and tuning BM25 `k1` / `b` parameters.
 
 ---
 

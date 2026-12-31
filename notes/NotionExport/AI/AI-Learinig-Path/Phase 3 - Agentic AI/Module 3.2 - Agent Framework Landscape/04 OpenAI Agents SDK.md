@@ -21,9 +21,9 @@
 
 **The problem first:** Across **Lessons 01–03**, you learned three heavy-duty frameworks: **LangGraph** (graph state machines), **CrewAI** (role teams and flows), and **Microsoft Agent Framework** (Azure enterprise governance). What if a lean startup already runs 100% on OpenAI's Responses API and just wants an agent that searches the web, queries uploaded PDFs, runs Python snippets in the cloud, validates input safety, and delegates to a specialist — **without designing a graph schema or maintaining cloud infrastructure?** That exact lightweight gap is why OpenAI built the **OpenAI Agents SDK** *(the production successor to OpenAI's earlier experimental `Swarm` project)*.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** ReAct loops (`Module 3.1.02`), multi-agent delegation (`Module 3.1.04`), and the Framework Decision Matrix (`Lesson 01`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Completing the 2026 Framework Landscape before zooming deep into universal **JSON-Schema Tool Contracts (`Module 3.3`)** shared across every framework.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Appearing alongside LangGraph in JDs, this SDK is your textbook recommendation for *"GPT-centric, fast-to-ship, low-to-medium workflow complexity"* — **and** knowing where its OpenAI lock-in breaks down prevents costly rewrites later!
+* **$\color{#01579B}{\textsf{Builds on:}}$** ReAct loops (`Module 3.1.02`), multi-agent delegation (`Module 3.1.04`), and the Framework Decision Matrix (`Lesson 01`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Completing the 2026 Framework Landscape before zooming deep into universal **JSON-Schema Tool Contracts (`Module 3.3`)** shared across every framework.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Appearing alongside LangGraph in JDs, this SDK is your textbook recommendation for *"GPT-centric, fast-to-ship, low-to-medium workflow complexity"* — **and** knowing where its OpenAI lock-in breaks down prevents costly rewrites later!
 
 ---
 
@@ -202,13 +202,13 @@ if __name__ == "__main__":
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{2. Built-In Tool Types and 2026 Additions (Quick Reference)}}$
 
-* $\color{#00C853}\blacktriangleright$ **Hosted OpenAI Tools (`🟢 OpenAI Responses API Only`):**
+* **Hosted OpenAI Tools (`🟢 OpenAI Responses API Only`):**
   * `WebSearchTool(search_context_size="medium")`: Live internet search managed on OpenAI servers.
   * `FileSearchTool(vector_store_ids=[...])`: Managed vector RAG over OpenAI Vector Stores.
   * `CodeInterpreterTool()`: OpenAI-hosted Python math/data analysis sandbox.
   * `HostedMCPTool(...)`: Lets OpenAI's server invoke remote MCP endpoints directly.
-* $\color{#FFB300}\blacktriangleright$ **Multi-Provider Support (`🟡 Via LiteLLM`):** You *can* pass `model="litellm/anthropic/claude-sonnet-4"` or Ollama models — **but** OpenAI Hosted Tools (`WebSearchTool`, `FileSearchTool`, `CodeInterpreterTool`) stop working on non-OpenAI models because they execute inside OpenAI's Responses API!
-* $\color{#757575}\blacktriangleright$ **2026 `SandboxAgent` (`⚪ Awareness`):** Added in 2026 to mount persistent workspace sandboxes (E2B, Modal, Cloudflare, Docker) for long multi-hour coding runs with file edits and shell commands.
+* **Multi-Provider Support (`🟡 Via LiteLLM`):** You *can* pass `model="litellm/anthropic/claude-sonnet-4"` or Ollama models — **but** OpenAI Hosted Tools (`WebSearchTool`, `FileSearchTool`, `CodeInterpreterTool`) stop working on non-OpenAI models because they execute inside OpenAI's Responses API!
+* **2026 `SandboxAgent` (`⚪ Awareness`):** Added in 2026 to mount persistent workspace sandboxes (E2B, Modal, Cloudflare, Docker) for long multi-hour coding runs with file edits and shell commands.
 
 > [!NOTE]
 > ### $\color{#0D47A1}\textsf{Under the Hood: The}$ `Runner` $\color{#0D47A1}\textsf{Loop}$
@@ -230,10 +230,10 @@ Remember the architectural boundary so you ace interviews cleanly:
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **How `@function_tool` JSON Schemas Work Under Every Framework:** Taught deeply next in **Module 3.3 (`01 JSON Schema Tool Contracts.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Universal MCP Servers Replacing Vendor-Locked Hosted Tools:** Built in **Module 3.4**.
-> * $\color{#0288D1}\blacktriangleright$ **Running Sandboxed Code Outside OpenAI (E2B & Docker):** Covered in **Module 3.5 Lesson 01**.
-> * $\color{#0288D1}\blacktriangleright$ **Multi-Provider Failover Routing (`LiteLLM Router`) and Guardrail Evaluation:** Covered in **Phase 4**.
+> * **How `@function_tool` JSON Schemas Work Under Every Framework:** Taught deeply next in **Module 3.3 (`01 JSON Schema Tool Contracts.md`)**.
+> * **Universal MCP Servers Replacing Vendor-Locked Hosted Tools:** Built in **Module 3.4**.
+> * **Running Sandboxed Code Outside OpenAI (E2B & Docker):** Covered in **Module 3.5 Lesson 01**.
+> * **Multi-Provider Failover Routing (`LiteLLM Router`) and Guardrail Evaluation:** Covered in **Phase 4**.
 
 ---
 
@@ -297,9 +297,9 @@ main = Agent(name="Main", instructions="...", handoffs=[handoff(sub)], tools=[pi
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **4 Primitives:** `Agent` + `Runner` + `handoffs` / `as_tool()` + `@function_tool` (+ `Guardrails`, `Sessions`, `trace()`).
-* $\color{#2E7D32}\bullet$ **Hosted Tools:** `WebSearchTool`, `FileSearchTool`, `CodeInterpreterTool` — super fast on OpenAI, unavailable when routing to other providers.
-* $\color{#2E7D32}\bullet$ **Decision Rule:** GPT-centric + straightforward loop $\rightarrow$ OpenAI Agents SDK · Stateful control + multi-provider fallback $\rightarrow$ LangGraph.
+* **4 Primitives:** `Agent` + `Runner` + `handoffs` / `as_tool()` + `@function_tool` (+ `Guardrails`, `Sessions`, `trace()`).
+* **Hosted Tools:** `WebSearchTool`, `FileSearchTool`, `CodeInterpreterTool` — super fast on OpenAI, unavailable when routing to other providers.
+* **Decision Rule:** GPT-centric + straightforward loop $\rightarrow$ OpenAI Agents SDK · Stateful control + multi-provider fallback $\rightarrow$ LangGraph.
 
 ---
 

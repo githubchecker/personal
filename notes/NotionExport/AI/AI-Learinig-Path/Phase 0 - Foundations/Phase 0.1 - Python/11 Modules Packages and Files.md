@@ -64,9 +64,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Clean module imports (`import module`, `from module import func`), the entrypoint guard `if __name__ == "__main__":`, context manager file access `with open(...) as f:`, reading/writing structured JSON (`json.loads()`, `json.dumps()`), and modern cross-platform path handling with `pathlib.Path` (e.g. `Path(__file__).parent / "data"`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Package Authoring):** `__init__.py` with `__all__`, streaming large files line-by-line (`for line in f:`), reading environment variables via `os.getenv()` or `python-dotenv`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Legacy and Insecure):** `sys.path.append(...)` hacks, relative imports (`from ..sub import`), legacy `os.path` functions, `pickle` (security vulnerability with untrusted data).
+> * **Daily Core (90% of Real AI Work):** Clean module imports (`import module`, `from module import func`), the entrypoint guard `if __name__ == "__main__":`, context manager file access `with open(...) as f:`, reading/writing structured JSON (`json.loads()`, `json.dumps()`), and modern cross-platform path handling with `pathlib.Path` (e.g. `Path(__file__).parent / "data"`).
+> * **Occasional (Package Authoring):** `__init__.py` with `__all__`, streaming large files line-by-line (`for line in f:`), reading environment variables via `os.getenv()` or `python-dotenv`.
+> * **Reference Only (Legacy and Insecure):** `sys.path.append(...)` hacks, relative imports (`from ..sub import`), legacy `os.path` functions, `pickle` (security vulnerability with untrusted data).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{11.1 The Import System: Syntax Variations and Best Practices}}$
 

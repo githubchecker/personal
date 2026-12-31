@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `Phase 0.1` Lesson 22 (Pydantic `BaseModel` + `@field_validator`), `1.1.01` (`response_model`), and `1.2.06` (Tool Calling `tool_choice`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `03 Reasoning Patterns` (reasoning-first Pydantic fields!), `06 Milestone — Support Ticket Classifier`, and reliable JSON extraction pipelines in `Phases 2–4`.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **`instructor` / Structured Outputs appear in ~70% of AI job postings.** Combining FastAPI's input `BaseModel` with `instructor`'s output `BaseModel` gives you end-to-end typed AI services!
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `Phase 0.1` Lesson 22 (Pydantic `BaseModel` + `@field_validator`), `1.1.01` (`response_model`), and `1.2.06` (Tool Calling `tool_choice`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `03 Reasoning Patterns` (reasoning-first Pydantic fields!), `06 Milestone — Support Ticket Classifier`, and reliable JSON extraction pipelines in `Phases 2–4`.
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **`instructor` / Structured Outputs appear in ~70% of AI job postings.** Combining FastAPI's input `BaseModel` with `instructor`'s output `BaseModel` gives you end-to-end typed AI services!
 
 ---
 
@@ -88,9 +88,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`instructor`** (`from_provider` or `patch`) with **`max_retries=3`**, OpenAI native **`.parse(response_format=Model)`**, nested Pydantic schemas (`Invoice`), **`Literal`/`Enum`**, **`Field(description=...)`**, **`str | None`** for uncertain fields, and **reasoning-first field order**!
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Native Anthropic & Streaming UIs):** Native **Anthropic tool-use-as-structured-output** (`tool_choice`), streaming **`Partial[Model]`**, and extracting **`list[Model]`**.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Avoid When Strict Schema Exists):** Legacy JSON mode (`response_format={"type": "json_object"}` — syntax only, no field guarantee!).
+> * **Daily Core (90% of Real AI Work):** Using **`instructor`** (`from_provider` or `patch`) with **`max_retries=3`**, OpenAI native **`.parse(response_format=Model)`**, nested Pydantic schemas (`Invoice`), **`Literal`/`Enum`**, **`Field(description=...)`**, **`str | None`** for uncertain fields, and **reasoning-first field order**!
+> * **Occasional (Native Anthropic & Streaming UIs):** Native **Anthropic tool-use-as-structured-output** (`tool_choice`), streaming **`Partial[Model]`**, and extracting **`list[Model]`**.
+> * **Reference Only (Avoid When Strict Schema Exists):** Legacy JSON mode (`response_format={"type": "json_object"}` — syntax only, no field guarantee!).
 
 ---
 
@@ -244,13 +244,13 @@ class SupportTicket(BaseModel):
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **End-to-End Typed AI APIs:** FastAPI validates incoming JSON with a Pydantic `BaseModel` (`1.1.01`), `instructor` forces the LLM to output a validated Pydantic `BaseModel` (`1.3.01`), and FastAPI returns that exact object via `response_model`—zero fragile string parsing anywhere!
-* $\color{#00897B}\bullet$ **Milestone Ready (`1.3.06`):** Your Support Ticket Classifier milestone uses `instructor` + `Enum` + `max_retries=3` to guarantee 1-of-5 department routing every time.
+* **End-to-End Typed AI APIs:** FastAPI validates incoming JSON with a Pydantic `BaseModel` (`1.1.01`), `instructor` forces the LLM to output a validated Pydantic `BaseModel` (`1.3.01`), and FastAPI returns that exact object via `response_model`—zero fragile string parsing anywhere!
+* **Milestone Ready (`1.3.06`):** Your Support Ticket Classifier milestone uses `instructor` + `Enum` + `max_retries=3` to guarantee 1-of-5 department routing every time.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Templating, versioning, and hardening the prompts paired with these schemas** → next lesson (`02 Prompt Templates and Versioning`)
-> * $\color{#0288D1}\bullet$ **Combining `reasoning`-first schemas with Few-Shot & CoT** → `03 Reasoning Patterns` & `06 Milestone`
+> * **Templating, versioning, and hardening the prompts paired with these schemas** → next lesson (`02 Prompt Templates and Versioning`)
+> * **Combining `reasoning`-first schemas with Few-Shot & CoT** → `03 Reasoning Patterns` & `06 Milestone`
 
 ---
 
@@ -296,7 +296,7 @@ obj = (await openai_client.chat.completions.parse(model="gpt-4o-mini", messages=
 # tools=[{"name":"rec","input_schema":MyModel.model_json_schema()}], tool_choice={"type":"tool","name":"rec"}
 ```
 
-* $\color{#2E7D32}\bullet$ **Schema Design Rules:** `Field(description=...)` guides accuracy · `Literal`/`Enum` locks labels · `T | None = None` prevents hallucination · put `reasoning` **first**!
+* **Schema Design Rules:** `Field(description=...)` guides accuracy · `Literal`/`Enum` locks labels · `T | None = None` prevents hallucination · put `reasoning` **first**!
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -317,11 +317,11 @@ obj = (await openai_client.chat.completions.parse(model="gpt-4o-mini", messages=
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. How instructor Re-Ask Retries Guarantee Valid Objects}}$
-* $\color{#2E7D32}\bullet$ `"thirty"` fails the `int` type check and `-5` fails your `@field_validator` (`must_be_positive`). Instead of returning broken data, **`instructor` catches the `ValidationError`**, appends the exact error message back to the LLM, and **re-asks up to `max_retries=3` times**—so your code only ever receives a validated `User` object!
+* `"thirty"` fails the `int` type check and `-5` fails your `@field_validator` (`must_be_positive`). Instead of returning broken data, **`instructor` catches the `ValidationError`**, appends the exact error message back to the LLM, and **re-asks up to `max_retries=3` times**—so your code only ever receives a validated `User` object!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Reasoning-First Ordering and Nullable Fields}}$
-* $\color{#0288D1}\bullet$ **`reasoning` first:** LLMs generate JSON keys sequentially top-to-bottom—putting `reasoning` first lets the model think through the ticket *before* committing to `department`!
-* $\color{#2E7D32}\bullet$ **`str | None = None`:** When a ticket doesn't mention an order number, a required `str` field forces the model to **hallucinate** a fake ID; making it nullable lets the model cleanly return `None`!
+* **`reasoning` first:** LLMs generate JSON keys sequentially top-to-bottom—putting `reasoning` first lets the model think through the ticket *before* committing to `department`!
+* **`str | None = None`:** When a ticket doesn't mention an order number, a required `str` field forces the model to **hallucinate** a fake ID; making it nullable lets the model cleanly return `None`!
 
 ---
 

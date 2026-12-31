@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** Across Lessons 02–04, you made big engineering bets: switching PDF parsers, tuning `chunk_size` and overlap, adding contextual headers, and testing Matryoshka dimensions (`1536D → 512D`). Now you ask 3 sample questions and the answers *"feel better."* Did quality actually improve across 1,000 real user queries — or did you just get lucky on 3 cherry-picked prompts while quietly breaking 200 others? **"Vibe-based RAG"** is not engineering. **Retrieval evaluation** replaces gut feel with fast, repeatable **numbers**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** Across Lessons 02–04, you made big engineering bets: switching PDF parsers, tuning `chunk_size` and overlap, adding contextual headers, and testing Matryoshka dimensions (`1536D → 512D`). Now you ask 3 sample questions and the answers *"feel better."* Did quality actually improve across 1,000 real user queries — or did you just get lucky on 3 cherry-picked prompts while quietly breaking 200 others? **"Vibe-based RAG"** is not engineering. **Retrieval evaluation** replaces gut feel with fast, repeatable **numbers**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 0.0 (Conceptual Foundations):** Intuition for precision vs. recall.
   * **Lessons 01–04 (Ingestion, Chunking, Embeddings):** Every knob you just learned (`chunk_size`, `overlap`, `3-small` vs. `3-large`, `dimensions=`) now gets judged strictly by numbers.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Scientifically proving your chunking upgrade in **Lesson 06 (Module 2.1 Milestone)**, verifying HNSW `ef_search` recall in **Module 2.2**, proving Hybrid + Reranking beats pure vector search in **Module 2.3**, and plugging into full **Phase 4 LLMOps CI/CD (`RAGAS` and `DeepEval`)**.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Industry hiring data calls **evaluation design "the hardest skill to fake"** in Lead and Architect interviews. Knowing how to **decouple Retrieval bugs from Generation bugs** — and automate retrieval regression gates in `pytest` — immediately separates a senior AI Architect from a prompt tinkerer.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Scientifically proving your chunking upgrade in **Lesson 06 (Module 2.1 Milestone)**, verifying HNSW `ef_search` recall in **Module 2.2**, proving Hybrid + Reranking beats pure vector search in **Module 2.3**, and plugging into full **Phase 4 LLMOps CI/CD (`RAGAS` and `DeepEval`)**.
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Industry hiring data calls **evaluation design "the hardest skill to fake"** in Lead and Architect interviews. Knowing how to **decouple Retrieval bugs from Generation bugs** — and automate retrieval regression gates in `pytest` — immediately separates a senior AI Architect from a prompt tinkerer.
 
 ---
 
@@ -104,9 +104,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily RAG Engineering):** **`Recall@5` / `Recall@10`** (can we even find the answer?), **`MRR`** (is it near Rank #1?), leak-free **page/span-anchored ground truth**, and an automated `pytest` CI regression gate.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Search Quality Tuning):** **`Precision@K`** (when top-k noise hurts generation or token cost) and **`NDCG@K`** (when you have graded relevance scores `0 / 1 / 2` and tune rerankers in Module 2.3).
-> * $\color{#757575}\blacktriangleright$ **Reference / Deferred to Phase 4:** Full LLM-as-a-Judge generation suites (`RAGAS` `Faithfulness` / `Answer Relevancy` and `DeepEval` `GEval`).
+> * **Core 80/20 (Daily RAG Engineering):** **`Recall@5` / `Recall@10`** (can we even find the answer?), **`MRR`** (is it near Rank #1?), leak-free **page/span-anchored ground truth**, and an automated `pytest` CI regression gate.
+> * **Occasional (Search Quality Tuning):** **`Precision@K`** (when top-k noise hurts generation or token cost) and **`NDCG@K`** (when you have graded relevance scores `0 / 1 / 2` and tune rerankers in Module 2.3).
+> * **Reference / Deferred to Phase 4:** Full LLM-as-a-Judge generation suites (`RAGAS` `Faithfulness` / `Answer Relevancy` and `DeepEval` `GEval`).
 
 ---
 
@@ -294,8 +294,8 @@ def chunk_matches_ground_truth(chunk: dict, golden: GoldenQAItem) -> bool:
 ```
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Why This Pattern Works Across Every Experiment}}$
-* $\color{#0288D1}\blacktriangleright$ **Zero Chunk-ID Leakage:** Whether Chunker A splits Page 14 into 1 big chunk or Chunker B splits Page 14 into 4 small chunks, `chunk_matches_ground_truth(...)` checks whether the retrieved chunk actually came from Page 14 **and** contains the verbatim `evidence_span`!
-* $\color{#0288D1}\blacktriangleright$ **Human Spot-Check Rule:** Always sample **20–30%** of generated questions by hand, delete vague or trick questions, and commit the frozen `golden_qa.jsonl` file into Git!
+* **Zero Chunk-ID Leakage:** Whether Chunker A splits Page 14 into 1 big chunk or Chunker B splits Page 14 into 4 small chunks, `chunk_matches_ground_truth(...)` checks whether the retrieved chunk actually came from Page 14 **and** contains the verbatim `evidence_span`!
+* **Human Spot-Check Rule:** Always sample **20–30%** of generated questions by hand, delete vague or trick questions, and commit the frozen `golden_qa.jsonl` file into Git!
 
 ---
 

@@ -17,14 +17,14 @@
 
 > [!TIP]
 > ### 🎬 $\color{#1B5E20}{\textsf{Optional Visual Companion (3Blue1Brown Playlist)}}$
-> * $\color{#00C853}\blacktriangleright$ **Fast Track Core (4 Videos):** [Ch 1: Neural Networks](https://www.youtube.com/watch?v=aircAruvnKk) (`0.0.1` / `0.0.1b`) · [LLMs Explained Briefly (8 min)](https://www.youtube.com/watch?v=LPZh9BOjkQs) (`0.0.7`) · [Ch 5: Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) (`0.0.9`) · [Ch 6: Attention Step-by-Step](https://www.youtube.com/watch?v=eMlx5fFNoYc) (`0.0.9` / `0.0.10`)
-> * $\color{#FFB300}\blacktriangleright$ **Full Track Deep-Dives:** [Ch 2–3: Gradient Descent and Backprop](https://www.youtube.com/watch?v=IHZwWFHWa-w) (`0.0.14`) · [Ch 7: How LLMs Store Facts in MLPs](https://www.youtube.com/watch?v=9-Jl0dxWQs8) (`0.0.1b` / `0.0.9`) · [Diffusion and CLIP (Welch Labs)](https://www.youtube.com/watch?v=iv-5mZ_9CPY) (`0.0.1b`)
+> * **Fast Track Core (4 Videos):** [Ch 1: Neural Networks](https://www.youtube.com/watch?v=aircAruvnKk) (`0.0.1` / `0.0.1b`) · [LLMs Explained Briefly (8 min)](https://www.youtube.com/watch?v=LPZh9BOjkQs) (`0.0.7`) · [Ch 5: Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) (`0.0.9`) · [Ch 6: Attention Step-by-Step](https://www.youtube.com/watch?v=eMlx5fFNoYc) (`0.0.9` / `0.0.10`)
+> * **Full Track Deep-Dives:** [Ch 2–3: Gradient Descent and Backprop](https://www.youtube.com/watch?v=IHZwWFHWa-w) (`0.0.14`) · [Ch 7: How LLMs Store Facts in MLPs](https://www.youtube.com/watch?v=9-Jl0dxWQs8) (`0.0.1b` / `0.0.9`) · [Diffusion and CLIP (Welch Labs)](https://www.youtube.com/watch?v=iv-5mZ_9CPY) (`0.0.1b`)
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{How to Navigate Phase 0.0 (Fast Track vs. Full Track)}}$
-> * $\color{#00C853}\blacktriangleright$ **Part A — Universal AI, Classical ML and Production Foundations (`0.0.1`–`0.0.5` · Mandatory):** AI domains, Supervised `X/y`, Linear/Logistic baselines, Ensembles (`XGBoost`), Bias–Variance, Transfer Learning, Unsupervised/RL/Time-Series traps, Data Leakage, Confusion Matrix (`Precision`/`Recall`), and Drift.
-> * $\color{#00C853}\blacktriangleright$ **Part B — Modern LLMs, Transformers and GenAI Architecture (`0.0.6`–`0.0.12` · Mandatory):** Parameters/VRAM/4-bit quantisation, Inference (Prefill vs. Decode), Transformers & Self-Attention, Encoder vs. Decoder (RAG), Model Lifecycle & Adaptation Ladder, and the Unified Model Selection Guide.
-> * $\color{#FFB300}\blacktriangleright$ **Part C — Optional Deep-Dives (`0.0.13`–`0.0.15` · Full Track / Interview Bonus):** Full Transformer tensor/numerical traces, BPE/training-loop internals, and Encoder-Decoder Cross-Attention. Great for interview depth; safe to defer on the Fast Track.
+> * **Part A — Universal AI, Classical ML and Production Foundations (`0.0.1`–`0.0.5` · Mandatory):** AI domains, Supervised `X/y`, Linear/Logistic baselines, Ensembles (`XGBoost`), Bias–Variance, Transfer Learning, Unsupervised/RL/Time-Series traps, Data Leakage, Confusion Matrix (`Precision`/`Recall`), and Drift.
+> * **Part B — Modern LLMs, Transformers and GenAI Architecture (`0.0.6`–`0.0.12` · Mandatory):** Parameters/VRAM/4-bit quantisation, Inference (Prefill vs. Decode), Transformers & Self-Attention, Encoder vs. Decoder (RAG), Model Lifecycle & Adaptation Ladder, and the Unified Model Selection Guide.
+> * **Part C — Optional Deep-Dives (`0.0.13`–`0.0.15` · Full Track / Interview Bonus):** Full Transformer tensor/numerical traces, BPE/training-loop internals, and Encoder-Decoder Cross-Attention. Great for interview depth; safe to defer on the Fast Track.
 
 ---
 
@@ -88,7 +88,7 @@ flowchart TD
 
 ### $\Large\color{#1565C0}{\textsf{Part A — Universal AI, Classical ML and Production Foundations (Mandatory)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Module}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Mental Models Unlocked}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Module}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Mental Models Unlocked}}$ |
 | :---: | :--- | :---: | :--- |
 | **0.0.1** | [The Big Picture: AI Domains, Learning Paths and Hardware](0.0.1%20The%20Big%20Picture%20-%20AI%20Domains%2C%20Learning%20Paths%20and%20Hardware.md) | `🟢 Core` | Narrow AI vs. AGI, AI Domain Tree (Vision/Speech/NLP/Robotics), rules vs. ML, 4 learning paths, Garbage-In/Out, neural nets, GPUs/VRAM. |
 | **0.0.1b** | [(Optional) Deep Learning Architectures Family Tree](0.0.1b%20Optional%20-%20Deep%20Learning%20Architectures%20Family%20Tree.md) | `🟡 Optional` | Full visual tree linking Classical ML, RL, ANN, CNN, RNN/LSTM, Autoencoder/VAE, GAN, Diffusion, Transformers and 4 Attention modes (+ ANN acronym trap). |
@@ -101,7 +101,7 @@ flowchart TD
 
 ### $\Large\color{#1565C0}{\textsf{Part B — Modern LLMs, Transformers and GenAI Architecture (Mandatory)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Module}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Mental Models Unlocked}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Module}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{Core Mental Models Unlocked}}$ |
 | :---: | :--- | :---: | :--- |
 | **0.0.6** | [What Is an AI Model? Parameters, VRAM and Quantisation](0.0.6%20What%20Is%20an%20AI%20Model%20-%20Parameters%2C%20VRAM%2C%20and%20Quantisation.md) | `🟢 Core` | Frozen weights ("knobs"), 7B/70B/400B+ tiers, `VRAM × 1.25` formula, 4-bit quantisation trade-offs, open vs. closed. |
 | **0.0.7** | [Core Vocabulary and How Inference Works](0.0.7%20Core%20Vocabulary%20and%20How%20Inference%20Works.md) | `🟢 Core` | Tokens, context window, lost-in-the-middle, Prefill vs. Decode (TTFT, output cost), sampling dials, roles, hallucination, 3 memory types, Evals. |
@@ -115,7 +115,7 @@ flowchart TD
 
 ### $\Large\color{#1565C0}{\textsf{Part C — Optional Deep-Dives (Full Track / Interview Bonus)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Optional Companion}}$ | $\color{#FFB300}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{What It Opens Up}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Optional Companion}}$ | $\color{#FFB300}\textsf{\textbf{Priority}}$ | $\color{#00695C}\textsf{\textbf{What It Opens Up}}$ |
 | :---: | :--- | :---: | :--- |
 | **0.0.13** | [(Optional) Transformers: Full Internals](0.0.13%20Optional%20-%20Transformers%20Full%20Internals.md) | `🟡 Optional` | Tensor I/O contracts (`[Batch, SeqLen, Vocab]`), GPT-2 shape inspection, Decoder (`"He runs"`) and Encoder (`"Not good"`) numerical traces. |
 | **0.0.14** | [(Optional) Model Creation and The Training Loop](0.0.14%20Optional%20-%20Model%20Creation%20and%20The%20Training%20Loop.md) | `🟡 Optional` | BPE tokenizer compression, Gaussian weight init, parameter matrices, 5-step training loop (`Forward → Cross-Entropy → Backprop → Adam`), learning rate & overfitting. |

@@ -23,9 +23,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01` (typed output schemas), `03` (Few-Shot + CoT), and `Phase 0.0` (`0.0.5` Train/Val splits).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `06 Milestone` (hand-benchmarking prompt variants so you see what DSPy automates!) and `Phase 4.1` (automated Eval metrics!).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Whenever an org runs a **high-volume prompt** or wants to **migrate from an expensive frontier model to a smaller open-weight model** without weeks of manual prompt rewriting, DSPy is the systematic tool to mention!
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01` (typed output schemas), `03` (Few-Shot + CoT), and `Phase 0.0` (`0.0.5` Train/Val splits).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `06 Milestone` (hand-benchmarking prompt variants so you see what DSPy automates!) and `Phase 4.1` (automated Eval metrics!).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** Whenever an org runs a **high-volume prompt** or wants to **migrate from an expensive frontier model to a smaller open-weight model** without weeks of manual prompt rewriting, DSPy is the systematic tool to mention!
 
 ---
 
@@ -79,8 +79,8 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule (Optional Awareness)}}$
-> * $\color{#FFB300}\blacktriangleright$ **Architect Essentials:** Recognizing `Signature`, `Predict` vs. `ChainOfThought`, `BootstrapFewShot` vs. `MIPROv2`, and knowing **when DSPy wins over manual Jinja2 prompting (`02`)**.
-> * $\color{#757575}\blacktriangleright$ **Skip Hands-On (Fast Track):** Deep custom DSPy optimizer tuning—revisit only once you have real Phase 4 Eval datasets!
+> * **Architect Essentials:** Recognizing `Signature`, `Predict` vs. `ChainOfThought`, `BootstrapFewShot` vs. `MIPROv2`, and knowing **when DSPy wins over manual Jinja2 prompting (`02`)**.
+> * **Skip Hands-On (Fast Track):** Deep custom DSPy optimizer tuning—revisit only once you have real Phase 4 Eval datasets!
 
 ---
 
@@ -143,8 +143,8 @@ def exact_dept(example, pred, trace=None) -> bool:
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Building your own labelled test set and measuring prompt variants by hand first** → next file (`06 Milestone — Support Ticket Classifier`)
-> * $\color{#0288D1}\bullet$ **Designing production Eval metrics (`RAGAS`, `DeepEval`, LLM-as-a-Judge) that DSPy optimizes against** → `Phase 4` (`Module 4.1`)
+> * **Building your own labelled test set and measuring prompt variants by hand first** → next file (`06 Milestone — Support Ticket Classifier`)
+> * **Designing production Eval metrics (`RAGAS`, `DeepEval`, LLM-as-a-Judge) that DSPy optimizes against** → `Phase 4` (`Module 4.1`)
 
 ---
 
@@ -164,8 +164,8 @@ def exact_dept(example, pred, trace=None) -> bool:
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}
 
-* $\color{#2E7D32}\bullet$ **3 Primitives:** `dspy.Signature` (in → out) · `dspy.Predict` / `dspy.ChainOfThought` (modules) · `BootstrapFewShot` / `MIPROv2` (teleprompters).
-* $\color{#2E7D32}\bullet$ **When DSPy Wins:** High-volume prompts with eval data, multi-step pipelines, or recompiling cleanly for a new model. Skip for simple 1-off prompts!
+* **3 Primitives:** `dspy.Signature` (in → out) · `dspy.Predict` / `dspy.ChainOfThought` (modules) · `BootstrapFewShot` / `MIPROv2` (teleprompters).
+* **When DSPy Wins:** High-volume prompts with eval data, multi-step pipelines, or recompiling cleanly for a new model. Skip for simple 1-off prompts!
 
 ---
 
@@ -180,8 +180,8 @@ What does **DSPy** automate compared to hand-writing Jinja2 prompts (`02`–`03`
 
 <br/>
 
-* $\color{#2E7D32}\bullet$ **What DSPy automates:** Writing and tuning the actual prompt instructions and selecting the highest-performing few-shot examples—so you declare typed `Signature` contracts instead of hand-tweaking wording.
-* $\color{#0288D1}\bullet$ **Two required ingredients:** (1) a **labelled training/validation dataset** of examples, and (2) an automated **evaluation metric** scoring each output—without both, DSPy cannot optimize anything!
+* **What DSPy automates:** Writing and tuning the actual prompt instructions and selecting the highest-performing few-shot examples—so you declare typed `Signature` contracts instead of hand-tweaking wording.
+* **Two required ingredients:** (1) a **labelled training/validation dataset** of examples, and (2) an automated **evaluation metric** scoring each output—without both, DSPy cannot optimize anything!
 
 ---
 

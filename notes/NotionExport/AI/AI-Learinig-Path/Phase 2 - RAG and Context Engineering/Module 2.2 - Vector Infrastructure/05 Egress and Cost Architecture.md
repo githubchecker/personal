@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** Across Lessons `01–04`, you mastered `pgvector`, Pinecone, Qdrant, and Weaviate. Yet a RAG pipeline that costs `$20/month` in a demo can silently turn into a **`$4,000/month` bill** with sluggish `500 ms` search latency in production! Why? Two silent architectural mistakes: **(1)** putting your FastAPI app, vector DB, and LLM API in different clouds or regions — paying **cloud egress fees** and network round-trips on every single query — and **(2)** sizing server memory strictly for raw vectors while forgetting that **HNSW graphs nearly double RAM usage**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** Across Lessons `01–04`, you mastered `pgvector`, Pinecone, Qdrant, and Weaviate. Yet a RAG pipeline that costs `$20/month` in a demo can silently turn into a **`$4,000/month` bill** with sluggish `500 ms` search latency in production! Why? Two silent architectural mistakes: **(1)** putting your FastAPI app, vector DB, and LLM API in different clouds or regions — paying **cloud egress fees** and network round-trips on every single query — and **(2)** sizing server memory strictly for raw vectors while forgetting that **HNSW graphs nearly double RAM usage**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Lesson 2.1.04 (Embedding Model Selection):** Matryoshka dimension truncation (`3072D → 1024D / 512D`).
   * **Lessons 2.2.01–2.2.03 (`pgvector`, Pinecone, Qdrant):** `halfvec` (`2×` cut), Scalar `INT8` (`4×` cut), and Serverless vs. dedicated cluster pricing.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Defensible capacity-planning math for **Phase 2 Capstone**, architectural FinOps credibility in Lead/Architect interviews, and the foundation for **Phase 4.4 Infrastructure Economics** (Semantic Caching and Cost Dashboards).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Anyone can spin up a vector database; an **AI Solutions Architect** calculates the `10M`-chunk RAM footprint on a whiteboard, co-locates services behind Private Endpoints, and cuts monthly infrastructure spend by **`3×–10×`** before writing a line of Terraform!
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Defensible capacity-planning math for **Phase 2 Capstone**, architectural FinOps credibility in Lead/Architect interviews, and the foundation for **Phase 4.4 Infrastructure Economics** (Semantic Caching and Cost Dashboards).
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Anyone can spin up a vector database; an **AI Solutions Architect** calculates the `10M`-chunk RAM footprint on a whiteboard, co-locates services behind Private Endpoints, and cuts monthly infrastructure spend by **`3×–10×`** before writing a line of Terraform!
 
 ---
 
@@ -95,8 +95,8 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Biggest Cost and Speed Wins):** Co-locate App + Vector DB + LLM in the **exact same region**, route DB traffic over **Azure Private Endpoints**, budget **HNSW RAM at `1.5–2×` raw vector bytes**, and test **Matryoshka (`512D`/`1024D`)** or **Quantization (`halfvec`/`INT8`)** before scaling server SKUs!
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Large-Scale FinOps):** Binary quantization (`32×` RAM cut for `20M+` vectors), on-disk DiskANN (`azure_diskann`), and semantic caching (`Redis` — Phase `4.4`).
+> * **Core 80/20 (Biggest Cost and Speed Wins):** Co-locate App + Vector DB + LLM in the **exact same region**, route DB traffic over **Azure Private Endpoints**, budget **HNSW RAM at `1.5–2×` raw vector bytes**, and test **Matryoshka (`512D`/`1024D`)** or **Quantization (`halfvec`/`INT8`)** before scaling server SKUs!
+> * **Occasional (Large-Scale FinOps):** Binary quantization (`32×` RAM cut for `20M+` vectors), on-disk DiskANN (`azure_diskann`), and semantic caching (`Redis` — Phase `4.4`).
 
 ---
 

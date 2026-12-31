@@ -91,9 +91,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Custom context managers (`with` statements via `@contextlib.contextmanager` for socket/database/GPU cleanup), `collections.defaultdict` (grouping tokens/documents), `collections.Counter` (word/token frequency counts), and modern type hints.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Optimization and Utilities):** `itertools.chain` (combining large iterables without memory copy), `itertools.islice`, `@functools.lru_cache(maxsize=128)` (caching expensive embedding or tokenizer calls), and `@dataclass`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Metaprogramming and Low-Level):** Custom descriptors (`__get__`, `__set__`), class creation metaprogramming via `__init_subclass__`, and AST tree parsing.
+> * **Daily Core (90% of Real AI Work):** Custom context managers (`with` statements via `@contextlib.contextmanager` for socket/database/GPU cleanup), `collections.defaultdict` (grouping tokens/documents), `collections.Counter` (word/token frequency counts), and modern type hints.
+> * **Occasional (Optimization and Utilities):** `itertools.chain` (combining large iterables without memory copy), `itertools.islice`, `@functools.lru_cache(maxsize=128)` (caching expensive embedding or tokenizer calls), and `@dataclass`.
+> * **Reference Only (Metaprogramming and Low-Level):** Custom descriptors (`__get__`, `__set__`), class creation metaprogramming via `__init_subclass__`, and AST tree parsing.
 
 ---
 

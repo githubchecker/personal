@@ -134,18 +134,20 @@ Use KaTeX math formulas within Markdown headers. Always wrap title text in `\tex
 >    Math mode collapses whitespace by default; insert `\space` between words outside `\text{...}`.
 > 8. **NEVER use raw asterisks (`*` or `**`) in headings or code callouts inside KaTeX:**  
 >    CommonMark interprets `*` and `**` as Markdown emphasis (italic/bold) delimiters across headings and blocks, mutating them into underscores (`_`) before KaTeX executes, causing fatal `'_' allowed only in math mode` errors. Keep `*`, `**`, `*args`, and `**kwargs` OUTSIDE KaTeX using native Markdown backticks (e.g. `#### $\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{Unpacking at Call Time}}$ (`*` for iterables)`). Inside syntax breakdown KaTeX formulas, always use `\ast` or `\ast\ast` instead of ASCII `*`.
+> 9. **NEVER use `#` or `\#` inside KaTeX text (outside `\color{#HEX}`):**  
+>    GitHub's CommonMark pre-processor strips the backslash from `\#`, leaving raw `#` inside KaTeX and triggering a fatal red **`Misplaced '#'`** error box. Use `No.` inside KaTeX (e.g., `$\color{#4A148C}\textsf{\textbf{No.}}$`) or put plain `**#**` outside math mode.
 
 ---
 
-## 🔹 4. Colored Bullets & List Accents
+## 🔹 4. Colored List Lead-Ins (No Double Bullets!)
 
-Replace plain gray Markdown list markers (`-` or `*`) with KaTeX colored geometric shapes:
+Use standard Markdown list markers (`*` or `-`) paired with **colored KaTeX bold lead-ins** — **do NOT** add `$\color{#HEX}\bullet$` or `$\color{#HEX}\blacktriangleright$` right after `* ` or `- `, because GitHub already renders the list marker and adds a second bullet right beside it (double bullet!):
 
 ```markdown
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Prerequisite concept here.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Subsequent concept here.
-* $\color{#2E7D32}\bullet$ **$\color{#1B5E20}{\textsf{Feature:}}$** Safe, recommended behavior here.
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{Pitfall:}}$** Bug or anti-pattern warning here.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Prerequisite concept here.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Subsequent concept here.
+* **$\color{#1B5E20}{\textsf{Feature:}}$** Safe, recommended behavior here.
+* **$\color{#B71C1C}{\textsf{Pitfall:}}$** Bug or anti-pattern warning here.
 ```
 
 ---
@@ -333,7 +335,7 @@ When authoring or re-formatting any lesson in this repository:
 2. [ ] **Header badges placed:** 4-badge row (Python, Curriculum, Priority, Status) present at the top.
 3. [ ] **Shields.io banners:** Every major section opens with its designated SVG banner.
 4. [ ] **Headings colored:** H1, H2, H3, H4 use KaTeX \color with proper geometric anchors, using plain English `and` (NEVER `&` or `\&`), with zero underscores, asterisks, or emojis inside math blocks.
-5. [ ] **Bullets enhanced:** List items use `\color{#HEX}\blacktriangleright` or `\color{#HEX}\bullet`.
+5. [ ] **List lead-ins styled (no double bullets):** Use `* **$\color{#HEX}{\textsf{Label:}}$**` (never `* $\color{#HEX}\bullet$` or `* $\color{#HEX}\blacktriangleright$`).
 6. [ ] **Alert cards converted:** Generic notes and gotchas converted to official GFM alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
 7. [ ] **ASCII converted to Mermaid:** Text diagrams upgraded to colored Mermaid flowcharts.
 8. [ ] **Diff highlighting used:** Anti-pattern vs recommended contrasts formatted in ````diff ```` blocks.

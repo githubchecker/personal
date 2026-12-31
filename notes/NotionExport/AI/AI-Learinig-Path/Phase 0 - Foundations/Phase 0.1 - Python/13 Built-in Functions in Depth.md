@@ -83,12 +83,12 @@ flowchart TD
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
 > Python provides 68+ built-in functions, but in real-world AI engineering, your daily work revolves around a vital few:
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):**
+> * **Daily Core (90% of Real AI Work):**
 >   - **Collections and Iteration:** `len()`, `range()`, `enumerate()`, `zip()`, `any()`, `all()`, `sorted()`, `min()`, `max()`, `sum()`
 >   - **Type Casting and Verification:** `int()`, `float()`, `str()`, `bool()`, `list()`, `dict()`, `set()`, `isinstance()`, `type()`
 >   - **I/O and Debugging:** `print()`, `open()`
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Introspection and Math):** `hasattr()`, `getattr()`, `callable()`, `round()`, `abs()`, `map()`, `filter()`, `reversed()`, `next()`, `iter()`, `repr()`, `id()`
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Rare, Low-Level, or Dangerous in Production):** `eval()` (security risk!), `exec()` (security risk!), `compile()`, `globals()`, `locals()`, `vars()`, `divmod()`, `pow()`, `hash()`, `ord()`, `chr()`, `hex()`, `oct()`, `bin()`, `memoryview()`
+> * **Occasional (Specialized Introspection and Math):** `hasattr()`, `getattr()`, `callable()`, `round()`, `abs()`, `map()`, `filter()`, `reversed()`, `next()`, `iter()`, `repr()`, `id()`
+> * **Reference Only (Rare, Low-Level, or Dangerous in Production):** `eval()` (security risk!), `exec()` (security risk!), `compile()`, `globals()`, `locals()`, `vars()`, `divmod()`, `pow()`, `hash()`, `ord()`, `chr()`, `hex()`, `oct()`, `bin()`, `memoryview()`
 
 Let's explore the **16 essential built-ins** across 6 practical families. Each function is detailed as an exhaustive standalone reference.
 

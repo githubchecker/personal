@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `02 Dependency Injection` (`Depends`, `@lru_cache`), `06 Auth` (API keys & JWT secrets), and `Phase 0.1` Lesson 22 (`pydantic-settings`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `08 Testing` (triggering `lifespan` via `with TestClient(app)`), `09 Docker` (passing env-based model config with `--env-file`), and `11 Milestone` (warm client + post-stream token usage logging).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** "Where do you load an embedding model or LLM HTTP client in FastAPI?" is a classic AI backend interview question. Validated **`BaseSettings`**, **`lifespan`**, and **`BackgroundTasks`** are the three pillars of clean AI app plumbing.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `02 Dependency Injection` (`Depends`, `@lru_cache`), `06 Auth` (API keys & JWT secrets), and `Phase 0.1` Lesson 22 (`pydantic-settings`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `08 Testing` (triggering `lifespan` via `with TestClient(app)`), `09 Docker` (passing env-based model config with `--env-file`), and `11 Milestone` (warm client + post-stream token usage logging).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** "Where do you load an embedding model or LLM HTTP client in FastAPI?" is a classic AI backend interview question. Validated **`BaseSettings`**, **`lifespan`**, and **`BackgroundTasks`** are the three pillars of clean AI app plumbing.
 
 ---
 
@@ -82,9 +82,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Loading env-based model config & secrets via **`BaseSettings` + `SecretStr`**, initializing LLM/embedding clients **once** inside **`@asynccontextmanager lifespan`**, and scheduling quick token-usage logging with **`BackgroundTasks`**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Modern DI & Scale):** Using FastAPI `0.166+`'s **`Depends(..., scope="lifespan")`** shortcut, choosing a **Secrets Manager** in regulated prod, and knowing when to graduate from `BackgroundTasks` to a **Task Queue (`Celery` / `RQ` / `arq`)**.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Legacy):** Recognizing deprecated `@app.on_event("startup")` / `("shutdown")` in older codebases.
+> * **Daily Core (90% of Real AI Work):** Loading env-based model config & secrets via **`BaseSettings` + `SecretStr`**, initializing LLM/embedding clients **once** inside **`@asynccontextmanager lifespan`**, and scheduling quick token-usage logging with **`BackgroundTasks`**.
+> * **Occasional (Modern DI & Scale):** Using FastAPI `0.166+`'s **`Depends(..., scope="lifespan")`** shortcut, choosing a **Secrets Manager** in regulated prod, and knowing when to graduate from `BackgroundTasks` to a **Task Queue (`Celery` / `RQ` / `arq`)**.
+> * **Reference Only (Legacy):** Recognizing deprecated `@app.on_event("startup")` / `("shutdown")` in older codebases.
 
 ---
 
@@ -221,14 +221,14 @@ async def chat(prompt: str, bg: BackgroundTasks):
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Fail-Fast Deployments:** Validating `BaseSettings` at startup means a missing `OPENAI_API_KEY` crashes cleanly during deployment health-checks instead of failing silently at 2 a.m. on a live user!
-* $\color{#00897B}\bullet$ **Gateway Pattern (`1.1.11 Milestone`):** Loading your LLM client in `lifespan` and writing per-user token counts via `BackgroundTasks` keeps Time-to-First-Token blazing fast while keeping billing accurate.
+* **Fail-Fast Deployments:** Validating `BaseSettings` at startup means a missing `OPENAI_API_KEY` crashes cleanly during deployment health-checks instead of failing silently at 2 a.m. on a live user!
+* **Gateway Pattern (`1.1.11 Milestone`):** Loading your LLM client in `lifespan` and writing per-user token counts via `BackgroundTasks` keeps Time-to-First-Token blazing fast while keeping billing accurate.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Ensuring `lifespan` actually executes inside automated `pytest` tests (`with TestClient(app)`)** → next lesson (`08 Testing with Pytest and TestClient`)
-> * $\color{#0288D1}\bullet$ **Passing env-based model config cleanly into Docker containers (`--env-file`)** → `09 Docker for AI Services`
-> * $\color{#0288D1}\bullet$ **Durable distributed queues & Redis caching/quotas** → `Phase 4` (`Module 4.4`)
+> * **Ensuring `lifespan` actually executes inside automated `pytest` tests (`with TestClient(app)`)** → next lesson (`08 Testing with Pytest and TestClient`)
+> * **Passing env-based model config cleanly into Docker containers (`--env-file`)** → `09 Docker for AI Services`
+> * **Durable distributed queues & Redis caching/quotas** → `Phase 4` (`Module 4.4`)
 
 ---
 
@@ -291,7 +291,7 @@ async def chat(bg: BackgroundTasks):
     return {"reply": "ok"}
 ```
 
-* $\color{#2E7D32}\bullet$ **Settings** = env-driven (`SecretStr`, real env overrides `.env`) · **Lifespan** = load once, close cleanly · **`BackgroundTasks`** = fast best-effort post-processing.
+* **Settings** = env-driven (`SecretStr`, real env overrides `.env`) · **Lifespan** = load once, close cleanly · **`BackgroundTasks`** = fast best-effort post-processing.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -312,12 +312,12 @@ async def chat(bg: BackgroundTasks):
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Loading Models in lifespan vs. Inside Endpoints}}$
-* $\color{#2E7D32}\bullet$ Load it **once at startup inside `lifespan`** (saving it onto `app.state`) so every incoming `/embed` request reuses the already-warm weights in memory.
-* $\color{#D32F2F}\bullet$ Loading it inside `/embed` reloads 400 MB from disk on **every single HTTP call**, adding seconds of latency and severe RAM/VRAM thrashing until the server crashes!
+* Load it **once at startup inside `lifespan`** (saving it onto `app.state`) so every incoming `/embed` request reuses the already-warm weights in memory.
+* Loading it inside `/embed` reloads 400 MB from disk on **every single HTTP call**, adding seconds of latency and severe RAM/VRAM thrashing until the server crashes!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. BackgroundTasks vs. Durable Task Queue for 3-Minute PDFs}}$
-* $\color{#2E7D32}\bullet$ Use a **Task Queue (`Celery` / `RQ` / `arq`)**!
-* $\color{#D32F2F}\bullet$ `BackgroundTasks` runs inside the web worker process, is **not durable**, and has **no retries**—if the container restarts or scales down during a 3-minute PDF job, the user's document is silently lost forever. Reserve `BackgroundTasks` for quick (<1–2s), best-effort bookkeeping like token logging!
+* Use a **Task Queue (`Celery` / `RQ` / `arq`)**!
+* `BackgroundTasks` runs inside the web worker process, is **not durable**, and has **no retries**—if the container restarts or scales down during a 3-minute PDF job, the user's document is silently lost forever. Reserve `BackgroundTasks` for quick (<1–2s), best-effort bookkeeping like token logging!
 
 ---
 

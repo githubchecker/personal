@@ -89,11 +89,11 @@ web request. These two tools are how those ideas become code.
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):**
+> * **Daily Core (90% of Real AI Work):**
 >   - **NumPy:** `np.array()`, checking `.shape`, matrix multiplication / dot product `@` or `np.dot()` for vector cosine similarity in RAG embeddings.
 >   - **HTTP:** `httpx.post()` / `requests.post()` with headers (`Authorization: Bearer <key>`) and JSON payloads (`{"model": ..., "messages": [...]}`), checking status with `resp.raise_for_status()`, and parsing response JSON (`resp.json()`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Data Shaping and Streams):** NumPy broadcasting rules, `.reshape()`, `np.zeros()`, `np.ones()`, HTTP streaming responses (`httpx.stream()`) for SSE token streaming.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive):** Advanced multidimensional slicing, NumPy memory strides, custom HTTP connection adapters and proxies.
+> * **Occasional (Data Shaping and Streams):** NumPy broadcasting rules, `.reshape()`, `np.zeros()`, `np.ones()`, HTTP streaming responses (`httpx.stream()`) for SSE token streaming.
+> * **Reference Only (Exhaustive):** Advanced multidimensional slicing, NumPy memory strides, custom HTTP connection adapters and proxies.
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{24.1 NumPy basics}}$
 

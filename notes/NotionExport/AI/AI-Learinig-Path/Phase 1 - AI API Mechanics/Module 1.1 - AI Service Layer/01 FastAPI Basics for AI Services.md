@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `Phase 0.1` Lesson 22 (Pydantic `BaseModel`), Lesson 23 (`async def` / `await`), and `Phase 0.3` (token limits, LLM API calls, and the PDF Document Splitter).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** All of `Module 1.1` (`02 Dependency Injection`, `03 Error Handling`, `04 SSE Streaming`, `09 Docker`, `11 Streaming AI Gateway`) and production RAG/Agent endpoints in `Phases 2–4`.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** FastAPI (built on **Starlette** for async web speed and **Pydantic** for runtime validation) is the universal AI service layer—mastering `async def` vs. `def` handlers and Pydantic schemas stops the single biggest AI server outage: **blocking the event loop under concurrent user load**.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `Phase 0.1` Lesson 22 (Pydantic `BaseModel`), Lesson 23 (`async def` / `await`), and `Phase 0.3` (token limits, LLM API calls, and the PDF Document Splitter).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** All of `Module 1.1` (`02 Dependency Injection`, `03 Error Handling`, `04 SSE Streaming`, `09 Docker`, `11 Streaming AI Gateway`) and production RAG/Agent endpoints in `Phases 2–4`.
+> * **$\color{#311B92}{\textsf{Why Care:}}$** FastAPI (built on **Starlette** for async web speed and **Pydantic** for runtime validation) is the universal AI service layer—mastering `async def` vs. `def` handlers and Pydantic schemas stops the single biggest AI server outage: **blocking the event loop under concurrent user load**.
 
 ---
 
@@ -104,9 +104,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Creating `app = FastAPI()`, choosing **`async def` vs. `def`** properly, validating request & response shapes with **Pydantic `BaseModel` + `Field()`**, using `POST` for prompts and `GET` for health/reads, and running `fastapi dev` (coding) vs. `fastapi run` (production).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (API Design):** Constraining URL inputs with `Path()` and `Query()`, picking custom status codes (`201 Created`), and deciding **FastAPI vs. Flask** in architecture reviews.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Legacy):** Older Flask/WSGI servers (`Waitress` / synchronous Flask workers) — recognized mainly when migrating legacy Python microservices.
+> * **Daily Core (90% of Real AI Work):** Creating `app = FastAPI()`, choosing **`async def` vs. `def`** properly, validating request & response shapes with **Pydantic `BaseModel` + `Field()`**, using `POST` for prompts and `GET` for health/reads, and running `fastapi dev` (coding) vs. `fastapi run` (production).
+> * **Occasional (API Design):** Constraining URL inputs with `Path()` and `Query()`, picking custom status codes (`201 Created`), and deciding **FastAPI vs. Flask** in architecture reviews.
+> * **Reference Only (Legacy):** Older Flask/WSGI servers (`Waitress` / synchronous Flask workers) — recognized mainly when migrating legacy Python microservices.
 
 ---
 
@@ -278,16 +278,16 @@ def create_chat():
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Pydantic Contracts Everywhere:** FastAPI validates incoming user JSON at the front door—pairing seamlessly with Pydantic structured LLM outputs (`Module 1.3`) at the back door.
-* $\color{#00897B}\bullet$ **High-Concurrency LLM Serving:** Because AI apps spend 95% of their time waiting on remote model APIs or vector DBs (`Phase 0.1` Lesson 23), `async def` handlers let one lightweight container serve dozens of concurrent chat users effortlessly.
+* **Pydantic Contracts Everywhere:** FastAPI validates incoming user JSON at the front door—pairing seamlessly with Pydantic structured LLM outputs (`Module 1.3`) at the back door.
+* **High-Concurrency LLM Serving:** Because AI apps spend 95% of their time waiting on remote model APIs or vector DBs (`Phase 0.1` Lesson 23), `async def` handlers let one lightweight container serve dozens of concurrent chat users effortlessly.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Sharing an LLM client & config cleanly across endpoints (`Depends`)** → next lesson (`02 Dependency Injection`)
-> * $\color{#0288D1}\bullet$ **`HTTPException`, timeouts, retries & fallback** → `03 Error Handling and Resilience`
-> * $\color{#0288D1}\bullet$ **Token-by-token SSE streaming (`StreamingResponse`)** → `04 Streaming with SSE`
-> * $\color{#0288D1}\bullet$ **Real OpenAI, Anthropic, Azure & LiteLLM async SDKs** → `Module 1.2`
-> * $\color{#0288D1}\bullet$ **File uploads (`UploadFile`, multipart forms for PDF/image ingestion)** → `Phase 2` (`2.1.02`)
+> * **Sharing an LLM client & config cleanly across endpoints (`Depends`)** → next lesson (`02 Dependency Injection`)
+> * **`HTTPException`, timeouts, retries & fallback** → `03 Error Handling and Resilience`
+> * **Token-by-token SSE streaming (`StreamingResponse`)** → `04 Streaming with SSE`
+> * **Real OpenAI, Anthropic, Azure & LiteLLM async SDKs** → `Module 1.2`
+> * **File uploads (`UploadFile`, multipart forms for PDF/image ingestion)** → `Phase 2` (`2.1.02`)
 
 ---
 
@@ -347,8 +347,8 @@ async def chat(req: ChatReq) -> ChatResp:
     return ChatResp(reply=await call_llm(req.message, req.temperature))
 ```
 
-* $\color{#2E7D32}\bullet$ **Run:** `fastapi dev main.py` (dev) · `fastapi run main.py` (prod) · interactive docs at `/docs`.
-* $\color{#2E7D32}\bullet$ **Concurrency:** `async def` + `await` for waiting on LLM/DB I/O; plain `def` for sync/CPU work.
+* **Run:** `fastapi dev main.py` (dev) · `fastapi run main.py` (prod) · interactive docs at `/docs`.
+* **Concurrency:** `async def` + `await` for waiting on LLM/DB I/O; plain `def` for sync/CPU work.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -369,11 +369,11 @@ async def chat(req: ChatReq) -> ChatResp:
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Automatic 422 Validation}}$
-* $\color{#2E7D32}\bullet$ FastAPI returns **`422 Unprocessable Entity`** with a structured JSON error pointing to the `"temperature"` field—and **`chat()` never executes**! Because `"hot"` cannot be converted into a `float`, Pydantic rejects the invalid request at the boundary before your business logic runs.
+* FastAPI returns **`422 Unprocessable Entity`** with a structured JSON error pointing to the `"temperature"` field—and **`chat()` never executes**! Because `"hot"` cannot be converted into a `float`, Pydantic rejects the invalid request at the boundary before your business logic runs.
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Event-Loop Blocking Trap}}$
-* $\color{#D32F2F}\bullet$ An **`async def`** handler runs on FastAPI's single main **event loop**. Because synchronous `requests.post(...)` has no `await`, it **refuses to yield control** while waiting for the network reply—locking the entire event loop so **every other incoming request stalls** behind it!
-* $\color{#2E7D32}\bullet$ **Fix:** Either switch to an async HTTP call (`await httpx_client.post(...)`), or change the handler to plain **`def embed_text(...)`** so FastAPI runs it in a background threadpool.
+* An **`async def`** handler runs on FastAPI's single main **event loop**. Because synchronous `requests.post(...)` has no `await`, it **refuses to yield control** while waiting for the network reply—locking the entire event loop so **every other incoming request stalls** behind it!
+* **Fix:** Either switch to an async HTTP call (`await httpx_client.post(...)`), or change the handler to plain **`def embed_text(...)`** so FastAPI runs it in a background threadpool.
 
 ---
 

@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01` (`fastapi run`), `07` (`BaseSettings` env vars & `lifespan` graceful shutdown), `08` (tested code), and `Phase 0.1` Lesson 01 (`requirements.txt`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `10 Optional` (workers & scaling), `11 Milestone — Streaming AI Gateway` (ships with a non-root `Dockerfile`), and local multi-container stacks (`docker-compose` + Postgres/Redis) in `Phases 2–4`.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **Docker for AI services appears in ~70% of AI job postings.** Knowing layer caching, non-root security, graceful `SIGTERM` shutdown, and the **`memory = model × workers`** sizing law is mandatory for production deployments.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01` (`fastapi run`), `07` (`BaseSettings` env vars & `lifespan` graceful shutdown), `08` (tested code), and `Phase 0.1` Lesson 01 (`requirements.txt`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `10 Optional` (workers & scaling), `11 Milestone — Streaming AI Gateway` (ships with a non-root `Dockerfile`), and local multi-container stacks (`docker-compose` + Postgres/Redis) in `Phases 2–4`.
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **Docker for AI services appears in ~70% of AI job postings.** Knowing layer caching, non-root security, graceful `SIGTERM` shutdown, and the **`memory = model × workers`** sizing law is mandatory for production deployments.
 
 ---
 
@@ -78,9 +78,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`python:3.12-slim`**, copying `requirements.txt` before code (**layer caching**), **`.dockerignore`**, running as a **non-root user on port `8000`**, **exec-form `CMD`** (`SIGTERM` graceful shutdown), **`HEALTHCHECK`**, env-based `MODEL_NAME` config, and sizing **`memory = model × workers`**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Slim Images & Local Stacks):** **Multi-stage builds** (stripping compilers from final image) and **`docker-compose`** (running API + Postgres/Redis locally).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Specialised):** `distroless` minimal images (no shell inside) and avoiding `alpine` for Python AI wheels.
+> * **Daily Core (90% of Real AI Work):** Using **`python:3.12-slim`**, copying `requirements.txt` before code (**layer caching**), **`.dockerignore`**, running as a **non-root user on port `8000`**, **exec-form `CMD`** (`SIGTERM` graceful shutdown), **`HEALTHCHECK`**, env-based `MODEL_NAME` config, and sizing **`memory = model × workers`**.
+> * **Occasional (Slim Images & Local Stacks):** **Multi-stage builds** (stripping compilers from final image) and **`docker-compose`** (running API + Postgres/Redis locally).
+> * **Reference Only (Specialised):** `distroless` minimal images (no shell inside) and avoiding `alpine` for Python AI wheels.
 
 ---
 
@@ -212,14 +212,14 @@ Every `--workers N` process loads its **own separate copy** of any local model (
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Gateway Deployment (`1.1.11 Milestone`):** Your Streaming AI Gateway ships with this exact non-root, layer-cached, `HEALTHCHECK`-enabled `Dockerfile` listening on port `8000`.
-* $\color{#00897B}\bullet$ **Zero Hardcoded Models:** Injecting `MODEL_NAME` via runtime `-e` / `--env-file` lets you roll out a new model version in seconds without rebuilding a single Docker image.
+* **Gateway Deployment (`1.1.11 Milestone`):** Your Streaming AI Gateway ships with this exact non-root, layer-cached, `HEALTHCHECK`-enabled `Dockerfile` listening on port `8000`.
+* **Zero Hardcoded Models:** Injecting `MODEL_NAME` via runtime `-e` / `--env-file` lets you roll out a new model version in seconds without rebuilding a single Docker image.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Single-box worker math `(2 × cores) + 1`, connection pools, `slowapi`, gRPC & WebSockets** → next lesson (`10 Optional — Production Extras`)
-> * $\color{#0288D1}\bullet$ **Multi-container `docker-compose` with `pgvector` and `Qdrant`** → `Phase 2` (`Module 2.2`)
-> * $\color{#0288D1}\bullet$ **Hardened ephemeral Docker code-execution sandboxes (`--network none --cap-drop ALL`)** → `Phase 3` (`Module 3.5`)
+> * **Single-box worker math `(2 × cores) + 1`, connection pools, `slowapi`, gRPC & WebSockets** → next lesson (`10 Optional — Production Extras`)
+> * **Multi-container `docker-compose` with `pgvector` and `Qdrant`** → `Phase 2` (`Module 2.2`)
+> * **Hardened ephemeral Docker code-execution sandboxes (`--network none --cap-drop ALL`)** → `Phase 3` (`Module 3.5`)
 
 ---
 
@@ -271,7 +271,7 @@ docker build -t my-ai-service .
 docker run -p 8000:8000 --env-file .env my-ai-service
 ```
 
-* $\color{#2E7D32}\bullet$ **5 Docker Golden Rules:** `requirements.txt` before code · `.dockerignore` (`.venv`, `.env`) · non-root on port `8000` · exec-form `CMD` (`SIGTERM`) · `memory = model × workers`.
+* **5 Docker Golden Rules:** `requirements.txt` before code · `.dockerignore` (`.venv`, `.env`) · non-root on port `8000` · exec-form `CMD` (`SIGTERM`) · `memory = model × workers`.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -292,12 +292,12 @@ docker run -p 8000:8000 --env-file .env my-ai-service
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing the 4-Worker OOMKilled Crash}}$
-* $\color{#D32F2F}\bullet$ **It crashes with `OOMKilled`!** Each of the 4 worker processes loads its **own** 1 GB copy of the model (`4 × 1 GB = ~4 GB+`), blowing past the 3 GB container cap.
-* $\color{#2E7D32}\bullet$ **Two fixes:** (1) On a single box, drop to `--workers 1` or `2` so `model × workers` fits with headroom; or (2) on a cloud cluster, run **1 process per container** and scale horizontally by adding **more containers**!
+* **It crashes with `OOMKilled`!** Each of the 4 worker processes loads its **own** 1 GB copy of the model (`4 × 1 GB = ~4 GB+`), blowing past the 3 GB container cap.
+* **Two fixes:** (1) On a single box, drop to `--workers 1` or `2` so `model × workers` fits with headroom; or (2) on a cloud cluster, run **1 process per container** and scale horizontally by adding **more containers**!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Non-Root Port 8000 and Exec-Form CMD}}$
-* $\color{#0288D1}\bullet$ **Port `8000`:** Linux restricts ports `< 1024` (like `80`) to `root`—non-root `appuser` gets `PermissionError` on port `80`, so bind `8000` (unprivileged).
-* $\color{#2E7D32}\bullet$ **Exec-form `CMD [...]`:** Makes FastAPI **PID 1** so Docker's **`SIGTERM`** reaches FastAPI directly and triggers clean **`lifespan` shutdown** instead of being swallowed by a wrapper shell until `SIGKILL`!
+* **Port `8000`:** Linux restricts ports `< 1024` (like `80`) to `root`—non-root `appuser` gets `PermissionError` on port `80`, so bind `8000` (unprivileged).
+* **Exec-form `CMD [...]`:** Makes FastAPI **PID 1** so Docker's **`SIGTERM`** reaches FastAPI directly and triggers clean **`lifespan` shutdown** instead of being swallowed by a wrapper shell until `SIGKILL`!
 
 ---
 

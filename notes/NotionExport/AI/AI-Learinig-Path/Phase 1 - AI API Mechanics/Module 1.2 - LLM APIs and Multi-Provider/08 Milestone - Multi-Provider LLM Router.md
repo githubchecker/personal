@@ -47,8 +47,8 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Every Piece Has One Job}}$
-> * $\color{#00C853}\blacktriangleright$ **Core Backbone (`Stage A` & `Stage B`):** Task-to-alias routing, explicit cross-provider fallback chains, async `await router.acompletion()`, and `completion_cost()` tracking.
-> * $\color{#FFB300}\blacktriangleright$ **Production Polish:** Hard daily dollar cap (`max_daily_usd`), zero vendor names at the call site, and automated failover tests.
+> * **Core Backbone (`Stage A` & `Stage B`):** Task-to-alias routing, explicit cross-provider fallback chains, async `await router.acompletion()`, and `completion_cost()` tracking.
+> * **Production Polish:** Hard daily dollar cap (`max_daily_usd`), zero vendor names at the call site, and automated failover tests.
 
 | $\color{#4A148C}\textsf{\textbf{Lesson}}$ | $\color{#0D47A1}\textsf{\textbf{Component in Router}}$ | $\color{#BF360C}\textsf{\textbf{Failure Prevented}}$ |
 | :---: | :--- | :--- |
@@ -243,8 +243,8 @@ Why do we route **by `task_type` to tier aliases** (`"cheap-local"`, `"reasoning
 
 <br/>
 
-* $\color{#2E7D32}\bullet$ **Provider-agnostic call sites:** Application code only declares *what kind of work* it needs (`"classification"` vs. `"reasoning"`). You can upgrade models, swap Azure/OpenAI/Claude, or adjust cost tiers in **one central `Router` config** without touching 20 endpoints.
-* $\color{#0288D1}\bullet$ **Cost + Resilience together:** Easy tasks run on free local Ollama or cheap mini models (cutting bills 60–80%), while explicit `fallbacks` (`reasoning-primary → reasoning-backup → cheap-cloud`) keep your gateway alive automatically during any single provider's `429`/outage!
+* **Provider-agnostic call sites:** Application code only declares *what kind of work* it needs (`"classification"` vs. `"reasoning"`). You can upgrade models, swap Azure/OpenAI/Claude, or adjust cost tiers in **one central `Router` config** without touching 20 endpoints.
+* **Cost + Resilience together:** Easy tasks run on free local Ollama or cheap mini models (cutting bills 60–80%), while explicit `fallbacks` (`reasoning-primary → reasoning-backup → cheap-cloud`) keep your gateway alive automatically during any single provider's `429`/outage!
 
 </details>
 

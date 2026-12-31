@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01 FastAPI Basics` (automatic `422` validation), `02 Dependency Injection` (shared LLM client), and `Phase 0.1` Lesson 10 (Python exceptions & `tenacity` retries from `0.1` Milestone).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `04 Streaming with SSE` (handling mid-stream failures after `200 OK` headers are sent), `Module 1.2` (catching OpenAI/Anthropic `RateLimitError` & LiteLLM failovers), and `Phase 4.4` (`pybreaker` circuit breakers).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** "How do you make an AI endpoint resilient when OpenAI or Anthropic has a bad minute?" is one of the most reliable Lead/Architect interview questions. Clean error contracts + bounded timeouts + smart retries are what separate a fragile demo from a production gateway.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01 FastAPI Basics` (automatic `422` validation), `02 Dependency Injection` (shared LLM client), and `Phase 0.1` Lesson 10 (Python exceptions & `tenacity` retries from `0.1` Milestone).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `04 Streaming with SSE` (handling mid-stream failures after `200 OK` headers are sent), `Module 1.2` (catching OpenAI/Anthropic `RateLimitError` & LiteLLM failovers), and `Phase 4.4` (`pybreaker` circuit breakers).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** "How do you make an AI endpoint resilient when OpenAI or Anthropic has a bad minute?" is one of the most reliable Lead/Architect interview questions. Clean error contracts + bounded timeouts + smart retries are what separate a fragile demo from a production gateway.
 
 ---
 
@@ -88,9 +88,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Raising **`HTTPException`** for expected `4xx` errors, mapping custom domain errors (`ProviderError` → `503`) via **`@app.exception_handler`**, setting explicit **timeouts**, retrying transient `429`/`5xx`/timeouts with **`tenacity` exponential backoff + jitter**, and catching unexpected bugs cleanly without leaking tracebacks.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Architecture Decisions):** Picking the right **fallback strategy** (clean `503` vs. backup model vs. cache vs. queue) and checking **idempotency** before enabling retries on write operations.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Deferred Deeper):** Dedicated **circuit breakers (`pybreaker`)** and **multi-provider router failovers** (built hands-on in `Module 1.2` Lesson 04 & `Phase 4.4`).
+> * **Daily Core (90% of Real AI Work):** Raising **`HTTPException`** for expected `4xx` errors, mapping custom domain errors (`ProviderError` → `503`) via **`@app.exception_handler`**, setting explicit **timeouts**, retrying transient `429`/`5xx`/timeouts with **`tenacity` exponential backoff + jitter**, and catching unexpected bugs cleanly without leaking tracebacks.
+> * **Occasional (Architecture Decisions):** Picking the right **fallback strategy** (clean `503` vs. backup model vs. cache vs. queue) and checking **idempotency** before enabling retries on write operations.
+> * **Reference Only (Deferred Deeper):** Dedicated **circuit breakers (`pybreaker`)** and **multi-provider router failovers** (built hands-on in `Module 1.2` Lesson 04 & `Phase 4.4`).
 
 ---
 
@@ -272,14 +272,14 @@ async def call_llm_resilient(prompt: str) -> str:
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Idempotency Check Before Retrying:** Reading an LLM reply (`POST /chat`) is safe to retry. Triggering an AI agent tool that **charges a card or sends an email** (`Phase 3`) is **NOT** idempotent—never blindly wrap non-idempotent actions in `@retry`!
-* $\color{#00897B}\bullet$ **Uniform Error Contracts:** Mapping `ProviderError` → `503` and `RateLimitError` → `429` centrally means your web UI can reliably show a *"Model busy—retrying..."* toast instead of crashing on unexpected HTML or Python tracebacks.
+* **Idempotency Check Before Retrying:** Reading an LLM reply (`POST /chat`) is safe to retry. Triggering an AI agent tool that **charges a card or sends an email** (`Phase 3`) is **NOT** idempotent—never blindly wrap non-idempotent actions in `@retry`!
+* **Uniform Error Contracts:** Mapping `ProviderError` → `503` and `RateLimitError` → `429` centrally means your web UI can reliably show a *"Model busy—retrying..."* toast instead of crashing on unexpected HTML or Python tracebacks.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Handling errors *mid-stream* after `200 OK` SSE headers have already been sent** → next lesson (`04 Streaming with SSE`)
-> * $\color{#0288D1}\bullet$ **Automatic multi-provider failover chains (`Azure → OpenAI → Anthropic`) with LiteLLM** → `Module 1.2` (`04 LiteLLM Multi-Provider Router`)
-> * $\color{#0288D1}\bullet$ **Circuit breakers (`pybreaker` opening after `N` consecutive failures) & Redis semantic caching** → `Phase 4` (`Module 4.4`)
+> * **Handling errors *mid-stream* after `200 OK` SSE headers have already been sent** → next lesson (`04 Streaming with SSE`)
+> * **Automatic multi-provider failover chains (`Azure → OpenAI → Anthropic`) with LiteLLM** → `Module 1.2` (`04 LiteLLM Multi-Provider Router`)
+> * **Circuit breakers (`pybreaker` opening after `N` consecutive failures) & Redis semantic caching** → `Phase 4` (`Module 4.4`)
 
 ---
 
@@ -338,8 +338,8 @@ async def call_llm(prompt: str):
     return await asyncio.wait_for(call_provider(prompt), timeout=20.0)
 ```
 
-* $\color{#2E7D32}\bullet$ **Retry Rule:** Retry **transient** `429` / `5xx` / timeouts; **NEVER** retry `400` / `401` / `403` / `404` / `422` or non-idempotent writes.
-* $\color{#2E7D32}\bullet$ **Security Rule:** Log tracebacks server-side; return generic `500` messages externally.
+* **Retry Rule:** Retry **transient** `429` / `5xx` / timeouts; **NEVER** retry `400` / `401` / `403` / `404` / `422` or non-idempotent writes.
+* **Security Rule:** Log tracebacks server-side; return generic `500` messages externally.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -360,12 +360,12 @@ async def call_llm(prompt: str):
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Retrying 429 vs. Never Retrying 422}}$
-* $\color{#2E7D32}\bullet$ **Retry the `429`:** It is a **transient** provider overload—wait with **exponential backoff + jitter**, try up to 3 times, then fall back (backup model or clean `503`).
-* $\color{#D32F2F}\bullet$ **NEVER retry the `422`:** That is a **caller error** (invalid request body). Resending the exact same broken payload fails identically every time and wastes resources.
+* **Retry the `429`:** It is a **transient** provider overload—wait with **exponential backoff + jitter**, try up to 3 times, then fall back (backup model or clean `503`).
+* **NEVER retry the `422`:** That is a **caller error** (invalid request body). Resending the exact same broken payload fails identically every time and wastes resources.
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Stopping the Silent 9-Call Retry Storm}}$
-* $\color{#D32F2F}\bullet$ **9 total network calls (`3 × 3`)!** Each of `tenacity`'s 3 outer attempts triggers the OpenAI SDK's 3 inner attempts (`1 initial + 2 retries`).
-* $\color{#2E7D32}\bullet$ **1-argument fix:** Give retries **one single owner** by setting **`client = AsyncOpenAI(max_retries=0)`** whenever `tenacity` (or a LiteLLM Router) controls the retry policy!
+* **9 total network calls (`3 × 3`)!** Each of `tenacity`'s 3 outer attempts triggers the OpenAI SDK's 3 inner attempts (`1 initial + 2 retries`).
+* **1-argument fix:** Give retries **one single owner** by setting **`client = AsyncOpenAI(max_retries=0)`** whenever `tenacity` (or a LiteLLM Router) controls the retry policy!
 
 ---
 

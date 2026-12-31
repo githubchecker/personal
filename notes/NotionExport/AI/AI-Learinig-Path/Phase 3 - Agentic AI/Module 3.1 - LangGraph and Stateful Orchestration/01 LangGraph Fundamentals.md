@@ -17,9 +17,9 @@
 
 **The problem first:** In Phase 1 and Phase 2, every AI workflow you built ran in a **straight line**. A prompt went in, maybe RAG fetched some document chunks, the model replied once, and the program ended. Real software tasks do not stay straight for long. An enterprise support assistant has to read a ticket, classify urgency, branch down *different* workflows for billing versus security bugs, loop back if data is missing, and remember what earlier steps found. If you try to build that using raw Python `while` loops and nested `if/else` blocks, you end up with spaghetti code that cannot pause, cannot recover from crashes, and cannot show users live step-by-step progress. **LangGraph** solves this by letting you build your AI workflow as an explicit **graph** (boxes and arrows) sharing one structured **state** object.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Python dictionaries and type hints (`TypedDict`, `Annotated`, `Literal`), async Python (`async def`, `await`), and LLM chat calls (`SystemMessage`, `HumanMessage`, `AIMessage`) from Phases 0 and 1.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Every topic in Phase 3 — cyclical tool-calling agents (`Lesson 02`), crash-proof database memory (`Lesson 03`), multi-agent teams (`Lesson 04`), and human approval gates (`Module 3.5`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** LangGraph appears in **~75% of agentic AI job descriptions** because enterprise teams refuse to ship opaque black-box loops. Building explicit graphs gives you guaranteed routing paths, step-level auditing, live UI streaming, and clean crash recovery.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Python dictionaries and type hints (`TypedDict`, `Annotated`, `Literal`), async Python (`async def`, `await`), and LLM chat calls (`SystemMessage`, `HumanMessage`, `AIMessage`) from Phases 0 and 1.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Every topic in Phase 3 — cyclical tool-calling agents (`Lesson 02`), crash-proof database memory (`Lesson 03`), multi-agent teams (`Lesson 04`), and human approval gates (`Module 3.5`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** LangGraph appears in **~75% of agentic AI job descriptions** because enterprise teams refuse to ship opaque black-box loops. Building explicit graphs gives you guaranteed routing paths, step-level auditing, live UI streaming, and clean crash recovery.
 
 ---
 
@@ -47,9 +47,9 @@ Every term below is collected in the root [AI Terms — Plain-English Glossary](
 > [!TIP]
 > ### $\color{#1B5E20}{\textsf{Quick Python Syntax Refresher (30 Seconds)}}$
 > Before writing your first graph, keep three Python building blocks clear:
-> * $\color{#2E7D32}\bullet$ **`TypedDict`:** Looks like a class, acts like a plain dictionary at runtime (`state["ticket"]`), while telling LangGraph which fields exist.
-> * $\color{#2E7D32}\bullet$ **`Annotated[list, my_rule]`:** Attaches metadata to a type hint. Python ignores `my_rule`, while LangGraph reads it as the **reducer** (merge instruction) for that field.
-> * $\color{#2E7D32}\bullet$ **Dictionaries and Lists are Mutable:** Changing `state["items"].append("x")` edits memory directly *behind LangGraph's back*. Instead, always **return a new small dictionary** like `{"items": ["x"]}` so LangGraph merges it safely.
+> * **`TypedDict`:** Looks like a class, acts like a plain dictionary at runtime (`state["ticket"]`), while telling LangGraph which fields exist.
+> * **`Annotated[list, my_rule]`:** Attaches metadata to a type hint. Python ignores `my_rule`, while LangGraph reads it as the **reducer** (merge instruction) for that field.
+> * **Dictionaries and Lists are Mutable:** Changing `state["items"].append("x")` edits memory directly *behind LangGraph's back*. Instead, always **return a new small dictionary** like `{"items": ["x"]}` so LangGraph merges it safely.
 
 ---
 
@@ -208,9 +208,9 @@ Now that you have *felt* `State`, `Node`, `add_edge`, `add_conditional_edges`, a
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Which Reducers You Use in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (Daily AI Use — 90% of Fields):** **Overwrite (default)** for snapshot fields (`status`, `priority`, `final_answer`) and **`add_messages`** (or `MessagesState`) for conversation history.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Pipelines):** **`operator.add`** for combining search results or logs from multiple parallel nodes.
-> * $\color{#757575}\blacktriangleright$ **Reference / Custom:** **Custom reducer function** `(old, new) -> merged` when you need list caps (sliding window) or deduplication.
+> * **Core (Daily AI Use — 90% of Fields):** **Overwrite (default)** for snapshot fields (`status`, `priority`, `final_answer`) and **`add_messages`** (or `MessagesState`) for conversation history.
+> * **Occasional (Specialized Pipelines):** **`operator.add`** for combining search results or logs from multiple parallel nodes.
+> * **Reference / Custom:** **Custom reducer function** `(old, new) -> merged` when you need list caps (sliding window) or deduplication.
 
 #### (a) `🟢 Core` Overwrite Reducer (The Default — No `Annotated`)
 * **What and why:** Replaces the old field value with whatever the node returns.
@@ -524,11 +524,11 @@ if __name__ == "__main__":
 ```
 
 #### Line-by-Line Walkthrough (What Each Part Does and Why)
-* $\color{#D84315}\blacktriangleright$ **`get_llm()` (Stage A vs. Stage B):** Runs `FakeListChatModel` offline at `$0.00` by default when no `OPENAI_API_KEY` is set, and swaps seamlessly to `init_chat_model(os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), temperature=0)` when your `.env` key is configured.
-* $\color{#D84315}\blacktriangleright$ **`TicketState` (Step 1):** Declares every field on the shared clipboard. Notice how `messages` uses `add_messages` and `audit_trail` uses `operator.add`, while `priority` and `final_draft` have no `Annotated` wrapper (meaning new writes overwrite old values).
-* $\color{#D84315}\blacktriangleright$ **`classify_ticket` (Step 2):** Notice the return dictionary! It does **not** return `ticket_text` or `final_draft`. In LangGraph, **nodes return partial updates (deltas)**, and the engine merges them for you.
-* $\color{#D84315}\blacktriangleright$ **`route_by_priority` (Step 3):** A router function **never writes to state**; it only reads `state` and returns the string name of the destination node (or `END`). Using `Literal[...]` lets LangGraph validate destinations and draw arrows accurately in `draw_mermaid()`.
-* $\color{#D84315}\blacktriangleright$ **`builder.compile()` (Step 4):** Locks the graph topology and verifies there are no dangling nodes before returning an executable `CompiledStateGraph`.
+* **`get_llm()` (Stage A vs. Stage B):** Runs `FakeListChatModel` offline at `$0.00` by default when no `OPENAI_API_KEY` is set, and swaps seamlessly to `init_chat_model(os.getenv("CHAT_MODEL", "openai:gpt-6-luna"), temperature=0)` when your `.env` key is configured.
+* **`TicketState` (Step 1):** Declares every field on the shared clipboard. Notice how `messages` uses `add_messages` and `audit_trail` uses `operator.add`, while `priority` and `final_draft` have no `Annotated` wrapper (meaning new writes overwrite old values).
+* **`classify_ticket` (Step 2):** Notice the return dictionary! It does **not** return `ticket_text` or `final_draft`. In LangGraph, **nodes return partial updates (deltas)**, and the engine merges them for you.
+* **`route_by_priority` (Step 3):** A router function **never writes to state**; it only reads `state` and returns the string name of the destination node (or `END`). Using `Literal[...]` lets LangGraph validate destinations and draw arrows accurately in `draw_mermaid()`.
+* **`builder.compile()` (Step 4):** Locks the graph topology and verifies there are no dangling nodes before returning an executable `CompiledStateGraph`.
 
 ---
 
@@ -573,11 +573,11 @@ Every production RAG assistant, SQL analyst, and automated operations pipeline y
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped to Later Lessons)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Agent Loops, Tools and `create_agent`:** Deferred to **Lesson 02** (`02 Cyclical Agent Patterns.md`), where a conditional edge loops backward from a tool node to an LLM node.
-> * $\color{#0288D1}\blacktriangleright$ **Memory Across Turns (`builder.compile(checkpointer=...)`):** Passing a `checkpointer` into `.compile()` for multi-turn memory and durability modes is taught in **Lesson 03** (`03 Memory and Persistence.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Multi-Agent Routing (`Command` and `Send`):** Dynamic handoffs and parallel map-reduce fan-out are covered in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Subgraphs and Granular `astream_events` (`on_chain_start` / `on_chain_end`):** Composing nested graphs and rich UI progress streams belong in **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Production Observability and Tracing:** Full trace dashboards with LangSmith belong in **Phase 4 (Module 4.2)**.
+> * **Agent Loops, Tools and `create_agent`:** Deferred to **Lesson 02** (`02 Cyclical Agent Patterns.md`), where a conditional edge loops backward from a tool node to an LLM node.
+> * **Memory Across Turns (`builder.compile(checkpointer=...)`):** Passing a `checkpointer` into `.compile()` for multi-turn memory and durability modes is taught in **Lesson 03** (`03 Memory and Persistence.md`).
+> * **Multi-Agent Routing (`Command` and `Send`):** Dynamic handoffs and parallel map-reduce fan-out are covered in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`).
+> * **Subgraphs and Granular `astream_events` (`on_chain_start` / `on_chain_end`):** Composing nested graphs and rich UI progress streams belong in **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
+> * **Production Observability and Tracing:** Full trace dashboards with LangSmith belong in **Phase 4 (Module 4.2)**.
 
 ---
 
@@ -662,10 +662,10 @@ final = graph.invoke({"messages": [], "logs": [], "decision": ""})
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **5-Step Recipe:** State (`TypedDict` + reducers) $\rightarrow$ Nodes (partial deltas) $\rightarrow$ Edges (`add_edge` / `add_conditional_edges`) $\rightarrow$ `compile()` $\rightarrow$ `ainvoke` / `astream`.
-* $\color{#2E7D32}\bullet$ **Read-Only In, Partial Delta Out:** Never mutate `state` in place and never return `{**state}`.
-* $\color{#2E7D32}\bullet$ **Match Your Stream Mode:** Use `stream_mode="updates"` for step tracking and `stream_mode="messages"` for live token typing.
-* $\color{#2E7D32}\bullet$ **Parallel Writes Need Reducers:** Any field updated simultaneously by two branches requires `add_messages`, `operator.add`, or a custom reducer.
+* **5-Step Recipe:** State (`TypedDict` + reducers) $\rightarrow$ Nodes (partial deltas) $\rightarrow$ Edges (`add_edge` / `add_conditional_edges`) $\rightarrow$ `compile()` $\rightarrow$ `ainvoke` / `astream`.
+* **Read-Only In, Partial Delta Out:** Never mutate `state` in place and never return `{**state}`.
+* **Match Your Stream Mode:** Use `stream_mode="updates"` for step tracking and `stream_mode="messages"` for live token typing.
+* **Parallel Writes Need Reducers:** Any field updated simultaneously by two branches requires `add_messages`, `operator.add`, or a custom reducer.
 
 ---
 

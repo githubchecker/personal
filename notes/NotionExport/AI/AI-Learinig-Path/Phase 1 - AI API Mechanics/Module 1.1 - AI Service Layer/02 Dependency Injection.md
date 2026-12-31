@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01 FastAPI Basics` (handlers + Pydantic) and `Phase 0.1` Lesson 07/11/22 (functions, context managers, `BaseSettings`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `05 APIRouter`, `06 Auth & API Security` (`Depends(require_api_key)`), `07 Lifespan` (`Depends(..., scope="lifespan")`), and `08 Testing` (`app.dependency_overrides` to fake the LLM for free!).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **Dependency Injection (`Depends`) is FastAPI's signature superpower** and appears in nearly every production FastAPI codebase and interview. It separates *what* an endpoint needs from *how* those shared resources are built, cached, cleaned up, and mocked in tests.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01 FastAPI Basics` (handlers + Pydantic) and `Phase 0.1` Lesson 07/11/22 (functions, context managers, `BaseSettings`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `05 APIRouter`, `06 Auth & API Security` (`Depends(require_api_key)`), `07 Lifespan` (`Depends(..., scope="lifespan")`), and `08 Testing` (`app.dependency_overrides` to fake the LLM for free!).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **Dependency Injection (`Depends`) is FastAPI's signature superpower** and appears in nearly every production FastAPI codebase and interview. It separates *what* an endpoint needs from *how* those shared resources are built, cached, cleaned up, and mocked in tests.
 
 ---
 
@@ -83,9 +83,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Function dependencies (`Depends(get_llm)`), the modern **`Annotated`** alias pattern, **`yield` dependencies** (`try/finally` DB cleanup), decorator-level **`dependencies=[Depends(...)]`** for auth/rate limits, and **`app.dependency_overrides`** for free deterministic tests.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Clean Grouping & Singletons):** **Class dependencies** for reusable query filters (`Pagination`) and **`@lru_cache`** on static immutable settings.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Edge Cases):** Disabling per-request caching (`Depends(fn, use_cache=False)`) when a dependency must deliberately return a fresh value multiple times within one request.
+> * **Daily Core (90% of Real AI Work):** Function dependencies (`Depends(get_llm)`), the modern **`Annotated`** alias pattern, **`yield` dependencies** (`try/finally` DB cleanup), decorator-level **`dependencies=[Depends(...)]`** for auth/rate limits, and **`app.dependency_overrides`** for free deterministic tests.
+> * **Occasional (Clean Grouping & Singletons):** **Class dependencies** for reusable query filters (`Pagination`) and **`@lru_cache`** on static immutable settings.
+> * **Reference Only (Edge Cases):** Disabling per-request caching (`Depends(fn, use_cache=False)`) when a dependency must deliberately return a fresh value multiple times within one request.
 
 ---
 
@@ -302,18 +302,18 @@ app.dependency_overrides.clear()    # Always clear overrides when test ends!
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
 In production AI gateways (`Module 1.1 Milestone`), DI keeps every concern cleanly separated:
-* $\color{#0288D1}\bullet$ **`SettingsDep`** loads `.env` secrets once (`Lesson 07`).
-* $\color{#00897B}\bullet$ **`LLMClientDep`** injects a shared provider/router client (`Module 1.2`).
-* $\color{#512DA8}\bullet$ **`dependencies=[Depends(require_api_key)]`** gates protected routes (`Lesson 06`) while keeping `/health` public.
-* $\color{#E65100}\bullet$ **`app.dependency_overrides`** lets CI/CD run full endpoint tests in milliseconds with **$0.00 API cost** (`Lesson 08`).
+* **`SettingsDep`** loads `.env` secrets once (`Lesson 07`).
+* **`LLMClientDep`** injects a shared provider/router client (`Module 1.2`).
+* **`dependencies=[Depends(require_api_key)]`** gates protected routes (`Lesson 06`) while keeping `/health` public.
+* **`app.dependency_overrides`** lets CI/CD run full endpoint tests in milliseconds with **$0.00 API cost** (`Lesson 08`).
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Handling timeouts, retries & failing upstream providers cleanly** → next lesson (`03 Error Handling and Resilience`)
-> * $\color{#0288D1}\bullet$ **Organizing feature routers with `APIRouter`** → `05 Structure — APIRouter, Middleware, CORS`
-> * $\color{#0288D1}\bullet$ **Building real API-key and JWT auth dependencies** → `06 Authentication and API Security`
-> * $\color{#0288D1}\bullet$ **Environment-backed `BaseSettings` & startup-scoped `lifespan` / `Depends(..., scope="lifespan")` resources** → `07 Config, Lifespan and Background Tasks`
-> * $\color{#0288D1}\bullet$ **Writing full `pytest` fixtures with `dependency_overrides`** → `08 Testing with Pytest and TestClient`
+> * **Handling timeouts, retries & failing upstream providers cleanly** → next lesson (`03 Error Handling and Resilience`)
+> * **Organizing feature routers with `APIRouter`** → `05 Structure — APIRouter, Middleware, CORS`
+> * **Building real API-key and JWT auth dependencies** → `06 Authentication and API Security`
+> * **Environment-backed `BaseSettings` & startup-scoped `lifespan` / `Depends(..., scope="lifespan")` resources** → `07 Config, Lifespan and Background Tasks`
+> * **Writing full `pytest` fixtures with `dependency_overrides`** → `08 Testing with Pytest and TestClient`
 
 ---
 
@@ -372,8 +372,8 @@ async def chat(settings: SettingsDep, db=Depends(get_db)): ...
 app.dependency_overrides[get_settings] = lambda: {"model": "fake-test"}
 ```
 
-* $\color{#2E7D32}\bullet$ **Pass the callable (`Depends(fn)`), never `Depends(fn())`!**
-* $\color{#2E7D32}\bullet$ **Sub-dependencies** run **once per request** by default; `@lru_cache` is strictly for static immutable settings.
+* **Pass the callable (`Depends(fn)`), never `Depends(fn())`!**
+* **Sub-dependencies** run **once per request** by default; `@lru_cache` is strictly for static immutable settings.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -401,13 +401,13 @@ app.dependency_overrides[get_settings] = lambda: {"model": "fake-test"}
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Why DI Beats Both Inline Setup and Globals}}$
-* $\color{#0288D1}\bullet$ **Centralized setup:** Configure model defaults and credentials once in one dependency instead of duplicating setup in 10 routes.
-* $\color{#2E7D32}\bullet$ **Easy testing (`dependency_overrides`):** You can swap the real paid LLM client for a fast, free fake in tests without editing endpoint code or importing live network keys!
-* $\color{#512DA8}\bullet$ **Clean lifecycle & sub-dependencies:** Dependencies compose cleanly (`get_llm` → `get_settings`) and cache automatically within each request.
+* **Centralized setup:** Configure model defaults and credentials once in one dependency instead of duplicating setup in 10 routes.
+* **Easy testing (`dependency_overrides`):** You can swap the real paid LLM client for a fast, free fake in tests without editing endpoint code or importing live network keys!
+* **Clean lifecycle & sub-dependencies:** Dependencies compose cleanly (`get_llm` → `get_settings`) and cache automatically within each request.
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Fixing the Missing try/finally Resource Leak}}$
-* $\color{#D32F2F}\bullet$ **What breaks:** If an unhandled error raises inside the endpoint, FastAPI re-raises the exception at `yield db`—skipping `db.close()` completely and **leaking open connections** until your database rejects new users!
-* $\color{#2E7D32}\bullet$ **Fix:** Wrap `yield db` in **`try / finally`**:
+* **What breaks:** If an unhandled error raises inside the endpoint, FastAPI re-raises the exception at `yield db`—skipping `db.close()` completely and **leaking open connections** until your database rejects new users!
+* **Fix:** Wrap `yield db` in **`try / finally`**:
   ```python
   def get_db():
       db = open_connection()

@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lessons 01 and 02**, you explored **LangGraph** and **CrewAI** — pure-Python open-source frameworks. Now picture walking into a global bank, insurance firm, or healthcare giant whose entire backend runs on **Azure**, whose permissions run through **Microsoft Entra ID** *(Azure Active Directory)*, whose monitoring flows into **Azure Monitor via OpenTelemetry**, and whose engineering staff writes both **Python** and **C#**. Telling that enterprise to discard its corporate security plumbing and maintain custom open-source auth bridges from scratch is a hard sell. **Semantic Kernel (SK)** solved the plugin-and-telemetry foundation, **AutoGen** pioneered multi-agent conversations, and in **April 2026**, Microsoft unified both into **Microsoft Agent Framework (MAF 1.0 GA)** *(now at `1.28+`)* — giving Azure enterprises one production framework across Python and C#. *(Note: standalone AutoGen is now archived!)*
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Framework trade-offs (`Lesson 01`) and sequential/supervisor multi-agent concepts (`Module 3.1.04` and `Lesson 02`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Designing compliant Azure enterprise architectures, migrating legacy AutoGen/SK estates cleanly, and preparing for **Phase 5 (Azure AI-102 & AI Foundry)**.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Appearing in **~48% of Lead/Architect JDs** (and surging inside Azure enterprise shops), knowing **both** Semantic Kernel's `Kernel` / `KernelPlugin` core **and** Microsoft Agent Framework's `Agent` / `Orchestrations` unification gives you an unfair edge whenever a client lives on Azure.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Framework trade-offs (`Lesson 01`) and sequential/supervisor multi-agent concepts (`Module 3.1.04` and `Lesson 02`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Designing compliant Azure enterprise architectures, migrating legacy AutoGen/SK estates cleanly, and preparing for **Phase 5 (Azure AI-102 & AI Foundry)**.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Appearing in **~48% of Lead/Architect JDs** (and surging inside Azure enterprise shops), knowing **both** Semantic Kernel's `Kernel` / `KernelPlugin` core **and** Microsoft Agent Framework's `Agent` / `Orchestrations` unification gives you an unfair edge whenever a client lives on Azure.
 
 ---
 
@@ -239,9 +239,9 @@ if __name__ == "__main__":
 ```
 
 #### Built-In Enterprise Features You Get Out of the Box
-* $\color{#D84315}\blacktriangleright$ **OpenTelemetry + Azure Monitor:** Install `"azure-monitor-opentelemetry>=1.8.10,<2"` and call `configure_azure_monitor()` — both local Python agent spans and remote Foundry spans automatically correlate end-to-end with zero manual instrumentation!
-* $\color{#D84315}\blacktriangleright$ **5 Multi-Agent Orchestration Builders:** `SequentialBuilder`, `ConcurrentBuilder`, `HandoffBuilder` (peer routing), `GroupChatBuilder`, and `MagenticBuilder` (hierarchical manager-led planning).
-* $\color{#D84315}\blacktriangleright$ **Agent Harness & Durable Extension:** `create_harness_agent(...)` provides built-in planning and automatic context compaction (`max_context_window_tokens`), while MAF's **Durable Extension** *(GA Dec 2026)* + `FileCheckpointStorage` provide crash-proof resumable workflows (`workflow.run(checkpoint_id=..., responses=[...])`).
+* **OpenTelemetry + Azure Monitor:** Install `"azure-monitor-opentelemetry>=1.8.10,<2"` and call `configure_azure_monitor()` — both local Python agent spans and remote Foundry spans automatically correlate end-to-end with zero manual instrumentation!
+* **5 Multi-Agent Orchestration Builders:** `SequentialBuilder`, `ConcurrentBuilder`, `HandoffBuilder` (peer routing), `GroupChatBuilder`, and `MagenticBuilder` (hierarchical manager-led planning).
+* **Agent Harness & Durable Extension:** `create_harness_agent(...)` provides built-in planning and automatic context compaction (`max_context_window_tokens`), while MAF's **Durable Extension** *(GA Dec 2026)* + `FileCheckpointStorage` provide crash-proof resumable workflows (`workflow.run(checkpoint_id=..., responses=[...])`).
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Under the Hood: SK Plugins vs. MAF Orchestrations}}$
@@ -262,10 +262,10 @@ Your exact decision guide for when to recommend **Microsoft Agent Framework / Se
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Building Real Microsoft Graph (Calendar/Email) Tools:** Built hands-on in **Module 3.3 Lesson 03**.
-> * $\color{#0288D1}\blacktriangleright$ **Exposing SharePoint and Azure Blob Storage via MCP Servers:** Built in **Module 3.4 Lesson 03**.
-> * $\color{#0288D1}\blacktriangleright$ **Vendor-Neutral OpenTelemetry GenAI Semantic Conventions (`gen_ai.*`):** Covered in **Phase 4 (Module 4.2 Lesson 02)**.
-> * $\color{#0288D1}\blacktriangleright$ **Deep Azure AI Foundry Managed Endpoints, Content Safety and AI-102 Certification:** Covered in **Phase 5**.
+> * **Building Real Microsoft Graph (Calendar/Email) Tools:** Built hands-on in **Module 3.3 Lesson 03**.
+> * **Exposing SharePoint and Azure Blob Storage via MCP Servers:** Built in **Module 3.4 Lesson 03**.
+> * **Vendor-Neutral OpenTelemetry GenAI Semantic Conventions (`gen_ai.*`):** Covered in **Phase 4 (Module 4.2 Lesson 02)**.
+> * **Deep Azure AI Foundry Managed Endpoints, Content Safety and AI-102 Certification:** Covered in **Phase 5**.
 
 ---
 
@@ -336,10 +336,10 @@ wf = SequentialBuilder(participants=[a1]).build()
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Unification:** **AutoGen + Semantic Kernel $\rightarrow$ Microsoft Agent Framework (`agent-framework` / `Microsoft.Agents.AI`)**; never recommend retired AutoGen for new builds.
-* $\color{#2E7D32}\bullet$ **SK Core:** `Kernel` + `KernelPlugin` + `@kernel_function` + `AzureChatCompletion` + `FunctionChoiceBehavior.Auto()` (replaced old template Planners).
-* $\color{#2E7D32}\bullet$ **Why Enterprises Pick It:** Native Entra ID (`DefaultAzureCredential`), out-of-the-box OpenTelemetry (`azure-monitor-opentelemetry`), and Python/C# parity.
-* $\color{#2E7D32}\bullet$ **Hygiene:** Pin verified `agent-framework-core` sub-packages; avoid unpinned `agent-framework` meta-package installs.
+* **Unification:** **AutoGen + Semantic Kernel $\rightarrow$ Microsoft Agent Framework (`agent-framework` / `Microsoft.Agents.AI`)**; never recommend retired AutoGen for new builds.
+* **SK Core:** `Kernel` + `KernelPlugin` + `@kernel_function` + `AzureChatCompletion` + `FunctionChoiceBehavior.Auto()` (replaced old template Planners).
+* **Why Enterprises Pick It:** Native Entra ID (`DefaultAzureCredential`), out-of-the-box OpenTelemetry (`azure-monitor-opentelemetry`), and Python/C# parity.
+* **Hygiene:** Pin verified `agent-framework-core` sub-packages; avoid unpinned `agent-framework` meta-package installs.
 
 ---
 

@@ -21,9 +21,9 @@
 
 **The problem first:** Across **Modules 3.1 through 3.5**, you built a complete Python-first AI engineering stack — LangGraph state machines, CrewAI/MAF teams, hardened tools, MCP servers, E2B sandboxes, and `interrupt()` approval gates. Now imagine an operations team asks: *"Every morning when a vendor uploads a PDF invoice into SharePoint, extract text with OCR, embed chunks into `pgvector`, post a Slack alert, and log a row in Airtable."* Could you write custom OAuth polling workers, SharePoint webhooks, Slack SDK wrappers, and retry queues from scratch in Python? Yes — and you would waste two weeks writing plumbing! **n8n** is a low-code, visual, **self-hostable workflow automation platform** with 400+ prebuilt SaaS connectors and AI/MCP nodes designed specifically for **event-driven business glue** — leaving your Python **FastAPI + LangGraph** stack free to focus on complex AI reasoning!
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** FastAPI async services & webhooks (`Phase 1.1`), Document Ingestion & `pgvector` (`Phase 2`), and MCP / HITL (`Modules 3.4`–`3.5`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Hybrid low-code + pro-code enterprise architectures, wrapping up **Phase 3** cleanly before hardening everything with **LLMOps (`Phase 4`)**.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Appearing in **~40% of JDs**, knowing **"n8n vs. LangGraph"** keeps you from spending 3 weeks coding SaaS connector glue in Python — *or* from making the opposite mistake of cramming complex multi-agent logic into fragile visual flowcharts!
+* **$\color{#01579B}{\textsf{Builds on:}}$** FastAPI async services & webhooks (`Phase 1.1`), Document Ingestion & `pgvector` (`Phase 2`), and MCP / HITL (`Modules 3.4`–`3.5`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Hybrid low-code + pro-code enterprise architectures, wrapping up **Phase 3** cleanly before hardening everything with **LLMOps (`Phase 4`)**.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Appearing in **~40% of JDs**, knowing **"n8n vs. LangGraph"** keeps you from spending 3 weeks coding SaaS connector glue in Python — *or* from making the opposite mistake of cramming complex multi-agent logic into fragile visual flowcharts!
 
 ---
 
@@ -96,12 +96,12 @@ flowchart LR
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Core n8n Building Blocks for AI Architectures}}$
 
-* $\color{#00C853}\blacktriangleright$ **Self-Hosting on Azure Container Apps (or Docker):** Run the official `n8nio/n8n` container backed by **PostgreSQL** (never default SQLite in production!), a fixed `N8N_ENCRYPTION_KEY` (so saved API keys survive restarts), and **Redis queue mode** (`EXECUTIONS_MODE=queue`) for concurrent workflows.
-* $\color{#00C853}\blacktriangleright$ **n8n AI Agent & Vector Nodes:** Wire a `Chat Model` (with primary + fallback model), `Window Buffer` / `Postgres Memory`, `pgvector` Vector Store nodes, and native **Guardrails** (`Block`, `Redact`, or `Send to human review`).
-* $\color{#FFB300}\blacktriangleright$ **Bidirectional MCP Support:**
+* **Self-Hosting on Azure Container Apps (or Docker):** Run the official `n8nio/n8n` container backed by **PostgreSQL** (never default SQLite in production!), a fixed `N8N_ENCRYPTION_KEY` (so saved API keys survive restarts), and **Redis queue mode** (`EXECUTIONS_MODE=queue`) for concurrent workflows.
+* **n8n AI Agent & Vector Nodes:** Wire a `Chat Model` (with primary + fallback model), `Window Buffer` / `Postgres Memory`, `pgvector` Vector Store nodes, and native **Guardrails** (`Block`, `Redact`, or `Send to human review`).
+* **Bidirectional MCP Support:**
   * **`MCP Client Tool` node:** Lets an n8n AI Agent directly call your Phase `3.4` Python `MCPServer` / Gateway!
   * **`MCP Server Trigger` node:** Exposes selected n8n workflows cleanly as MCP tools callable by LangGraph, CrewAI, or desktop assistants *(always authenticate server trigger endpoints!)*.
-* $\color{#00C853}\blacktriangleright$ **Two Classic Enterprise Event Pipelines:**
+* **Two Classic Enterprise Event Pipelines:**
   1. **Event-Driven Triage:** `Azure Event Grid` $\rightarrow$ n8n `Webhook Trigger` $\rightarrow$ FastAPI signed webhook $\rightarrow$ LangGraph Assistant $\rightarrow$ Slack / Teams reply.
   2. **Document RAG Ingestion:** `SharePoint Trigger` $\rightarrow$ OCR node (Azure AI Document Intelligence / Tesseract) $\rightarrow$ Text Splitter + Embedding node $\rightarrow$ **`pgvector`** insert (`Phase 2.2`).
 
@@ -188,9 +188,9 @@ In real production teams, non-AI business analysts and ops engineers often maint
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Entering Phase 4 Next!)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Automated Testing and CI Gates for AI Quality (`LLM-as-a-Judge`, `Ragas`, `DeepEval`):** Covered starting next in **Phase 4 Module 4.1**.
-> * $\color{#0288D1}\blacktriangleright$ **End-to-End Trace Debugging Across Webhooks and Agents (`LangSmith` & `OpenTelemetry`):** Covered in **Phase 4 Module 4.2**.
-> * $\color{#0288D1}\blacktriangleright$ **Production Prompt Injection Guardrails, Output DLP and Semantic Caching:** Covered in **Phase 4 Modules 4.3 and 4.4**.
+> * **Automated Testing and CI Gates for AI Quality (`LLM-as-a-Judge`, `Ragas`, `DeepEval`):** Covered starting next in **Phase 4 Module 4.1**.
+> * **End-to-End Trace Debugging Across Webhooks and Agents (`LangSmith` & `OpenTelemetry`):** Covered in **Phase 4 Module 4.2**.
+> * **Production Prompt Injection Guardrails, Output DLP and Semantic Caching:** Covered in **Phase 4 Modules 4.3 and 4.4**.
 
 ---
 
@@ -240,9 +240,9 @@ In real production teams, non-AI business analysts and ops engineers often maint
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
-* $\color{#2E7D32}\bullet$ **Rule of Thumb:** **n8n** = SaaS triggers, schedules, business glue, visual ingestion · **LangGraph (Python)** = complex stateful reasoning, unit-tested CI pipelines, custom control flow.
-* $\color{#2E7D32}\bullet$ **Bridge Pattern:** `n8n` $\xrightarrow{\text{HMAC + Timestamp + Idempotency Key}}$ `FastAPI (202 Accepted + BackgroundTasks)` $\rightarrow$ `LangGraph` (or bidirectional **MCP**).
-* $\color{#2E7D32}\bullet$ **Self-Hosting Checklist:** External **PostgreSQL** + fixed **`N8N_ENCRYPTION_KEY`** + Redis queue mode (never default SQLite in prod!).
+* **Rule of Thumb:** **n8n** = SaaS triggers, schedules, business glue, visual ingestion · **LangGraph (Python)** = complex stateful reasoning, unit-tested CI pipelines, custom control flow.
+* **Bridge Pattern:** `n8n` $\xrightarrow{\text{HMAC + Timestamp + Idempotency Key}}$ `FastAPI (202 Accepted + BackgroundTasks)` $\rightarrow$ `LangGraph` (or bidirectional **MCP**).
+* **Self-Hosting Checklist:** External **PostgreSQL** + fixed **`N8N_ENCRYPTION_KEY`** + Redis queue mode (never default SQLite in prod!).
 
 ---
 

@@ -17,9 +17,9 @@
 1. **MCP Server Sprawl & Context Bloat:** Pointing every agent at 8 separate server URLs duplicates OAuth policies, makes Rug-Pull security audits painful, and dumps **26,000+ tokens** of tool JSON schemas into *every single prompt turn*! You solve this with an **MCP Gateway** — one highly available front door routing, securing, and filtering tools across backend servers.
 2. **Cross-Vendor Agent Collaboration:** MCP connects an agent to **passive tools and data**, *not* to another autonomous agent owned by a separate company or framework. When your LangGraph supply-chain agent needs to delegate a 10-minute customs audit to a **third-party logistics vendor's CrewAI agent** without exposing private prompts or internal databases, you need a peer agent protocol: **A2A (Agent-to-Agent) Protocol `v1.0`** *(formed when ACP merged into A2A under the Linux Foundation's Agentic AI Foundation in 2026)*.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** MCP `2026-07-28` Stateless Core (`Mcp-Method`/`Mcp-Name` headers, `Lesson 01`), `MCPServer`/`FastMCP` (`Lesson 02`), OAuth 2.1 & Rug-Pull pinning (`Lesson 03`), and Multi-Agent topologies (`Module 3.1.04`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Designing enterprise-wide multi-agent integration topologies and shipping the decoupled Capstone in `Lesson 05`.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Marked **`[ARCHITECT BONUS]`** on the Road Map, distinguishing **LangGraph `Command` (same-app)** vs. **MCP (agent $\rightarrow$ tool/data)** vs. **A2A (agent $\leftrightarrow$ agent)** — and justifying an **MCP Gateway** — is prime Lead/Principal Architect interview territory!
+* **$\color{#01579B}{\textsf{Builds on:}}$** MCP `2026-07-28` Stateless Core (`Mcp-Method`/`Mcp-Name` headers, `Lesson 01`), `MCPServer`/`FastMCP` (`Lesson 02`), OAuth 2.1 & Rug-Pull pinning (`Lesson 03`), and Multi-Agent topologies (`Module 3.1.04`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Designing enterprise-wide multi-agent integration topologies and shipping the decoupled Capstone in `Lesson 05`.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Marked **`[ARCHITECT BONUS]`** on the Road Map, distinguishing **LangGraph `Command` (same-app)** vs. **MCP (agent $\rightarrow$ tool/data)** vs. **A2A (agent $\leftrightarrow$ agent)** — and justifying an **MCP Gateway** — is prime Lead/Principal Architect interview territory!
 
 ---
 
@@ -212,9 +212,9 @@ Remember **all three communication layers** cleanly so you never over-engineer o
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Building Your Decoupled Postgres + Azure Blob MCP Capstone:** Built step-by-step next in **Lesson 05** (`05 Milestone - MCP Server and LangGraph Agent.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Sandboxed Code Execution (`E2B` / `Docker`) and `interrupt()` Human Gates:** Covered in **Module 3.5**.
-> * $\color{#0288D1}\blacktriangleright$ **Tracing Multi-Agent, Gateway and A2A Calls End-to-End (`LangSmith` & `OpenTelemetry`):** Covered in **Phase 4 (Module 4.2)**.
+> * **Building Your Decoupled Postgres + Azure Blob MCP Capstone:** Built step-by-step next in **Lesson 05** (`05 Milestone - MCP Server and LangGraph Agent.md`).
+> * **Sandboxed Code Execution (`E2B` / `Docker`) and `interrupt()` Human Gates:** Covered in **Module 3.5**.
+> * **Tracing Multi-Agent, Gateway and A2A Calls End-to-End (`LangSmith` & `OpenTelemetry`):** Covered in **Phase 4 (Module 4.2)**.
 
 ---
 
@@ -267,12 +267,12 @@ Remember **all three communication layers** cleanly so you never over-engineer o
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
-* $\color{#2E7D32}\bullet$ **MCP vs. A2A vs. LangGraph:**
+* **MCP vs. A2A vs. LangGraph:**
   * **LangGraph `Command` / Subgraphs** = Same-app workers needing shared State & time travel.
   * **MCP** = Agent $\rightarrow$ **Tools & Passive Data** (framework-agnostic across LangGraph, CrewAI, MAF, OpenAI SDK).
   * **A2A `v1.0`** = Agent $\leftrightarrow$ **Autonomous Opaque Peer Agent** across org/vendor/framework lines (`AgentCard` + `Task` + `Artifact`).
-* $\color{#2E7D32}\bullet$ **MCP Gateway Checklist:** Namespace prefixes (`pg_`, `blob_`), role/dynamic tool filtering (kill 26k-token bloat), centralized OAuth 2.1 + SHA-256 Rug-Pull pinning, and **2+ stateless HA replicas**.
-* $\color{#2E7D32}\bullet$ **A2A `v1.0` Essentials:** JWS-signed `/.well-known/agent-card.json`, stateful `Task` (`submitted` $\rightarrow$ `working` $\rightarrow$ `input-required` $\rightarrow$ `completed`), JSON-RPC/gRPC/REST, SSE + Push Webhooks.
+* **MCP Gateway Checklist:** Namespace prefixes (`pg_`, `blob_`), role/dynamic tool filtering (kill 26k-token bloat), centralized OAuth 2.1 + SHA-256 Rug-Pull pinning, and **2+ stateless HA replicas**.
+* **A2A `v1.0` Essentials:** JWS-signed `/.well-known/agent-card.json`, stateful `Task` (`submitted` $\rightarrow$ `working` $\rightarrow$ `input-required` $\rightarrow$ `completed`), JSON-RPC/gRPC/REST, SSE + Push Webhooks.
 
 ---
 

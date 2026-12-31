@@ -15,9 +15,9 @@
 
 **The problem first:** Across **Modules 3.1 and 3.2**, you built agents in LangGraph, CrewAI, Microsoft Agent Framework, and the OpenAI Agents SDK using convenient decorators like `@tool`, `@kernel_function`, and `@function_tool`. Yet an LLM itself **can only read and emit text/JSON** — it can never reach into your PostgreSQL database, call a REST API, or edit a file. Whenever an agent "uses a tool," your Python framework actually translates your function into a **JSON Schema Contract**, sends that menu to the model API, parses the model's structured JSON request, runs your function locally, and sends back a tagged result. When that JSON contract has sloppy descriptions, loose argument types, or missing error/partial status messages, **every** framework fails — calling the wrong tool, inventing fake arguments, or silently hallucinating missing fields.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Chat `messages` arrays, OpenAI/Anthropic SDK function-calling basics (`Phase 0.3` / `Phase 1`), and ReAct loops (`Module 3.1.02`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** LangChain's typed tool abstractions (`Lesson 02`), real SQL/REST/Filesystem/Microsoft Graph tools (`Lesson 03`), and universal **MCP** tool servers (`Module 3.4`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"Tool definition and function calling"** sits in **~80% of agentic JDs** — the single highest-frequency practical skill in Phase 3. Understanding the raw JSON contract underneath makes debugging any agent trivial!
+* **$\color{#01579B}{\textsf{Builds on:}}$** Chat `messages` arrays, OpenAI/Anthropic SDK function-calling basics (`Phase 0.3` / `Phase 1`), and ReAct loops (`Module 3.1.02`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** LangChain's typed tool abstractions (`Lesson 02`), real SQL/REST/Filesystem/Microsoft Graph tools (`Lesson 03`), and universal **MCP** tool servers (`Module 3.4`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"Tool definition and function calling"** sits in **~80% of agentic JDs** — the single highest-frequency practical skill in Phase 3. Understanding the raw JSON contract underneath makes debugging any agent trivial!
 
 ---
 
@@ -133,9 +133,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Designing Reliable Contracts}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (Daily Must-Haves):** Clear **When + When-NOT** `description`, minimal `required` fields, **`enum`** for fixed categories, and **`strict: True`** with `"additionalProperties": False`.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Flexible Inputs):** **`anyOf`** union schemas and nested objects when one tool legitimately accepts multiple structured input shapes.
-> * $\color{#757575}\blacktriangleright$ **Reference / Conditional Control:** **`parallel_tool_calls=False`** when step ordering is strictly sequential.
+> * **Core (Daily Must-Haves):** Clear **When + When-NOT** `description`, minimal `required` fields, **`enum`** for fixed categories, and **`strict: True`** with `"additionalProperties": False`.
+> * **Occasional (Flexible Inputs):** **`anyOf`** union schemas and nested objects when one tool legitimately accepts multiple structured input shapes.
+> * **Reference / Conditional Control:** **`parallel_tool_calls=False`** when step ordering is strictly sequential.
 
 #### (a) `🟢 Core` Writing High-Signal Descriptions (The Tool Selection Trigger)
 * **What and why:** LLMs treat the `description` (and parameter `description`s) as their primary routing signal.
@@ -309,10 +309,10 @@ Every framework (`LangGraph`, `CrewAI`, `MAF`, `OpenAI Agents SDK`, and `MCP`) u
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Auto-Generating These Contracts Cleanly in Python (`@tool`, `StructuredTool`, `BaseTool`, `InjectedToolArg`):** Covered next in **Lesson 02** (`02 LangChain Tool Patterns.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Hardening Real SQL, REST, Filesystem, Microsoft Graph and Code Tools:** Built in **Lesson 03** (`03 Practical Tool Implementations.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Solving 20+ Tool Schema Bloat Across Frameworks via MCP:** Covered in **Module 3.4**.
-> * $\color{#0288D1}\blacktriangleright$ **Automated CI Evaluation of Tool Selection (`ToolCorrectnessMetric`):** Covered in **Phase 4 (Module 4.1)**.
+> * **Auto-Generating These Contracts Cleanly in Python (`@tool`, `StructuredTool`, `BaseTool`, `InjectedToolArg`):** Covered next in **Lesson 02** (`02 LangChain Tool Patterns.md`).
+> * **Hardening Real SQL, REST, Filesystem, Microsoft Graph and Code Tools:** Built in **Lesson 03** (`03 Practical Tool Implementations.md`).
+> * **Solving 20+ Tool Schema Bloat Across Frameworks via MCP:** Covered in **Module 3.4**.
+> * **Automated CI Evaluation of Tool Selection (`ToolCorrectnessMetric`):** Covered in **Phase 4 (Module 4.1)**.
 
 ---
 
@@ -373,10 +373,10 @@ Every framework (`LangGraph`, `CrewAI`, `MAF`, `OpenAI Agents SDK`, and `MCP`) u
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Contract Anatomy:** `name` + clear **When/When-NOT** `description` + strict `parameters` (`enum`, `anyOf`, `additionalProperties: False`).
-* $\color{#2E7D32}\bullet$ **Errors & Partials:** Never raise raw crashes or return empty strings — return actionable JSON `"status": "error"` / `"partial"` payloads.
-* $\color{#2E7D32}\bullet$ **Parallel Handshake:** Answer **100%** of `tool_calls` with matching `tool_call_id`s, or set `parallel_tool_calls=False` when writes must serialize.
-* $\color{#2E7D32}\bullet$ **Keep Tools Lean:** 3–7 focused tools per agent beat 30 bloated schemas every time.
+* **Contract Anatomy:** `name` + clear **When/When-NOT** `description` + strict `parameters` (`enum`, `anyOf`, `additionalProperties: False`).
+* **Errors & Partials:** Never raise raw crashes or return empty strings — return actionable JSON `"status": "error"` / `"partial"` payloads.
+* **Parallel Handshake:** Answer **100%** of `tool_calls` with matching `tool_call_id`s, or set `parallel_tool_calls=False` when writes must serialize.
+* **Keep Tools Lean:** 3–7 focused tools per agent beat 30 bloated schemas every time.
 
 ---
 

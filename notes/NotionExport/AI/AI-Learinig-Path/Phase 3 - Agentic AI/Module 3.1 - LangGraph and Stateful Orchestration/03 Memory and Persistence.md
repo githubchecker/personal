@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lesson 02**, you built a ReAct agent that reasons, calls tools, and loops cleanly during a single run. Then ask a real follow-up: *"Wait — what about that same order tomorrow?"* Your Lesson-02 agent replies with complete amnesia. Worse, if a server restarts during step 4 of an expensive research job, every prior tool output vanishes and the entire workflow has to start over from zero. Real production assistants need two distinct kinds of memory: **short-term memory** (continuing *this* conversation and recovering if a step crashes) and **long-term entity memory** (recalling user preferences and facts *weeks later* across brand-new chat sessions). LangGraph delivers both through **Checkpointers** and **Stores**.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Graph `State`, `add_messages` reducer, and `compile()` from `Lesson 01`, plus the ReAct tool loop from `Lesson 02`.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Multi-agent shared context (`Lesson 04`), subgraph persistence (`Lesson 05`), and Human-in-the-Loop approval gates (`Module 3.5 Lesson 02` — which physically *cannot exist* without checkpoints!).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** "PostgreSQL / Redis checkpointing" appears in **~60% of agentic AI job postings**. Knowing how to separate thread state from cross-session entity memory, pick the right database backend, and tune durability modes (`sync`, `async`, `exit`) separates production architects from notebook tinkerers.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Graph `State`, `add_messages` reducer, and `compile()` from `Lesson 01`, plus the ReAct tool loop from `Lesson 02`.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Multi-agent shared context (`Lesson 04`), subgraph persistence (`Lesson 05`), and Human-in-the-Loop approval gates (`Module 3.5 Lesson 02` — which physically *cannot exist* without checkpoints!).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** "PostgreSQL / Redis checkpointing" appears in **~60% of agentic AI job postings**. Knowing how to separate thread state from cross-session entity memory, pick the right database backend, and tune durability modes (`sync`, `async`, `exit`) separates production architects from notebook tinkerers.
 
 ---
 
@@ -132,10 +132,10 @@ Because every checkpointer shares the exact same `compile(checkpointer=...)` con
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Which Checkpointer to Pick}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (Local Dev & Unit Tests):** **`InMemorySaver`** — zero setup, wipes on exit.
-> * $\color{#00C853}\blacktriangleright$ **Core (Production Default):** **`PostgresSaver` / `AsyncPostgresSaver`** — full checkpoint history, SQL durability, works across scaled containers.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Low-Latency / Expiring Sessions):** **`RedisSaver` / `ShallowRedisSaver`** — fast TTL expiry on Redis 8.0+ / Redis Stack.
-> * $\color{#757575}\blacktriangleright$ **Reference / Single-Process Local Tool:** **`SqliteSaver`** — single disk file; not for multi-server web apps.
+> * **Core (Local Dev & Unit Tests):** **`InMemorySaver`** — zero setup, wipes on exit.
+> * **Core (Production Default):** **`PostgresSaver` / `AsyncPostgresSaver`** — full checkpoint history, SQL durability, works across scaled containers.
+> * **Occasional (Low-Latency / Expiring Sessions):** **`RedisSaver` / `ShallowRedisSaver`** — fast TTL expiry on Redis 8.0+ / Redis Stack.
+> * **Reference / Single-Process Local Tool:** **`SqliteSaver`** — single disk file; not for multi-server web apps.
 
 #### (a) `🟢 Core` `InMemorySaver` (Development and Tests)
 * **What and why:** Keeps checkpoints in a Python `defaultdict` inside process RAM.
@@ -412,10 +412,10 @@ Most importantly, **Human-in-the-Loop approvals** (`Module 3.5`) only work becau
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped to Later Lessons)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Multi-Agent Shared State and Subgraph Checkpointing (`checkpointer=True` vs `False`):** Covered in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`) and **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Managed Persistence in LangSmith Deployment:** Covered in **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Pausing Checkpoints for Human Approval (`interrupt()` + `Command(resume=...)`):** Taught with strict idempotency protections in **Module 3.5 Lesson 02**.
-> * $\color{#0288D1}\blacktriangleright$ **Production Observability and Context Window Compression:** Covered in **Phase 4 (Modules 4.2 and 4.4)**.
+> * **Multi-Agent Shared State and Subgraph Checkpointing (`checkpointer=True` vs `False`):** Covered in **Lesson 04** (`04 Supervisor-Worker Multi-Agent.md`) and **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
+> * **Managed Persistence in LangSmith Deployment:** Covered in **Lesson 05** (`05 Advanced LangGraph Patterns.md`).
+> * **Pausing Checkpoints for Human Approval (`interrupt()` + `Command(resume=...)`):** Taught with strict idempotency protections in **Module 3.5 Lesson 02**.
+> * **Production Observability and Context Window Compression:** Covered in **Phase 4 (Modules 4.2 and 4.4)**.
 
 ---
 
@@ -492,10 +492,10 @@ patched = graph.update_state(history[1].config, {"k": "v"}, as_node="my_node")
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Checkpointer = Short-Term (per `thread_id`); Store = Long-Term (per `user_id` namespace).**
-* $\color{#2E7D32}\bullet$ **Dev $\rightarrow$ Prod:** Prototype with `InMemorySaver`/`InMemoryStore`; deploy with `AsyncPostgresSaver` (`autocommit=True` pool + `.asetup()`) + `PostgresStore` (skip manual checkpointer only on LangSmith Deployment).
-* $\color{#2E7D32}\bullet$ **Pick Durability Deliberately:** `"sync"` for critical/expensive writes, `"async"` for standard interactive agents, `"exit"` for cheap replayable jobs.
-* $\color{#2E7D32}\bullet$ **Prune & Trim:** Never let `add_messages` or Postgres checkpoints grow unboundedly.
+* **Checkpointer = Short-Term (per `thread_id`); Store = Long-Term (per `user_id` namespace).**
+* **Dev $\rightarrow$ Prod:** Prototype with `InMemorySaver`/`InMemoryStore`; deploy with `AsyncPostgresSaver` (`autocommit=True` pool + `.asetup()`) + `PostgresStore` (skip manual checkpointer only on LangSmith Deployment).
+* **Pick Durability Deliberately:** `"sync"` for critical/expensive writes, `"async"` for standard interactive agents, `"exit"` for cheap replayable jobs.
+* **Prune & Trim:** Never let `add_messages` or Postgres checkpoints grow unboundedly.
 
 ---
 

@@ -21,9 +21,9 @@
 
 **The problem first:** In **Module 3.4**, you decoupled agents cleanly from PostgreSQL and Azure Blob Storage behind OAuth-hardened MCP servers. Remember the 5th enterprise tool we teased back in **Module 3.3 Lesson 03** — **Code Execution**? Suppose your Data Analyst agent pulls a 5,000-row CSV and needs to compute statistical correlations or plot a PNG revenue chart. LLMs are terrible at doing raw math over 5,000 numbers in their heads, whereas writing 10 lines of `pandas` + `matplotlib` computes it accurately in 50 milliseconds! The trap: **running LLM-generated Python code inside your own FastAPI container via `exec()` or `subprocess.run()` lets a single prompt injection read `os.environ`, steal every database password and API key, or wipe your disk.** You solve this by isolating model-written code inside an ephemeral **Sandbox** — either a managed **E2B Firecracker microVM** or a **locked-down Docker container**.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Tool execution boundaries (`Module 3.3.03`) and Docker containerization (`Phase 1.1`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Safe Data Science / Automated Reporting agents (Full Track stretch goal for Portfolio Project 2) and multi-layer governance ahead of **Human-in-the-Loop (`Lesson 02`)**.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Every senior interview covering coding or analytics agents asks: *"How do you execute untrusted LLM-generated Python safely, and when do you pick E2B microVMs over raw Docker?"*
+* **$\color{#01579B}{\textsf{Builds on:}}$** Tool execution boundaries (`Module 3.3.03`) and Docker containerization (`Phase 1.1`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Safe Data Science / Automated Reporting agents (Full Track stretch goal for Portfolio Project 2) and multi-layer governance ahead of **Human-in-the-Loop (`Lesson 02`)**.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Every senior interview covering coding or analytics agents asks: *"How do you execute untrusted LLM-generated Python safely, and when do you pick E2B microVMs over raw Docker?"*
 
 ---
 
@@ -202,8 +202,8 @@ Know the clean **3-tier decision ladder** for any interview or design review:
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Governing High-Risk Authorized Actions (`interrupt()` Approval Gates):** Taught hands-on next in **Lesson 02 (`02 Human-in-the-Loop Design.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Automated Input Guardrails and Output PII Redaction Around Code Agents:** Covered in **Phase 4 (Module 4.3)**.
+> * **Governing High-Risk Authorized Actions (`interrupt()` Approval Gates):** Taught hands-on next in **Lesson 02 (`02 Human-in-the-Loop Design.md`)**.
+> * **Automated Input Guardrails and Output PII Redaction Around Code Agents:** Covered in **Phase 4 (Module 4.3)**.
 
 ---
 
@@ -272,9 +272,9 @@ with Sandbox.create(timeout=120, allow_internet_access=False) as sbx:
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Never `exec()` In-Process:** Prompt-injected Python always escapes into host RAM and secrets.
-* $\color{#2E7D32}\bullet$ **E2B vs. Docker:** **E2B** = Firecracker microVM + stateful Jupyter + ~150ms speed · **Docker** = self-hosted VPC control with `--network none --cap-drop ALL --read-only --memory 512m --pids-limit 64`.
-* $\color{#2E7D32}\bullet$ **Default Lockdown:** Disable outbound internet (`allow_internet_access=False` / `--network none`), copy files explicitly, and keep secrets outside!
+* **Never `exec()` In-Process:** Prompt-injected Python always escapes into host RAM and secrets.
+* **E2B vs. Docker:** **E2B** = Firecracker microVM + stateful Jupyter + ~150ms speed · **Docker** = self-hosted VPC control with `--network none --cap-drop ALL --read-only --memory 512m --pids-limit 64`.
+* **Default Lockdown:** Disable outbound internet (`allow_internet_access=False` / `--network none`), copy files explicitly, and keep secrets outside!
 
 ---
 

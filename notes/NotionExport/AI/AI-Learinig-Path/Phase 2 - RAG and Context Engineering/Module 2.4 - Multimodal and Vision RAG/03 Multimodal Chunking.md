@@ -17,9 +17,9 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson `2.1.03`, text chunking split clean prose into paragraphs. Yet real enterprise PDFs mix **prose, embedded bar charts, architecture diagrams, and financial tables** on the exact same page! If you extract a chart as a raw PNG without any text attached, a normal vector/BM25 retriever has **zero words to match** and the chart silently vanishes from search. **Multimodal chunking** defines what each retrievable unit looks like — whole page images, isolated figures, and the **captions + surrounding text** stapled onto them!
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Lessons `2.1.03` (`Chunking Strategies`), `2.4.01` (`VLMs`), and `2.4.02` (`ColPali`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Clean mixed text + visual indexing schemas ready for **Lesson `2.4.04` (Financial Report Analyser Milestone)** and architecture system-design interviews.
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson `2.1.03`, text chunking split clean prose into paragraphs. Yet real enterprise PDFs mix **prose, embedded bar charts, architecture diagrams, and financial tables** on the exact same page! If you extract a chart as a raw PNG without any text attached, a normal vector/BM25 retriever has **zero words to match** and the chart silently vanishes from search. **Multimodal chunking** defines what each retrievable unit looks like — whole page images, isolated figures, and the **captions + surrounding text** stapled onto them!
+* **$\color{#01579B}{\textsf{Builds on:}}$** Lessons `2.1.03` (`Chunking Strategies`), `2.4.01` (`VLMs`), and `2.4.02` (`ColPali`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Clean mixed text + visual indexing schemas ready for **Lesson `2.4.04` (Financial Report Analyser Milestone)** and architecture system-design interviews.
 
 ---
 

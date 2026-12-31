@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `02 Dependency Injection` (`Depends` runs before the handler), `03 Error Handling` (`HTTPException`), and `05 APIRouter` (gating whole feature groups).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `07 Config` (loading API keys safely with `BaseSettings` + `SecretStr`), `11 Milestone — Streaming AI Gateway` (per-key rate limits & usage tracking), and `Phase 4.3` (AI-specific guardrails & DLP).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** "How do you secure an AI endpoint?" and "`401` vs. `403`?" are near-guaranteed backend and AI-architect interview questions. Two patterns—**API keys** and **OAuth2 / JWT Bearer tokens**—cover ~95% of real AI services.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `02 Dependency Injection` (`Depends` runs before the handler), `03 Error Handling` (`HTTPException`), and `05 APIRouter` (gating whole feature groups).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `07 Config` (loading API keys safely with `BaseSettings` + `SecretStr`), `11 Milestone — Streaming AI Gateway` (per-key rate limits & usage tracking), and `Phase 4.3` (AI-specific guardrails & DLP).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** "How do you secure an AI endpoint?" and "`401` vs. `403`?" are near-guaranteed backend and AI-architect interview questions. Two patterns—**API keys** and **OAuth2 / JWT Bearer tokens**—cover ~95% of real AI services.
 
 ---
 
@@ -84,9 +84,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** API-key gating with **`APIKeyHeader(name="X-API-Key", auto_error=False)`** + **`secrets.compare_digest`**, enforcing **`401` vs. `403`** accurately, verifying **JWT** signature + expiry (`PyJWT`), and keeping secrets in env vars behind HTTPS.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Multi-User Apps):** Role/scope **authorization** dependencies (`require_admin`) and full **OAuth2 login + `passlib`** password hashing flows.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Legacy Web):** Server-side **session cookies** + CSRF protection (mostly traditional server-rendered websites).
+> * **Daily Core (90% of Real AI Work):** API-key gating with **`APIKeyHeader(name="X-API-Key", auto_error=False)`** + **`secrets.compare_digest`**, enforcing **`401` vs. `403`** accurately, verifying **JWT** signature + expiry (`PyJWT`), and keeping secrets in env vars behind HTTPS.
+> * **Occasional (Multi-User Apps):** Role/scope **authorization** dependencies (`require_admin`) and full **OAuth2 login + `passlib`** password hashing flows.
+> * **Reference Only (Legacy Web):** Server-side **session cookies** + CSRF protection (mostly traditional server-rendered websites).
 
 ---
 
@@ -231,10 +231,10 @@ async def delete_chat(chat_id: str):
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{6.5 Security Hygiene Checklist (Cheap High-Impact Wins)}}$ (`🟢 Core`)
 
-* $\color{#2E7D32}\bullet$ **Secrets in Env / Key Vault:** Never hardcode keys in code or commit `.env` to Git (upgraded cleanly in `07`).
-* $\color{#2E7D32}\bullet$ **Never Log Secrets:** Scrub `X-API-Key` and `Authorization` headers from middleware and exception logs.
-* $\color{#2E7D32}\bullet$ **HTTPS / TLS in Front:** Terminate TLS at your cloud load balancer / reverse proxy so keys never travel in plaintext.
-* $\color{#2E7D32}\bullet$ **Keep `/health` Public:** Attach auth to feature routers (`APIRouter(dependencies=[...])`) rather than globally if orchestrators ping `/health` without keys.
+* **Secrets in Env / Key Vault:** Never hardcode keys in code or commit `.env` to Git (upgraded cleanly in `07`).
+* **Never Log Secrets:** Scrub `X-API-Key` and `Authorization` headers from middleware and exception logs.
+* **HTTPS / TLS in Front:** Terminate TLS at your cloud load balancer / reverse proxy so keys never travel in plaintext.
+* **Keep `/health` Public:** Attach auth to feature routers (`APIRouter(dependencies=[...])`) rather than globally if orchestrators ping `/health` without keys.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Under the Hood: FastAPI Security Schemes}}$
@@ -246,14 +246,14 @@ async def delete_chat(chat_id: str):
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Gateway Protection (`1.1.11 Milestone`):** `APIKeyHeader(auto_error=False)` + `secrets.compare_digest` is the exact auth guard protecting your Streaming AI Gateway—and returning the verified key lets you enforce per-user rate limits (`slowapi`) and per-user token billing!
-* $\color{#00897B}\bullet$ **Clean Enterprise Scaling:** Starting with API keys for internal services and stepping up to OAuth2/JWT for end-user apps keeps your security architecture proportional to real risk.
+* **Gateway Protection (`1.1.11 Milestone`):** `APIKeyHeader(auto_error=False)` + `secrets.compare_digest` is the exact auth guard protecting your Streaming AI Gateway—and returning the verified key lets you enforce per-user rate limits (`slowapi`) and per-user token billing!
+* **Clean Enterprise Scaling:** Starting with API keys for internal services and stepping up to OAuth2/JWT for end-user apps keeps your security architecture proportional to real risk.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Loading API keys & JWT secrets safely with `BaseSettings` + `SecretStr`** → next lesson (`07 Config, Lifespan and Background Tasks`)
-> * $\color{#0288D1}\bullet$ **Overriding auth dependencies cleanly during automated `pytest` runs** → `08 Testing with Pytest and TestClient`
-> * $\color{#0288D1}\bullet$ **AI-specific security: Prompt Injection, Llama Guard, NeMo Guardrails & Presidio PII DLP** → `Phase 4` (`Module 4.3`)
+> * **Loading API keys & JWT secrets safely with `BaseSettings` + `SecretStr`** → next lesson (`07 Config, Lifespan and Background Tasks`)
+> * **Overriding auth dependencies cleanly during automated `pytest` runs** → `08 Testing with Pytest and TestClient`
+> * **AI-specific security: Prompt Injection, Llama Guard, NeMo Guardrails & Presidio PII DLP** → `Phase 4` (`Module 4.3`)
 
 ---
 
@@ -305,8 +305,8 @@ def require_api_key(key: str | None = Depends(api_key_scheme)) -> str:
 # Authn (who?) -> 401  |  Authz (allowed?) -> 403
 ```
 
-* $\color{#2E7D32}\bullet$ **Auth = a `Depends(...)` guard running *before* your LLM handler.**
-* $\color{#2E7D32}\bullet$ **Never use `==` for secrets** (`secrets.compare_digest`), **never put PII in JWTs**, and **always run HTTPS in prod**.
+* **Auth = a `Depends(...)` guard running *before* your LLM handler.**
+* **Never use `==` for secrets** (`secrets.compare_digest`), **never put PII in JWTs**, and **always run HTTPS in prod**.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -327,12 +327,12 @@ def require_api_key(key: str | None = Depends(api_key_scheme)) -> str:
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Missing API Key Behavior and Constant-Time Comparison}}$
-* $\color{#2E7D32}\bullet$ Return **`401 Unauthorized`** (using `APIKeyHeader(auto_error=False)`), and **`chat()` never executes** because the dependency blocks the request before the handler runs—protecting your LLM budget!
-* $\color{#0288D1}\bullet$ **`secrets.compare_digest`** compares strings in **constant time**, whereas plain `==` stops at the first wrong character and can leak secret characters through tiny timing differences (a **timing attack**).
+* Return **`401 Unauthorized`** (using `APIKeyHeader(auto_error=False)`), and **`chat()` never executes** because the dependency blocks the request before the handler runs—protecting your LLM budget!
+* **`secrets.compare_digest`** compares strings in **constant time**, whereas plain `==` stops at the first wrong character and can leak secret characters through tiny timing differences (a **timing attack**).
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why Storing Secrets Inside a JWT Is Dangerous}}$
-* $\color{#D32F2F}\bullet$ **JWTs are cryptographically SIGNED (tamper-proof), NOT encrypted!** Anyone who sees the token (browser storage, logs, proxies) can Base64-decode its payload in one second and steal the plaintext OpenAI API key.
-* $\color{#2E7D32}\bullet$ **Fix:** Put only non-sensitive identifiers (`sub`, `roles`, `exp`) inside a JWT; keep real secrets strictly server-side in environment variables or a secrets manager!
+* **JWTs are cryptographically SIGNED (tamper-proof), NOT encrypted!** Anyone who sees the token (browser storage, logs, proxies) can Base64-decode its payload in one second and steal the plaintext OpenAI API key.
+* **Fix:** Put only non-sensitive identifiers (`sub`, `roles`, `exp`) inside a JWT; keep real secrets strictly server-side in environment variables or a secrets manager!
 
 ---
 

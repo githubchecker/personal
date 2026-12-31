@@ -16,11 +16,11 @@
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{How to Navigate Phase 1 (Fast Track vs. Full Track and Deferred Topics)}}$
-> * $\color{#00C853}\blacktriangleright$ **🟢 Core Track (Mandatory — Fast Track Weeks 4–6):** Complete `1.1.01`–`1.1.09` + `1.1.11`, `1.2.01`–`1.2.06` + `1.2.08`, `1.3.01`–`1.3.04` + `1.3.06`, and the **Phase 1 Capstone** (covers 100% of `>40%` JD skills!).
-> * $\color{#FFB300}\blacktriangleright$ **⚪ Optional / Full Track (`[OPTIONAL]` — Clearly Labelled, Never Omitted):** `1.1.10` (Concurrency/Pools/Quotas/gRPC/WebSockets), `1.2.07` (`vLLM` PagedAttention & `AWQ`/`GPTQ`), and `1.3.05` (`DSPy` `BootstrapFewShot`/`MIPROv2`). Read for architect awareness on Fast Track; build deep on Full Track.
-> * $\color{#0288D1}\blacktriangleright$ **📌 Explicitly Deferred to Later Phases:** File uploads (`UploadFile`) & Embeddings API (`embeddings.create`) → **Phase 2 (RAG)** · Stateful LangGraph agents & MCP → **Phase 3** · `pybreaker` circuit breakers, Redis semantic caching, `Llama Guard` / `NeMo` & `Presidio` DLP → **Phase 4** · Deep Azure AI-102 governance → **Phase 5**.
-> * $\color{#D84315}\blacktriangleright$ **⚠️ Late-2026 Model & SDK Currency Note:** Individual Phase 1 lessons show readable historical IDs (`gpt-4o-mini`, `claude-sonnet-4`, `o3-mini`). In live late-2026 production, load active IDs from `.env` (`CHAT_MODEL="gpt-6-luna"`, `claude-sonnet-5-5`, Google `gemini-4-carbon` via `google-genai` — see [Phase 2 Currency Table](../Phase%202%20-%20RAG%20and%20Context%20Engineering/README.md)): OpenAI shut down `o3` on Dec 11, 2026 and retires `gpt-4o`/`4.1` on Jan 14, 2027, and **Anthropic SDK `>=2.0.0` returns HTTP 400 if you pass `temperature`/`top_p`/`top_k`**.
-> * $\color{#00897B}\blacktriangleright$ **Python Prereqs Used Here (`Phase 0.1`):** Before `1.1.01`, make sure you know [22 Type Hints and Pydantic](../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/22%20Type%20Hints%20and%20Pydantic.md) (`BaseModel`, `Field`, `Enum`) and [23 Concurrency](../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/23%20Concurrency.md) (`async def`, `await`).
+> * **🟢 Core Track (Mandatory — Fast Track Weeks 4–6):** Complete `1.1.01`–`1.1.09` + `1.1.11`, `1.2.01`–`1.2.06` + `1.2.08`, `1.3.01`–`1.3.04` + `1.3.06`, and the **Phase 1 Capstone** (covers 100% of `>40%` JD skills!).
+> * **⚪ Optional / Full Track (`[OPTIONAL]` — Clearly Labelled, Never Omitted):** `1.1.10` (Concurrency/Pools/Quotas/gRPC/WebSockets), `1.2.07` (`vLLM` PagedAttention & `AWQ`/`GPTQ`), and `1.3.05` (`DSPy` `BootstrapFewShot`/`MIPROv2`). Read for architect awareness on Fast Track; build deep on Full Track.
+> * **📌 Explicitly Deferred to Later Phases:** File uploads (`UploadFile`) & Embeddings API (`embeddings.create`) → **Phase 2 (RAG)** · Stateful LangGraph agents & MCP → **Phase 3** · `pybreaker` circuit breakers, Redis semantic caching, `Llama Guard` / `NeMo` & `Presidio` DLP → **Phase 4** · Deep Azure AI-102 governance → **Phase 5**.
+> * **⚠️ Late-2026 Model & SDK Currency Note:** Individual Phase 1 lessons show readable historical IDs (`gpt-4o-mini`, `claude-sonnet-4`, `o3-mini`). In live late-2026 production, load active IDs from `.env` (`CHAT_MODEL="gpt-6-luna"`, `claude-sonnet-5-5`, Google `gemini-4-carbon` via `google-genai` — see [Phase 2 Currency Table](../Phase%202%20-%20RAG%20and%20Context%20Engineering/README.md)): OpenAI shut down `o3` on Dec 11, 2026 and retires `gpt-4o`/`4.1` on Jan 14, 2027, and **Anthropic SDK `>=2.0.0` returns HTTP 400 if you pass `temperature`/`top_p`/`top_k`**.
+> * **Python Prereqs Used Here (`Phase 0.1`):** Before `1.1.01`, make sure you know [22 Type Hints and Pydantic](../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/22%20Type%20Hints%20and%20Pydantic.md) (`BaseModel`, `Field`, `Enum`) and [23 Concurrency](../Phase%200%20-%20Foundations/Phase%200.1%20-%20Python/23%20Concurrency.md) (`async def`, `await`).
 
 ---
 
@@ -73,7 +73,7 @@ flowchart TD
 
 ### $\Large\color{#1565C0}{\textsf{Module 1.1 — AI Service Layer (FastAPI)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
 | :---: | :--- | :---: | :---: | :--- |
 | **1.1.01** | [FastAPI Basics for AI Services](Module%201.1%20-%20AI%20Service%20Layer/01%20FastAPI%20Basics%20for%20AI%20Services.md) | `🟢 Core` | 82% | FastAPI vs. Flask, `async def` vs. `def` event-loop trap, Pydantic `BaseModel`, `response_model` silent field-drop, `fastapi dev` vs. `run`. |
 | **1.1.02** | [Dependency Injection](Module%201.1%20-%20AI%20Service%20Layer/02%20Dependency%20Injection.md) | `🟢 Core` | Core | `Depends(...)`, `Annotated` aliases, `yield` + `try/finally` DB cleanup, `@lru_cache` mutable-state trap, `dependency_overrides`. |
@@ -91,7 +91,7 @@ flowchart TD
 
 ### $\Large\color{#1565C0}{\textsf{Module 1.2 — LLM APIs and Multi-Provider Architecture}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
 | :---: | :--- | :---: | :---: | :--- |
 | **1.2.01** | [OpenAI SDK — Chat Completions and Responses](Module%201.2%20-%20LLM%20APIs%20and%20Multi-Provider/01%20OpenAI%20SDK%20-%20Chat%20Completions%20and%20Responses.md) | `🟢 Core` | 90% | `AsyncOpenAI`, Responses API (`text_format=`, `store=False`, `previous_response_id`, vision) vs. Chat Completions (`stream_options`, empty trailing `choices` guard), `o3` rules, 50%-off Batch API. |
 | **1.2.02** | [Anthropic Claude SDK](Module%201.2%20-%20LLM%20APIs%20and%20Multi-Provider/02%20Anthropic%20Claude%20SDK.md) | `🟢 Core` | 90% | `AsyncAnthropic`, 3 differences vs. OpenAI, `.stream().text_stream` + `get_final_message()`, Extended/Adaptive Thinking (`ThinkingBlock` crash!), Base64 Vision, Tool Use, Prompt Caching (`1.25×` write trap!). |
@@ -106,7 +106,7 @@ flowchart TD
 
 ### $\Large\color{#1565C0}{\textsf{Module 1.3 — Programmatic Prompting and Phase 1 Capstone}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00C853}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#00695C}\textsf{\textbf{Core Concepts and Silent Traps Covered}}$ |
 | :---: | :--- | :---: | :---: | :--- |
 | **1.3.01** | [Structured Outputs With Pydantic and Instructor](Module%201.3%20-%20Programmatic%20Prompting/01%20Structured%20Outputs%20with%20Pydantic%20and%20Instructor.md) | `🟢 Core` | 70% | `instructor` (`from_provider` / `patch` + `max_retries=3`), OpenAI `.parse()`, Anthropic forced tool-use, nested schemas, reasoning-first ordering, `json_object` & `additionalProperties` traps. |
 | **1.3.02** | [Prompt Templates and Versioning](Module%201.3%20-%20Programmatic%20Prompting/02%20Prompt%20Templates%20and%20Versioning.md) | `🟡 Should` | — | Jinja2 `FileSystemLoader` + **`StrictUndefined`** (empty-string typo trap!), Git `prompts/*.j2` versioning, system prompt hardening (`<user_ticket>` XML isolation). |

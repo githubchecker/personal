@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson 01, `pgvector` let you keep vectors cleanly inside PostgreSQL — yet **you** still own database operations: sizing server RAM so HNSW stays in memory, tuning `m` / `ef_search`, enabling `iterative_scan`, managing backups, and scaling read replicas when traffic spikes `20×`. What if your team does not run Postgres, lacks dedicated DBAs, or needs a vector store that **scales from 10,000 chunks to 100 million chunks automatically with zero server tuning**? That is **Pinecone** — a fully-managed, serverless cloud vector database.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson 01, `pgvector` let you keep vectors cleanly inside PostgreSQL — yet **you** still own database operations: sizing server RAM so HNSW stays in memory, tuning `m` / `ef_search`, enabling `iterative_scan`, managing backups, and scaling read replicas when traffic spikes `20×`. What if your team does not run Postgres, lacks dedicated DBAs, or needs a vector store that **scales from 10,000 chunks to 100 million chunks automatically with zero server tuning**? That is **Pinecone** — a fully-managed, serverless cloud vector database.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Lesson 2.1.04 (Embedding Model Selection):** Dimension locking (`1536D` / `1024D`) and normalized vectors.
   * **Lesson 2.2.01 (`pgvector`):** Nearest-neighbor search and metadata pre-filtering — same conceptual retrieval, completely different operations model.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Zero-ops multi-tenant SaaS RAG via **Namespaces**, clean pre-filtered search (`department + date + access_level`), and direct comparison against **Qdrant (`03`)** and **Egress/Cost Modeling (`05`)**.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Pinecone appears in **~65% of RAG job descriptions** — it is the #1 managed cloud vector store across SaaS startups and enterprise AI platforms that want fast shipping without babysitting database infrastructure.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Zero-ops multi-tenant SaaS RAG via **Namespaces**, clean pre-filtered search (`department + date + access_level`), and direct comparison against **Qdrant (`03`)** and **Egress/Cost Modeling (`05`)**.
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Pinecone appears in **~65% of RAG job descriptions** — it is the #1 managed cloud vector store across SaaS startups and enterprise AI platforms that want fast shipping without babysitting database infrastructure.
 
 ---
 
@@ -99,9 +99,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Enterprise Use):** **Serverless index** co-located in your cloud/region (`aws` / `gcp` / `azure`), **Namespaces** for multi-tenancy, rich JSON metadata pre-filters (`department`, numeric `date_ts`, `access_level`), chunked batch upserts (`100` records/batch), and `AsyncPinecone` inside FastAPI.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (SDK `v10/v11` Modern API):** **Schema-based Document Indexes** (`schema=`, `deployment=`, `index.documents.upsert/search`) supporting dense + sparse + structured fields together.
-> * $\color{#757575}\blacktriangleright$ **Reference / Legacy:** **Pod-based indexes** (only for legacy migrations or extreme constant QPS with fixed latency SLAs).
+> * **Core 80/20 (Daily Enterprise Use):** **Serverless index** co-located in your cloud/region (`aws` / `gcp` / `azure`), **Namespaces** for multi-tenancy, rich JSON metadata pre-filters (`department`, numeric `date_ts`, `access_level`), chunked batch upserts (`100` records/batch), and `AsyncPinecone` inside FastAPI.
+> * **Occasional (SDK `v10/v11` Modern API):** **Schema-based Document Indexes** (`schema=`, `deployment=`, `index.documents.upsert/search`) supporting dense + sparse + structured fields together.
+> * **Reference / Legacy:** **Pod-based indexes** (only for legacy migrations or extreme constant QPS with fixed latency SLAs).
 
 ---
 

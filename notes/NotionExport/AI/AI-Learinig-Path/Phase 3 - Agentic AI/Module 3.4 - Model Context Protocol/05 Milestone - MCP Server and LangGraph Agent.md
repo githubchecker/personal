@@ -15,9 +15,9 @@
 
 **The problem first:** Back in **Module 3.1 Lesson 06**, your multi-agent assistant worked nicely — yet its SQL and document tools were glued straight inside the LangGraph repository. If your company later migrates from PostgreSQL to another database, moves PDFs from local files to Azure Blob Storage, or adds a CrewAI assistant next to LangGraph, you end up opening agent code and rewriting tools across every repository. Across **Module 3.4**, you learned how MCP breaks that coupling completely. In this **Capstone Milestone**, you refactor the data layer into a **secured, standalone Streamable HTTP MCP Server** exposing **PostgreSQL** and **Azure Blob Storage** (with local dev fallback so you can test immediately), connect a **LangGraph `create_agent` host** using **`MCPAdapter`**, and prove live that you can **swap out the entire database and file backend without editing a single line of agent code**!
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** MCP `2026-07-28` Streamable HTTP (`Lesson 01`), SDK v2 `MCPServer` + `MCPAdapter` (`Lesson 02`), OAuth 2.1 + Postgres/Blob isolation (`Lesson 03`), and `create_agent` (`Module 3.1.02`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** The decoupled data layer of **Portfolio Project 2**, ready for execution sandboxes and Human-in-the-Loop approvals in `Module 3.5`.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Demonstrating true agent-to-data decoupling — plus passing an OAuth 2.1 & tenant-isolation check — proves you build modular enterprise AI platforms, not brittle demo scripts.
+* **$\color{#01579B}{\textsf{Builds on:}}$** MCP `2026-07-28` Streamable HTTP (`Lesson 01`), SDK v2 `MCPServer` + `MCPAdapter` (`Lesson 02`), OAuth 2.1 + Postgres/Blob isolation (`Lesson 03`), and `create_agent` (`Module 3.1.02`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** The decoupled data layer of **Portfolio Project 2**, ready for execution sandboxes and Human-in-the-Loop approvals in `Module 3.5`.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Demonstrating true agent-to-data decoupling — plus passing an OAuth 2.1 & tenant-isolation check — proves you build modular enterprise AI platforms, not brittle demo scripts.
 
 ---
 
@@ -420,9 +420,9 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Locking Down AI-Generated Code Execution (`E2B` & `Docker`):** Covered next in **Module 3.5 Lesson 01**.
-> * $\color{#0288D1}\blacktriangleright$ **Adding Human Approval Gates (`interrupt()`) Before Mutating MCP Calls or Writes:** Taught in **Module 3.5 Lesson 02**.
-> * $\color{#0288D1}\blacktriangleright$ **Tracing Multi-Hop MCP + LangGraph Runs End-to-End (`LangSmith` & CI Ragas/DeepEval Gates):** Built in **Phase 4**.
+> * **Locking Down AI-Generated Code Execution (`E2B` & `Docker`):** Covered next in **Module 3.5 Lesson 01**.
+> * **Adding Human Approval Gates (`interrupt()`) Before Mutating MCP Calls or Writes:** Taught in **Module 3.5 Lesson 02**.
+> * **Tracing Multi-Hop MCP + LangGraph Runs End-to-End (`LangSmith` & CI Ragas/DeepEval Gates):** Built in **Phase 4**.
 
 ---
 

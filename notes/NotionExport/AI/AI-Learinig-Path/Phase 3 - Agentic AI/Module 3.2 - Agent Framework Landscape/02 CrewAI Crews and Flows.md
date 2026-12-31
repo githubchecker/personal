@@ -15,9 +15,9 @@
 
 **The problem first:** In **Module 3.1**, LangGraph gave you surgical control over every state field, edge, and checkpoint — at the cost of explicitly designing `TypedDict` schemas, nodes, and routing functions. Now imagine a stakeholder walks in on Wednesday morning and says: *"I need a Researcher, a Financial Analyst, and an Executive Writer collaborating on market briefs by Thursday afternoon."* Writing explicit state machines for a fast exploratory prototype slows discovery down. **CrewAI** solves this by flipping the abstraction: you hire agents by **role, goal, and backstory**, assign **tasks** with strict **guardrails** and native **MCP** tools, and let a **Crew** collaborate — while pairing **Flows** (`@start`, `@listen`, `@router`) whenever you need deterministic branching and persistent state around those Crews.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Framework trade-offs (`Lesson 01`), explicit LangGraph supervisors (`Module 3.1.04` & `3.1.06`), and Pydantic validation (`Phase 0.1.22`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Delivering the **Portfolio Project 2 Bonus** (re-implementing your `3.1.06` Business Analyst in CrewAI and auditing real token spend vs. LangGraph) and connecting shared **MCP** servers (`Module 3.4`) straight into CrewAI agents.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** CrewAI appears explicitly in **~55–65% of AI engineering JDs** (especially across major consulting and fast-delivery enterprise practices). Knowing **both Crews and Flows** — plus empirical token efficiency numbers — proves you can prototype fast without letting autonomous agent chatter wreck production budgets!
+* **$\color{#01579B}{\textsf{Builds on:}}$** Framework trade-offs (`Lesson 01`), explicit LangGraph supervisors (`Module 3.1.04` & `3.1.06`), and Pydantic validation (`Phase 0.1.22`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Delivering the **Portfolio Project 2 Bonus** (re-implementing your `3.1.06` Business Analyst in CrewAI and auditing real token spend vs. LangGraph) and connecting shared **MCP** servers (`Module 3.4`) straight into CrewAI agents.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** CrewAI appears explicitly in **~55–65% of AI engineering JDs** (especially across major consulting and fast-delivery enterprise practices). Knowing **both Crews and Flows** — plus empirical token efficiency numbers — proves you can prototype fast without letting autonomous agent chatter wreck production budgets!
 
 ---
 
@@ -84,9 +84,9 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core (Daily CrewAI Work):** `Agent`, `Task` (with `output_pydantic` + `guardrail=`), `Crew` (`Process.sequential`), custom `BaseTool`, native `mcps=`, and inspecting `result.token_usage`.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Production Hardening):** **Flows** (`@start`, `@listen`, `@router`, `@persist`) around Crews, and **`Process.hierarchical`** when delegation genuinely depends on intermediate findings.
-> * $\color{#757575}\blacktriangleright$ **Legacy / Replace:** Older `crewai-tools[mcp]` `MCPServerAdapter` boilerplate (superseded by native `Agent(mcps=[...])` in CrewAI `1.15+`).
+> * **Core (Daily CrewAI Work):** `Agent`, `Task` (with `output_pydantic` + `guardrail=`), `Crew` (`Process.sequential`), custom `BaseTool`, native `mcps=`, and inspecting `result.token_usage`.
+> * **Occasional (Production Hardening):** **Flows** (`@start`, `@listen`, `@router`, `@persist`) around Crews, and **`Process.hierarchical`** when delegation genuinely depends on intermediate findings.
+> * **Legacy / Replace:** Older `crewai-tools[mcp]` `MCPServerAdapter` boilerplate (superseded by native `Agent(mcps=[...])` in CrewAI `1.15+`).
 
 ---
 
@@ -344,10 +344,10 @@ Your battle-tested architect workflow for CrewAI:
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Directly Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Azure-Native Multi-Agent Framework (AutoGen + Semantic Kernel Unified):** Covered next in **Lesson 03 (`03 Microsoft Agent Framework and Semantic Kernel.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Deep Tool Hardening (Parameterized SQL, Anti-SSRF REST, Filesystem Jail):** Covered in **Module 3.3 (`03 Practical Tool Implementations.md`)**.
-> * $\color{#0288D1}\blacktriangleright$ **Building Your Standalone OAuth 2.1 Streamable HTTP MCP Server:** Covered in **Module 3.4**.
-> * $\color{#0288D1}\blacktriangleright$ **Production Cost Dashboards and Trace Evaluation Across Frameworks:** Covered in **Phase 4**.
+> * **Azure-Native Multi-Agent Framework (AutoGen + Semantic Kernel Unified):** Covered next in **Lesson 03 (`03 Microsoft Agent Framework and Semantic Kernel.md`)**.
+> * **Deep Tool Hardening (Parameterized SQL, Anti-SSRF REST, Filesystem Jail):** Covered in **Module 3.3 (`03 Practical Tool Implementations.md`)**.
+> * **Building Your Standalone OAuth 2.1 Streamable HTTP MCP Server:** Covered in **Module 3.4**.
+> * **Production Cost Dashboards and Trace Evaluation Across Frameworks:** Covered in **Phase 4**.
 
 ---
 
@@ -420,10 +420,10 @@ res = Crew(agents=[a], tasks=[t], process=Process.sequential).kickoff(inputs={"q
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Crews = Autonomy (`role`/`goal`/`backstory`); Flows = Control (`@start`, `@router`, `@listen`, `@persist`).**
-* $\color{#2E7D32}\bullet$ **Default to `Process.sequential` + `allow_delegation=False`:** Reserve `Process.hierarchical` for genuinely dynamic delegation and monitor `result.token_usage`.
-* $\color{#2E7D32}\bullet$ **Gate Every Critical Task:** Attach `guardrail=` + `output_pydantic` so hallucinations fail early before downstream agents polish them.
-* $\color{#2E7D32}\bullet$ **Modern MCP:** Prefer native `Agent(mcps=[MCPServerHTTP(..., tool_filter=...)])` in `1.15+` (importing filters from `crewai.mcp.filters`).
+* **Crews = Autonomy (`role`/`goal`/`backstory`); Flows = Control (`@start`, `@router`, `@listen`, `@persist`).**
+* **Default to `Process.sequential` + `allow_delegation=False`:** Reserve `Process.hierarchical` for genuinely dynamic delegation and monitor `result.token_usage`.
+* **Gate Every Critical Task:** Attach `guardrail=` + `output_pydantic` so hallucinations fail early before downstream agents polish them.
+* **Modern MCP:** Prefer native `Agent(mcps=[MCPServerHTTP(..., tool_filter=...)])` in `1.15+` (importing filters from `crewai.mcp.filters`).
 
 ---
 

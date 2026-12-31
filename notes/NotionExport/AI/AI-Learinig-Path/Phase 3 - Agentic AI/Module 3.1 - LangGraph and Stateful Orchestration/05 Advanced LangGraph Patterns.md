@@ -19,9 +19,9 @@
 3. **Long-Run UX Silence:** When an agent runs for 35 seconds across subgraphs, a spinning wheel makes users refresh the page. You need **Streaming Intermediate Progress** (`astream` with `subgraphs=True` + custom progress events + `astream_events`).
 4. **Ops Boilerplate:** Wrapping your graph inside FastAPI queues, Redis workers, cron schedulers, webhook retries, and double-message locks from scratch takes months. You need **LangSmith Deployment (Agent Server)** *(formerly called LangGraph Platform)*.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `StateGraph` (`Lesson 01`), `PostgresSaver` checkpoints (`Lesson 03`), and `Command` / `Command.PARENT` multi-agent handoffs (`Lesson 04`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** The complete Module 3.1 Enterprise Assistant Capstone (`Lesson 06`) and confident "how do you take this agent to production?" system-design interviews.
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Marked **`[ARCHITECT BONUS]`** on the Road Map, these four patterns separate an engineer who builds a working local script from an architect who ships multi-tenant, scheduled, observable, scalable agent services.
+* **$\color{#01579B}{\textsf{Builds on:}}$** `StateGraph` (`Lesson 01`), `PostgresSaver` checkpoints (`Lesson 03`), and `Command` / `Command.PARENT` multi-agent handoffs (`Lesson 04`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** The complete Module 3.1 Enterprise Assistant Capstone (`Lesson 06`) and confident "how do you take this agent to production?" system-design interviews.
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Marked **`[ARCHITECT BONUS]`** on the Road Map, these four patterns separate an engineer who builds a working local script from an architect who ships multi-tenant, scheduled, observable, scalable agent services.
 
 ---
 
@@ -331,10 +331,10 @@ These four patterns complete the transition from "a clever Python script" to an 
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped to Later Lessons)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Putting Lessons 01–05 Together into Portfolio Project 2:** Built end-to-end next in **Lesson 06** (`06 Milestone - Multi-Agent Enterprise Assistant.md`).
-> * $\color{#0288D1}\blacktriangleright$ **When to Pick CrewAI, Microsoft Agent Framework, or OpenAI Agents SDK Over LangGraph:** Covered in **Module 3.2** (`01 Framework Decision Matrix.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Nested Human-in-the-Loop Approvals Across Subgraphs:** Covered in **Module 3.5 Lesson 02**.
-> * $\color{#0288D1}\blacktriangleright$ **LangSmith Trace Analytics, Evaluation Datasets and Alerting:** Covered deeply in **Phase 4 (Module 4.2)**.
+> * **Putting Lessons 01–05 Together into Portfolio Project 2:** Built end-to-end next in **Lesson 06** (`06 Milestone - Multi-Agent Enterprise Assistant.md`).
+> * **When to Pick CrewAI, Microsoft Agent Framework, or OpenAI Agents SDK Over LangGraph:** Covered in **Module 3.2** (`01 Framework Decision Matrix.md`).
+> * **Nested Human-in-the-Loop Approvals Across Subgraphs:** Covered in **Module 3.5 Lesson 02**.
+> * **LangSmith Trace Analytics, Evaluation Datasets and Alerting:** Covered deeply in **Phase 4 (Module 4.2)**.
 
 ---
 
@@ -412,10 +412,10 @@ def get_graph(has_compliance: bool): ...                # Always wire last_node 
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Subgraphs = Modular Reuse:** Direct node if schema matches; wrapper function if child keeps private fields; set `checkpointer=False` on heavy stateless workers.
-* $\color{#2E7D32}\bullet$ **Dynamic Graphs = Cached Factories:** Validate every config reaches `END` and cache with `@lru_cache`.
-* $\color{#2E7D32}\bullet$ **UI Streaming:** Prefer `astream(..., stream_mode=["updates","messages","custom"], subgraphs=True)`; if using `astream_events`, match `on_chain_start` + `langgraph_node`.
-* $\color{#2E7D32}\bullet$ **LangSmith Deployment:** Gives Assistants, Crons, Webhooks, and `multitask_strategy` — never put hardcoded `MemorySaver()` inside `langgraph.json`.
+* **Subgraphs = Modular Reuse:** Direct node if schema matches; wrapper function if child keeps private fields; set `checkpointer=False` on heavy stateless workers.
+* **Dynamic Graphs = Cached Factories:** Validate every config reaches `END` and cache with `@lru_cache`.
+* **UI Streaming:** Prefer `astream(..., stream_mode=["updates","messages","custom"], subgraphs=True)`; if using `astream_events`, match `on_chain_start` + `langgraph_node`.
+* **LangSmith Deployment:** Gives Assistants, Crons, Webhooks, and `multitask_strategy` — never put hardcoded `MemorySaver()` inside `langgraph.json`.
 
 ---
 

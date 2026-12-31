@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `02 Dependency Injection` (`app.dependency_overrides`), `04 SSE Streaming`, `07 Lifespan`, and `Phase 0.1` Lesson 15 (`pytest` + `mock`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `09 Docker` (shipping verified code), `11 Milestone — Streaming AI Gateway` (`tests/test_gateway.py`), and `Phase 4.1` (adding AI quality Evals with `DeepEval`/`RAGAS` right inside `pytest`!).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** "How do you unit-test an endpoint that calls an LLM?" is a staple AI backend interview question. Separating **deterministic software tests** (`TestClient` + fake LLM) from **probabilistic AI Evals** (`Phase 4.1`) is a key architect habit.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `02 Dependency Injection` (`app.dependency_overrides`), `04 SSE Streaming`, `07 Lifespan`, and `Phase 0.1` Lesson 15 (`pytest` + `mock`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `09 Docker` (shipping verified code), `11 Milestone — Streaming AI Gateway` (`tests/test_gateway.py`), and `Phase 4.1` (adding AI quality Evals with `DeepEval`/`RAGAS` right inside `pytest`!).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** "How do you unit-test an endpoint that calls an LLM?" is a staple AI backend interview question. Separating **deterministic software tests** (`TestClient` + fake LLM) from **probabilistic AI Evals** (`Phase 4.1`) is a key architect habit.
 
 ---
 
@@ -79,9 +79,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`with TestClient(app) as client:`** (so `lifespan` runs!), putting shared fake-LLM fixtures in **`conftest.py`** with `dependency_overrides.clear()`, asserting **`status_code` before `.json()`**, testing `401`/`422`, and testing SSE via **`client.stream(...)`**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Mocks & Tables):** `@pytest.mark.parametrize` for multi-case validation, **`monkeypatch`** (for non-injected calls), **`respx`** (for testing raw HTTP parsing), and **`httpx.AsyncClient` + `ASGITransport`** for async concurrency tests.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Deferred):** Scoring real LLM answer quality/hallucination inside `pytest` (`DeepEval` / `RAGAS` in `Phase 4.1`).
+> * **Daily Core (90% of Real AI Work):** Using **`with TestClient(app) as client:`** (so `lifespan` runs!), putting shared fake-LLM fixtures in **`conftest.py`** with `dependency_overrides.clear()`, asserting **`status_code` before `.json()`**, testing `401`/`422`, and testing SSE via **`client.stream(...)`**.
+> * **Occasional (Specialized Mocks & Tables):** `@pytest.mark.parametrize` for multi-case validation, **`monkeypatch`** (for non-injected calls), **`respx`** (for testing raw HTTP parsing), and **`httpx.AsyncClient` + `ASGITransport`** for async concurrency tests.
+> * **Reference Only (Deferred):** Scoring real LLM answer quality/hallucination inside `pytest` (`DeepEval` / `RAGAS` in `Phase 4.1`).
 
 ---
 
@@ -241,13 +241,13 @@ async def test_async_endpoint():
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Two Distinct Layers of AI Testing:** Run `pytest` + `TestClient` on **every commit** to verify software contracts (`401`, `422`, SSE framing, retries) in `<1s` for `$0.00`. Run **LLM Evals (`RAGAS` / `DeepEval`, Phase 4.1)** on PRs/nightly to measure answer faithfulness and accuracy!
-* $\color{#00897B}\bullet$ **Gateway Verification (`1.1.11 Milestone`):** Your Streaming AI Gateway ships with `tests/test_gateway.py` using `with TestClient(app)` and `client.stream(...)` to prove auth, streaming, and usage logging all work end to end.
+* **Two Distinct Layers of AI Testing:** Run `pytest` + `TestClient` on **every commit** to verify software contracts (`401`, `422`, SSE framing, retries) in `<1s` for `$0.00`. Run **LLM Evals (`RAGAS` / `DeepEval`, Phase 4.1)** on PRs/nightly to measure answer faithfulness and accuracy!
+* **Gateway Verification (`1.1.11 Milestone`):** Your Streaming AI Gateway ships with `tests/test_gateway.py` using `with TestClient(app)` and `client.stream(...)` to prove auth, streaming, and usage logging all work end to end.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Containerizing your tested FastAPI app cleanly for production** → next lesson (`09 Docker for AI Services`)
-> * $\color{#0288D1}\bullet$ **Evaluating probabilistic LLM answer quality (`RAGAS`, `DeepEval`, `GEval`) in CI/CD** → `Phase 4` (`Module 4.1`)
+> * **Containerizing your tested FastAPI app cleanly for production** → next lesson (`09 Docker for AI Services`)
+> * **Evaluating probabilistic LLM answer quality (`RAGAS`, `DeepEval`, `GEval`) in CI/CD** → `Phase 4` (`Module 4.1`)
 
 ---
 
@@ -300,7 +300,7 @@ def client():
 # Run:         pytest -q
 ```
 
-* $\color{#2E7D32}\bullet$ **Always `with TestClient(app)`** · **assert `status_code` first** · **fake the LLM via `dependency_overrides`** · **clear overrides in `finally:`**.
+* **Always `with TestClient(app)`** · **assert `status_code` first** · **fake the LLM via `dependency_overrides`** · **clear overrides in `finally:`**.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -321,12 +321,12 @@ def client():
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing Skipped Lifespan in TestClient}}$
-* $\color{#D32F2F}\bullet$ Creating `TestClient(app)` without a `with` block **never triggers FastAPI's `lifespan` startup/shutdown events**, so `app.state.llm` is never created!
-* $\color{#2E7D32}\bullet$ **Fix:** Create the client inside a `conftest.py` fixture using **`with TestClient(app) as c: yield c`** so `lifespan` runs cleanly before each test and shuts down after.
+* Creating `TestClient(app)` without a `with` block **never triggers FastAPI's `lifespan` startup/shutdown events**, so `app.state.llm` is never created!
+* **Fix:** Create the client inside a `conftest.py` fixture using **`with TestClient(app) as c: yield c`** so `lifespan` runs cleanly before each test and shuts down after.
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why Fake LLMs Belong in Unit Tests}}$
-* $\color{#0288D1}\bullet$ Calling live LLMs inside unit tests makes CI **slow, expensive, network-dependent, and non-deterministic** (the same prompt can produce different wording and randomly fail builds).
-* $\color{#2E7D32}\bullet$ Faking the injected client via `app.dependency_overrides` tests *your* code (auth, validation, error handling, SSE framing) reliably in milliseconds for `$0.00`—while real model quality is measured separately via **Evals (`Phase 4.1`)**.
+* Calling live LLMs inside unit tests makes CI **slow, expensive, network-dependent, and non-deterministic** (the same prompt can produce different wording and randomly fail builds).
+* Faking the injected client via `app.dependency_overrides` tests *your* code (auth, validation, error handling, SSE framing) reliably in milliseconds for `$0.00`—while real model quality is measured separately via **Evals (`Phase 4.1`)**.
 
 ---
 

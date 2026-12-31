@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson 01, our RAG demo quietly cheated with a tidy plain-text string. Real company knowledge is **never** clean `.txt`. It arrives as two-column PDFs packed with headers and footers, **scanned** contracts that are actually photographs with zero selectable text, dense financial tables, Word decks, and living wikis sitting behind APIs. Feed raw messy files into your embedder and you get garbled half-sentences, flattened table word-soup, and — for scans — completely **empty strings**. **Garbage in guarantees garbage out:** no embedding model, vector DB, or reranker can rescue broken text.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson 01, our RAG demo quietly cheated with a tidy plain-text string. Real company knowledge is **never** clean `.txt`. It arrives as two-column PDFs packed with headers and footers, **scanned** contracts that are actually photographs with zero selectable text, dense financial tables, Word decks, and living wikis sitting behind APIs. Feed raw messy files into your embedder and you get garbled half-sentences, flattened table word-soup, and — for scans — completely **empty strings**. **Garbage in guarantees garbage out:** no embedding model, vector DB, or reranker can rescue broken text.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Lesson 01 (RAG Pipeline Architecture):** Step 1 (**Load**) of Phase A — offline indexing (`Load → Chunk → Embed → Store`).
   * **Module 1.1 (FastAPI Services):** Async request handling and `UploadFile` endpoints for accepting uploaded user documents safely.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Clean, ordered text (or Markdown) stamped with rich metadata (`doc_id`, `source`, `page`, `content_hash`) — ready for **Chunking Strategies** (Lesson 03), **Page Citations** (Lesson 06), **Metadata Pre-Filtering** (Module 2.2), and **Vision-Language Fallback** (Module 2.4).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Document ingestion is unglamorous — and it accounts for **~40–50% of the real engineering effort** on an enterprise RAG project. Job descriptions explicitly test `PyMuPDF`, `pdfplumber`, `unstructured`, `Docling`, table extraction, OCR, and incremental sync connectors because ingestion bugs are the #1 hidden cause of "our RAG is hallucinating."
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Clean, ordered text (or Markdown) stamped with rich metadata (`doc_id`, `source`, `page`, `content_hash`) — ready for **Chunking Strategies** (Lesson 03), **Page Citations** (Lesson 06), **Metadata Pre-Filtering** (Module 2.2), and **Vision-Language Fallback** (Module 2.4).
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Document ingestion is unglamorous — and it accounts for **~40–50% of the real engineering effort** on an enterprise RAG project. Job descriptions explicitly test `PyMuPDF`, `pdfplumber`, `unstructured`, `Docling`, table extraction, OCR, and incremental sync connectors because ingestion bugs are the #1 hidden cause of "our RAG is hallucinating."
 
 ---
 
@@ -121,9 +121,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Enterprise Use):** `PyMuPDF` (`fitz`) for fast native PDFs, **IBM `docling`** (MIT license) or **`Azure AI Document Intelligence`** (`prebuilt-layout` → Markdown) for complex layouts/tables/scans, `pdfplumber` for targeted PDF tables, and `content_hash` deduplication.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Scenarios):** `unstructured` for multi-format element filtering, `pytesseract` / `EasyOCR` for offline self-hosted OCR, `camelot` for ruled financial PDFs, and direct SharePoint/Confluence/Notion API connectors.
-> * $\color{#757575}\blacktriangleright$ **Reference Only / Legacy:** `PyPDF2` (officially replaced by `pypdf`), `tabula-py` (requires Java JVM), and archived `langchain-community` loaders.
+> * **Core 80/20 (Daily Enterprise Use):** `PyMuPDF` (`fitz`) for fast native PDFs, **IBM `docling`** (MIT license) or **`Azure AI Document Intelligence`** (`prebuilt-layout` → Markdown) for complex layouts/tables/scans, `pdfplumber` for targeted PDF tables, and `content_hash` deduplication.
+> * **Occasional (Specialized Scenarios):** `unstructured` for multi-format element filtering, `pytesseract` / `EasyOCR` for offline self-hosted OCR, `camelot` for ruled financial PDFs, and direct SharePoint/Confluence/Notion API connectors.
+> * **Reference Only / Legacy:** `PyPDF2` (officially replaced by `pypdf`), `tabula-py` (requires Java JVM), and archived `langchain-community` loaders.
 
 ---
 
@@ -160,9 +160,9 @@ memo_text = "\n".join(page.extract_text() or "" for page in reader.pages)
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(a) PyMuPDF}}$ (`fitz`)
 * **What and why:** High-speed C-backed PDF engine that extracts text, layout blocks, Markdown, and high-DPI page images in one library.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ **10–20× faster** than pure-Python extractors on 500-page documents.
-  * $\color{#2E7D32}\bullet$ Built-in page rasterizer (`page.get_pixmap(dpi=250)`) with **zero external OS binaries** (essential for OCR and Module 2.4 Vision RAG).
-  * $\color{#2E7D32}\bullet$ **Dec 2026 Currency:** `PyMuPDF 2.x` merged `pymupdf4llm` and layout detection directly into the main `pymupdf` package — install `pip install pymupdf` (do **not** rely on standalone `pymupdf4llm`, which became an empty placeholder on PyPI).
+  * **10–20× faster** than pure-Python extractors on 500-page documents.
+  * Built-in page rasterizer (`page.get_pixmap(dpi=250)`) with **zero external OS binaries** (essential for OCR and Module 2.4 Vision RAG).
+  * **Dec 2026 Currency:** `PyMuPDF 2.x` merged `pymupdf4llm` and layout detection directly into the main `pymupdf` package — install `pip install pymupdf` (do **not** rely on standalone `pymupdf4llm`, which became an empty placeholder on PyPI).
 * **Syntax:** `fitz.open(path)` → `page.get_text("text", sort=True)` or `page.get_pixmap(dpi=250)`.
 * **✅ Use when:** You need fast, general-purpose native PDF extraction or PDF-to-PNG conversion.
 * **🚫 Avoid when → use IBM `docling` or `pdfplumber`:** Your company forbids **AGPL-3.0** licenses in closed-source commercial software, or you need heavy structured table extraction.
@@ -171,8 +171,8 @@ memo_text = "\n".join(page.extract_text() or "" for page in reader.pages)
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(b) pdfplumber}}$
 * **What and why:** Precision layout and table extractor built on top of `pdfminer.six` (MIT licensed).
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Extracts tables directly into Python lists of rows/cells (`page.extract_tables()`).
-  * $\color{#2E7D32}\bullet$ Exposes exact `(x0, y0, x1, y1)` coordinates for every character, line, and rectangle — ideal for cropping headers/footers.
+  * Extracts tables directly into Python lists of rows/cells (`page.extract_tables()`).
+  * Exposes exact `(x0, y0, x1, y1)` coordinates for every character, line, and rectangle — ideal for cropping headers/footers.
 * **Syntax:** `with pdfplumber.open(path) as pdf: tables = pdf.pages[0].extract_tables()`.
 * **✅ Use when:** Native digital PDFs with clean tables or fixed page templates where you want to strip recurring headers/footers by coordinates.
 * **🚫 Avoid when → use `PyMuPDF` or `Docling`:** Bulk extraction across thousands of text-only pages (it is noticeably slower than `PyMuPDF`).
@@ -181,8 +181,8 @@ memo_text = "\n".join(page.extract_text() or "" for page in reader.pages)
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(c) pypdf (Modern Replacement for PyPDF2)}}$
 * **What and why:** Pure-Python, zero-C-dependency PDF reader and splitter (BSD licensed).
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Lightweight install with no native binaries — great for minimal serverless containers.
-  * $\color{#2E7D32}\bullet$ Handy for PDF splitting, merging, and reading document metadata.
+  * Lightweight install with no native binaries — great for minimal serverless containers.
+  * Handy for PDF splitting, merging, and reading document metadata.
 * **Syntax:** `PdfReader(path)` → `page.extract_text() or ""`.
 * **✅ Use when:** Very clean, single-column digital PDFs where keeping Docker image size tiny is the priority.
 * **🚫 Avoid when → use `PyMuPDF`, `pdfplumber`, or `Docling`:** Multi-column PDFs, tables, or scanned files.
@@ -219,9 +219,9 @@ useful_text = "\n\n".join(
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(a) IBM Docling}}$ (`docling`)
 * **What and why:** Open-source (**MIT license**) AI layout parser that converts complex PDFs, DOCX, PPTX, and HTML directly into structured **Markdown** with preserved headings, reading order, and tables.
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Understands **multi-column reading order** and reconstructs complex tables cleanly into Markdown.
-  * $\color{#2E7D32}\bullet$ Permissive **MIT license** — zero AGPL commercial licensing headaches for enterprise teams.
-  * $\color{#2E7D32}\bullet$ Optional built-in OCR fallback for scanned pages.
+  * Understands **multi-column reading order** and reconstructs complex tables cleanly into Markdown.
+  * Permissive **MIT license** — zero AGPL commercial licensing headaches for enterprise teams.
+  * Optional built-in OCR fallback for scanned pages.
 * **Syntax:** `DocumentConverter().convert(path).document.export_to_markdown()`.
 * **✅ Use when:** Complex multi-column PDFs, mixed office documents, or whenever you want clean **Markdown** ready for Lesson 03's `MarkdownHeaderTextSplitter`.
 * **🚫 Avoid when → use `PyMuPDF`:** Ultra-low-latency ingestion on tiny CPU-only containers with simple text PDFs (`Docling` runs local layout neural models, so it needs more RAM/CPU or a GPU).
@@ -230,8 +230,8 @@ useful_text = "\n\n".join(
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(b) Unstructured}}$ (`unstructured.io`)
 * **What and why:** Unified multi-format parser that breaks 20+ file types (PDF, Word, email, HTML, slides) into **typed elements** (`Title`, `NarrativeText`, `Header`, `Footer`, `Table`).
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Single `partition()` API auto-detects file formats across heterogeneous enterprise dumps.
-  * $\color{#2E7D32}\bullet$ Lets you filter out recurring `Header` and `Footer` elements cleanly before chunking.
+  * Single `partition()` API auto-detects file formats across heterogeneous enterprise dumps.
+  * Lets you filter out recurring `Header` and `Footer` elements cleanly before chunking.
 * **Syntax:** `partition(filename=..., strategy="hi_res")` (`fast` for quick text, `hi_res` for layout/tables).
 * **✅ Use when:** Heterogeneous mixed-format corpora (emails + slides + Word + PDFs) where element-type filtering matters.
 * **🚫 Avoid when → use `Docling` or `PyMuPDF`:** You only process PDFs and want simpler dependencies and cleaner Markdown tables.
@@ -326,8 +326,8 @@ def parse_with_azure_doc_intel(pdf_bytes: bytes) -> str:
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{(c) Azure AI Document Intelligence}}$ (`azure-ai-documentintelligence`)
 * **What and why:** Managed enterprise OCR + layout + table + form extraction service (GA `prebuilt-layout` model, also integrated with Azure Content Understanding in Foundry Tools).
 * **Key Features:**
-  * $\color{#2E7D32}\bullet$ Returns **clean Markdown** (`DocumentContentFormat.MARKDOWN`) preserving multi-column reading order, merged table cells, checkboxes, and key-value form pairs.
-  * $\color{#2E7D32}\bullet$ Handles rotated scans, handwriting, invoices, and strict enterprise data-residency requirements.
+  * Returns **clean Markdown** (`DocumentContentFormat.MARKDOWN`) preserving multi-column reading order, merged table cells, checkboxes, and key-value form pairs.
+  * Handles rotated scans, handwriting, invoices, and strict enterprise data-residency requirements.
 * **✅ Use when:** High-stakes enterprise PDFs, invoices, scanned contracts, or dense financial forms where table accuracy directly impacts business decisions.
 * **🚫 Avoid when → use `PyMuPDF` or `Docling`:** Clean, simple digital PDFs where paying per-page API fees is unnecessary.
 * **⚠️ Gotcha:** Paid per page (and subject to async polling latency) — route **only** scanned or complex table-heavy pages here, not clean plain-text files!
@@ -430,10 +430,10 @@ async def ingest_pdf(file: UploadFile) -> dict:
 ```
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Line-by-Line Walkthrough}}$
-* $\color{#0288D1}\blacktriangleright$ **`MAX_UPLOAD_BYTES` guard:** Prevents a single 500 MB rogue upload from blowing out container RAM (OOM crash).
-* $\color{#0288D1}\blacktriangleright$ **`fitz.open(stream=pdf_bytes, filetype="pdf")`:** Parses straight from bytes in memory — no messy temporary files left behind on disk.
-* $\color{#0288D1}\blacktriangleright$ **`needs_ocr = len(text) < 30`:** Detects scanned pages automatically (even when a scan accidentally has a stray page number like `"4"`!) so your router triggers OCR or Vision instead of silently indexing blank text.
-* $\color{#0288D1}\blacktriangleright$ **`await asyncio.to_thread(...)`:** Moves synchronous C/Python PDF parsing onto a background worker thread so FastAPI's async event loop stays 100% responsive for other users. (For 500-page jobs, enqueue into a background worker like Celery/ARQ/Redis Queue!)
+* **`MAX_UPLOAD_BYTES` guard:** Prevents a single 500 MB rogue upload from blowing out container RAM (OOM crash).
+* **`fitz.open(stream=pdf_bytes, filetype="pdf")`:** Parses straight from bytes in memory — no messy temporary files left behind on disk.
+* **`needs_ocr = len(text) < 30`:** Detects scanned pages automatically (even when a scan accidentally has a stray page number like `"4"`!) so your router triggers OCR or Vision instead of silently indexing blank text.
+* **`await asyncio.to_thread(...)`:** Moves synchronous C/Python PDF parsing onto a background worker thread so FastAPI's async event loop stays 100% responsive for other users. (For 500-page jobs, enqueue into a background worker like Celery/ARQ/Redis Queue!)
 
 ---
 

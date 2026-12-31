@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01` (`async def`), `03` (error handling), `Phase 0.1` Lessons 08 & 23 (async generators), and `Phase 0.3` (`stream=True` delta chunks).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `05 Middleware` (why `BaseHTTPMiddleware` conflicts with SSE!), `08 Testing` (`client.stream(...)`), `11 Milestone — Streaming AI Gateway`, and real OpenAI/Anthropic streaming proxies in `Module 1.2`.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **FastAPI + SSE streaming appears in ~82% of AI engineering job descriptions.** Slashing **Time-to-First-Token (TTFT)** from 6 seconds down to ~200 ms is the single biggest perceived-speed win in any AI product.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01` (`async def`), `03` (error handling), `Phase 0.1` Lessons 08 & 23 (async generators), and `Phase 0.3` (`stream=True` delta chunks).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `05 Middleware` (why `BaseHTTPMiddleware` conflicts with SSE!), `08 Testing` (`client.stream(...)`), `11 Milestone — Streaming AI Gateway`, and real OpenAI/Anthropic streaming proxies in `Module 1.2`.
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **FastAPI + SSE streaming appears in ~82% of AI engineering job descriptions.** Slashing **Time-to-First-Token (TTFT)** from 6 seconds down to ~200 ms is the single biggest perceived-speed win in any AI product.
 
 ---
 
@@ -83,9 +83,9 @@ sequenceDiagram
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Building an **async generator + `StreamingResponse(..., media_type="text/event-stream")`** proxy, ending every event with `\n\n`, adding **`X-Accel-Buffering: no`**, checking **`await request.is_disconnected()`**, buffering partial replies cleanly, and emitting **`event: error`** on mid-stream crashes.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Batteries-Included & Long Runs):** Sending **`: ping\n\n`** heartbeats during slow thinking pauses, using **`sse-starlette`** (`EventSourceResponse`), and attaching `id:` for **`Last-Event-ID`** reconnection.
-> * $\color{#757575}\blacktriangleright$ **Reference / `[OPTIONAL]` Awareness:** **WebSockets** (two-way voice/live agents — detailed in `10 Optional`) and **Long-polling** (legacy fallback only).
+> * **Daily Core (90% of Real AI Work):** Building an **async generator + `StreamingResponse(..., media_type="text/event-stream")`** proxy, ending every event with `\n\n`, adding **`X-Accel-Buffering: no`**, checking **`await request.is_disconnected()`**, buffering partial replies cleanly, and emitting **`event: error`** on mid-stream crashes.
+> * **Occasional (Batteries-Included & Long Runs):** Sending **`: ping\n\n`** heartbeats during slow thinking pauses, using **`sse-starlette`** (`EventSourceResponse`), and attaching `id:` for **`Last-Event-ID`** reconnection.
+> * **Reference / `[OPTIONAL]` Awareness:** **WebSockets** (two-way voice/live agents — detailed in `10 Optional`) and **Long-polling** (legacy fallback only).
 
 ---
 
@@ -266,15 +266,15 @@ async def proxy_stream(request: Request, prompt: str):
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Gateway Backbone (`1.1.11 Milestone`):** This exact generator-to-`StreamingResponse` proxy is the heart of your Streaming AI Gateway—receiving real `AsyncOpenAI` / `AsyncAnthropic` / `LiteLLM` deltas (`Module 1.2`) and pushing them live to users.
-* $\color{#00897B}\bullet$ **Real Cost Savings:** Stopping an LLM stream on `request.is_disconnected()` prevents ghost-billing when impatient users refresh or close tabs mid-answer.
+* **Gateway Backbone (`1.1.11 Milestone`):** This exact generator-to-`StreamingResponse` proxy is the heart of your Streaming AI Gateway—receiving real `AsyncOpenAI` / `AsyncAnthropic` / `LiteLLM` deltas (`Module 1.2`) and pushing them live to users.
+* **Real Cost Savings:** Stopping an LLM stream on `request.is_disconnected()` prevents ghost-billing when impatient users refresh or close tabs mid-answer.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Why Starlette's `BaseHTTPMiddleware` conflicts with SSE streams (and the raw ASGI fix)** → next lesson (`05 Structure — APIRouter, Middleware, CORS`)
-> * $\color{#0288D1}\bullet$ **Testing SSE streams cleanly with `TestClient.stream(...)`** → `08 Testing with Pytest and TestClient`
-> * $\color{#0288D1}\bullet$ **WebSocket bidirectional streaming overview** → `10 Optional — Production Extras`
-> * $\color{#0288D1}\bullet$ **Real `AsyncOpenAI` / `AsyncAnthropic` streaming APIs** → `Module 1.2` (`01` & `02`)
+> * **Why Starlette's `BaseHTTPMiddleware` conflicts with SSE streams (and the raw ASGI fix)** → next lesson (`05 Structure — APIRouter, Middleware, CORS`)
+> * **Testing SSE streams cleanly with `TestClient.stream(...)`** → `08 Testing with Pytest and TestClient`
+> * **WebSocket bidirectional streaming overview** → `10 Optional — Production Extras`
+> * **Real `AsyncOpenAI` / `AsyncAnthropic` streaming APIs** → `Module 1.2` (`01` & `02`)
 
 ---
 
@@ -333,7 +333,7 @@ async def stream(request: Request, prompt: str):
 # Test live:  curl -N -X POST "http://127.0.0.1:8000/stream?prompt=hi"
 ```
 
-* $\color{#2E7D32}\bullet$ **4 Non-Negotiables:** `async def` generator · `media_type="text/event-stream"` · `X-Accel-Buffering: no` · `is_disconnected()` + `event: error`.
+* **4 Non-Negotiables:** `async def` generator · `media_type="text/event-stream"` · `X-Accel-Buffering: no` · `is_disconnected()` + `event: error`.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -354,12 +354,12 @@ async def stream(request: Request, prompt: str):
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing Mid-Stream Failures After 200 OK}}$
-* $\color{#D32F2F}\bullet$ The moment token #1 is yielded, FastAPI has **already sent the HTTP `200 OK` status line and headers** over the wire—it is physically impossible to change the HTTP status code to `503` afterwards! Raising `HTTPException` inside the generator simply aborts the TCP socket mid-sentence.
-* $\color{#2E7D32}\bullet$ **Fix:** Catch the error inside `try / except` in the generator and yield a structured SSE error event: **`event: error\ndata: {"error": "Upstream provider interrupted"}\n\n`** so the UI shows a clean retry banner.
+* The moment token #1 is yielded, FastAPI has **already sent the HTTP `200 OK` status line and headers** over the wire—it is physically impossible to change the HTTP status code to `503` afterwards! Raising `HTTPException` inside the generator simply aborts the TCP socket mid-sentence.
+* **Fix:** Catch the error inside `try / except` in the generator and yield a structured SSE error event: **`event: error\ndata: {"error": "Upstream provider interrupted"}\n\n`** so the UI shows a clean retry banner.
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Fixing Proxy Buffering and Ghost-Billing}}$
-* $\color{#0288D1}\bullet$ **Stop Nginx buffering:** Add response headers **`X-Accel-Buffering: no`** and `Cache-Control: no-cache` on `StreamingResponse`.
-* $\color{#2E7D32}\bullet$ **Stop ghost-billing on refresh:** Check **`if await request.is_disconnected(): break`** inside the `async for` loop so your server stops pulling billed tokens the instant the client disconnects!
+* **Stop Nginx buffering:** Add response headers **`X-Accel-Buffering: no`** and `Cache-Control: no-cache` on `StreamingResponse`.
+* **Stop ghost-billing on refresh:** Check **`if await request.is_disconnected(): break`** inside the `async for` loop so your server stops pulling billed tokens the instant the client disconnects!
 
 ---
 

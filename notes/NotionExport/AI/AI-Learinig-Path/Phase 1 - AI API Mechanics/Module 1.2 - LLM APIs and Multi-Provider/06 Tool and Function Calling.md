@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.3` (1-turn tool JSON preview), `01`–`04` (OpenAI, Anthropic, LiteLLM), and `Phase 0.1` Lesson 22 (Pydantic validation).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `Module 1.3` (`01 Structured Outputs` via Anthropic tool-use & `03 ReAct` reasoning), and **all of Phase 3** (LangGraph agents, `ToolNode`, and MCP servers!).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **Tool calling appears in ~80% of agentic AI job descriptions**—it is the single mechanism that turns a chatbot into an autonomous worker, and interviewers love testing the misconception *"Does the LLM execute your function?"* (**No—your code does!**).
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.3` (1-turn tool JSON preview), `01`–`04` (OpenAI, Anthropic, LiteLLM), and `Phase 0.1` Lesson 22 (Pydantic validation).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `Module 1.3` (`01 Structured Outputs` via Anthropic tool-use & `03 ReAct` reasoning), and **all of Phase 3** (LangGraph agents, `ToolNode`, and MCP servers!).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **Tool calling appears in ~80% of agentic AI job descriptions**—it is the single mechanism that turns a chatbot into an autonomous worker, and interviewers love testing the misconception *"Does the LLM execute your function?"* (**No—your code does!**).
 
 ---
 
@@ -79,9 +79,9 @@ sequenceDiagram
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Generating schemas cleanly from **Pydantic (`model_json_schema()`)**, running a **capped multi-round async tool loop** (`for _ in range(5):`), replying to **every** `tool_call_id`, validating arguments before running, and feeding JSON/validation errors back as `role="tool"` so the model self-corrects!
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Fine Control):** Controlling **`tool_choice`** (`auto` / `required` / `none` / specific), toggling **`parallel_tool_calls`**, and spotting schema differences across **Responses API** vs. **Chat Completions** vs. **Anthropic**.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Higher-Level Frameworks):** Automatic tool orchestration (`@tool` + `ToolNode` in LangGraph — built in `Phase 3.1` & `3.3`).
+> * **Daily Core (90% of Real AI Work):** Generating schemas cleanly from **Pydantic (`model_json_schema()`)**, running a **capped multi-round async tool loop** (`for _ in range(5):`), replying to **every** `tool_call_id`, validating arguments before running, and feeding JSON/validation errors back as `role="tool"` so the model self-corrects!
+> * **Occasional (Fine Control):** Controlling **`tool_choice`** (`auto` / `required` / `none` / specific), toggling **`parallel_tool_calls`**, and spotting schema differences across **Responses API** vs. **Chat Completions** vs. **Anthropic**.
+> * **Reference Only (Higher-Level Frameworks):** Automatic tool orchestration (`@tool` + `ToolNode` in LangGraph — built in `Phase 3.1` & `3.3`).
 
 ---
 
@@ -215,14 +215,14 @@ async def run_tool_agent(user_question: str, max_rounds: int = 5) -> str:
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Foundation of Agents & MCP (`Phase 3`):** LangGraph's `ToolNode`, CrewAI tools, and MCP servers (`Phase 3.4`) all run this **exact** 5-step request/execute/observe handshake under the hood!
-* $\color{#00897B}\bullet$ **Foundation of Anthropic Structured Outputs (`Module 1.3` Lesson 01):** Forcing a single schema tool call (`tool_choice`) is how `instructor` extracts validated Pydantic objects from Claude.
+* **Foundation of Agents & MCP (`Phase 3`):** LangGraph's `ToolNode`, CrewAI tools, and MCP servers (`Phase 3.4`) all run this **exact** 5-step request/execute/observe handshake under the hood!
+* **Foundation of Anthropic Structured Outputs (`Module 1.3` Lesson 01):** Forcing a single schema tool call (`tool_choice`) is how `instructor` extracts validated Pydantic objects from Claude.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **High-throughput self-hosting (`vLLM`)** → next lesson (`07 Optional — vLLM`)
-> * $\color{#0288D1}\bullet$ **Using tools for structured Pydantic extraction (`instructor`) & ReAct reasoning** → `Module 1.3` (`01` & `03`)
-> * $\color{#0288D1}\bullet$ **Stateful LangGraph `ToolNode`, `@tool` decorators, MCP servers & Human-in-the-Loop approvals** → `Phase 3` (`Modules 3.1`–`3.5`)
+> * **High-throughput self-hosting (`vLLM`)** → next lesson (`07 Optional — vLLM`)
+> * **Using tools for structured Pydantic extraction (`instructor`) & ReAct reasoning** → `Module 1.3` (`01` & `03`)
+> * **Stateful LangGraph `ToolNode`, `@tool` decorators, MCP servers & Human-in-the-Loop approvals** → `Phase 3` (`Modules 3.1`–`3.5`)
 
 ---
 
@@ -268,7 +268,7 @@ for _ in range(5):
         msgs.append({"role": "tool", "tool_call_id": call.id, "content": run_tool(args)})
 ```
 
-* $\color{#2E7D32}\bullet$ **5-Step Handshake:** Offer schemas → Model emits `tool_calls` → **You validate & execute** → Append `role="tool"` + `tool_call_id` → Model answers!
+* **5-Step Handshake:** Offer schemas → Model emits `tool_calls` → **You validate & execute** → Append `role="tool"` + `tool_call_id` → Model answers!
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -289,11 +289,11 @@ for _ in range(5):
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}\textsf{1. Who Executes Tools and the Parallel}$ `tool_call_id` $\large\color{#2E7D32}\textsf{Rule}$
-* $\color{#2E7D32}\bullet$ **Your Python app executes `get_weather`—never the LLM!** The model only emits structured JSON requesting the call.
-* $\color{#D32F2F}\bullet$ **Skipping 1 of 2 parallel results:** The API immediately rejects the next request with **`400 BadRequestError`** because every `tool_call_id` in the assistant's `tool_calls` list *must* have a matching `role="tool"` response!
+* **Your Python app executes `get_weather`—never the LLM!** The model only emits structured JSON requesting the call.
+* **Skipping 1 of 2 parallel results:** The API immediately rejects the next request with **`400 BadRequestError`** because every `tool_call_id` in the assistant's `tool_calls` list *must* have a matching `role="tool"` response!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Letting the LLM Self-Correct Validation Errors}}$
-* $\color{#2E7D32}\bullet$ **Catch `ValidationError` and return the error message as the `role="tool"` content** (e.g., `"Invalid arguments: city must be non-empty"`). On the next loop round (bounded by `max_rounds`), the model reads the error and fixes its own arguments cleanly!
+* **Catch `ValidationError` and return the error message as the `role="tool"` content** (e.g., `"Invalid arguments: city must be non-empty"`). On the next loop round (bounded by `max_rounds`), the model reads the error and fixes its own arguments cleanly!
 
 ---
 

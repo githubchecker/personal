@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 02, your **Hybrid Search + RRF** pipeline casts a wide net and achieves strong **`Recall@50`** (`~95%` of the time, the exact answer sits *somewhere* inside those 50 fused chunks). Yet when you slice the top-5 chunks for the LLM, answers still miss the mark! Why? Because neither a **bi-encoder** (which embedded the query and each chunk *separately*) nor **BM25** (word counts) ever actually **read the query and chunk side-by-side**. As a result, the true golden chunk frequently sits buried at **Rank #14** while mediocre look-alikes hog slots #1–#5! A **Cross-Encoder Reranker** reads `(query, chunk)` **together** and promotes Rank #14 straight to **Rank #1**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** After Lesson 02, your **Hybrid Search + RRF** pipeline casts a wide net and achieves strong **`Recall@50`** (`~95%` of the time, the exact answer sits *somewhere* inside those 50 fused chunks). Yet when you slice the top-5 chunks for the LLM, answers still miss the mark! Why? Because neither a **bi-encoder** (which embedded the query and each chunk *separately*) nor **BM25** (word counts) ever actually **read the query and chunk side-by-side**. As a result, the true golden chunk frequently sits buried at **Rank #14** while mediocre look-alikes hog slots #1–#5! A **Cross-Encoder Reranker** reads `(query, chunk)` **together** and promotes Rank #14 straight to **Rank #1**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Module 0.2 (PyTorch Inference):** `torch.inference_mode()` and GPU vs. CPU throughput trade-offs.
   * **Lesson 2.3.02 (Hybrid Search and RRF):** Producing the high-recall `top-50` candidate shortlist.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Laser-sharp **Top-5 precision** (boosting both `MRR` and `Precision@5`), the **Module 2.3 Hybrid Enterprise Search Milestone** (`Lesson 06`), and the **Phase 2 Capstone**!
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Cross-encoder reranking appears in ~65% of RAG job descriptions** and is widely regarded as the **highest-ROI precision boost** after Hybrid Search. Explaining **Two-Stage Retrieval (`Retrieve 50 → Rerank 5`)** cleanly — including *why* you cannot run a cross-encoder over 1 million chunks directly — is a mandatory interview skill!
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Laser-sharp **Top-5 precision** (boosting both `MRR` and `Precision@5`), the **Module 2.3 Hybrid Enterprise Search Milestone** (`Lesson 06`), and the **Phase 2 Capstone**!
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** **Cross-encoder reranking appears in ~65% of RAG job descriptions** and is widely regarded as the **highest-ROI precision boost** after Hybrid Search. Explaining **Two-Stage Retrieval (`Retrieve 50 → Rerank 5`)** cleanly — including *why* you cannot run a cross-encoder over 1 million chunks directly — is a mandatory interview skill!
 
 ---
 
@@ -115,8 +115,8 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Production Standard):** Two-stage **`Hybrid Top-50 → Cross-Encoder Top-5`** using **Cohere `AsyncClientV2`** (`rerank-v5.0-fast` / `rerank-v5.0-pro`) for zero-ops cloud speed, OR **`BAAI/bge-reranker-v2-m3`** (GPU) / **`cross-encoder/ms-marco-MiniLM-L-6-v2`** (CPU) for self-hosted privacy!
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Tuning):** Tuning shortlist width (`top-25` on CPU vs. `top-50` on GPU/API) and enabling Cohere Rerank 5 **Context Focus (`relevant_spans`)**.
+> * **Core 80/20 (Daily Production Standard):** Two-stage **`Hybrid Top-50 → Cross-Encoder Top-5`** using **Cohere `AsyncClientV2`** (`rerank-v5.0-fast` / `rerank-v5.0-pro`) for zero-ops cloud speed, OR **`BAAI/bge-reranker-v2-m3`** (GPU) / **`cross-encoder/ms-marco-MiniLM-L-6-v2`** (CPU) for self-hosted privacy!
+> * **Occasional (Specialized Tuning):** Tuning shortlist width (`top-25` on CPU vs. `top-50` on GPU/API) and enabling Cohere Rerank 5 **Context Focus (`relevant_spans`)**.
 
 ---
 

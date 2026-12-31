@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01 OpenAI SDK` (same `openai` package & `chat.completions` shape) and `Module 1.1` (`Async` FastAPI + `lifespan` + error handling).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `04 LiteLLM Multi-Provider Router` (`Azure OpenAI → OpenAI → Anthropic` failover chain), `Phase 2` enterprise RAG, and `Phase 5` (Azure AI-102 deep-dive).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **Azure OpenAI appears in ~85% of enterprise AI job postings.** Almost every call line stays identical to `01`—only the **client class**, **deployment name**, and **keyless Entra ID auth** change.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01 OpenAI SDK` (same `openai` package & `chat.completions` shape) and `Module 1.1` (`Async` FastAPI + `lifespan` + error handling).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `04 LiteLLM Multi-Provider Router` (`Azure OpenAI → OpenAI → Anthropic` failover chain), `Phase 2` enterprise RAG, and `Phase 5` (Azure AI-102 deep-dive).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **Azure OpenAI appears in ~85% of enterprise AI job postings.** Almost every call line stays identical to `01`—only the **client class**, **deployment name**, and **keyless Entra ID auth** change.
 
 ---
 
@@ -79,9 +79,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Using **`AsyncAzureOpenAI`**, passing your **deployment name** to `model=`, authenticating keylessly with **`DefaultAzureCredential`**, handling **`content_filter`** errors, and knowing **Azure OpenAI vs. Direct OpenAI** trade-offs.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Enterprise Architecture):** Deploying chat + **embedding** models inside **Azure AI Foundry**, and routing traffic over **VNet Private Endpoints**.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Deferred to Phase 5):** Portal RBAC setup, custom blocklists, and AI-102 compliance dashboards (`Phase 5.1` & `5.2`).
+> * **Daily Core (90% of Real AI Work):** Using **`AsyncAzureOpenAI`**, passing your **deployment name** to `model=`, authenticating keylessly with **`DefaultAzureCredential`**, handling **`content_filter`** errors, and knowing **Azure OpenAI vs. Direct OpenAI** trade-offs.
+> * **Occasional (Enterprise Architecture):** Deploying chat + **embedding** models inside **Azure AI Foundry**, and routing traffic over **VNet Private Endpoints**.
+> * **Reference Only (Deferred to Phase 5):** Portal RBAC setup, custom blocklists, and AI-102 compliance dashboards (`Phase 5.1` & `5.2`).
 
 ---
 
@@ -206,12 +206,12 @@ async def safe_azure_chat(prompt: str) -> str:
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Enterprise Primary + Failover (`04 LiteLLM`):** A very common enterprise architecture routes primary traffic to **Azure OpenAI** (compliance + enterprise billing) and fails over to **Direct OpenAI** or **Anthropic** during regional quota spikes!
+* **Enterprise Primary + Failover (`04 LiteLLM`):** A very common enterprise architecture routes primary traffic to **Azure OpenAI** (compliance + enterprise billing) and fails over to **Direct OpenAI** or **Anthropic** during regional quota spikes!
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Unifying Azure OpenAI + OpenAI + Anthropic behind one failover router (`LiteLLM`)** → next lesson (`04 LiteLLM Multi-Provider Router`)
-> * $\color{#0288D1}\bullet$ **Full Azure AI Foundry Prompt Flow, RBAC, Content Safety API & AI-102 exam mastery** → `Phase 5` (`Modules 5.1` & `5.2`)
+> * **Unifying Azure OpenAI + OpenAI + Anthropic behind one failover router (`LiteLLM`)** → next lesson (`04 LiteLLM Multi-Provider Router`)
+> * **Full Azure AI Foundry Prompt Flow, RBAC, Content Safety API & AI-102 exam mastery** → `Phase 5` (`Modules 5.1` & `5.2`)
 
 ---
 
@@ -259,7 +259,7 @@ client = AsyncAzureOpenAI(
 resp = await client.chat.completions.create(model="<DEPLOYMENT_NAME>", messages=[...])
 ```
 
-* $\color{#2E7D32}\bullet$ **4 Azure Essentials:** `AsyncAzureOpenAI` · `model=<DEPLOYMENT_NAME>` · `DefaultAzureCredential` · handle `content_filter` on both errors and `finish_reason`.
+* **4 Azure Essentials:** `AsyncAzureOpenAI` · `model=<DEPLOYMENT_NAME>` · `DefaultAzureCredential` · handle `content_filter` on both errors and `finish_reason`.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -280,12 +280,12 @@ resp = await client.chat.completions.create(model="<DEPLOYMENT_NAME>", messages=
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing 404 DeploymentNotFound}}$
-* $\color{#D32F2F}\bullet$ Azure OpenAI routes by your custom **deployment name**, not the underlying base model ID.
-* $\color{#2E7D32}\bullet$ **Fix:** Pass **`model="finance-chat-prod"`** (and load that deployment name from an env variable!).
+* Azure OpenAI routes by your custom **deployment name**, not the underlying base model ID.
+* **Fix:** Pass **`model="finance-chat-prod"`** (and load that deployment name from an env variable!).
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Cloud RBAC Role and Output Content Filtering}}$
-* $\color{#0288D1}\bullet$ **Cloud `403`:** Locally, `DefaultAzureCredential` uses your personal `az login` identity; in the cloud, it uses the app's **Managed Identity**, which must explicitly be granted the **`Cognitive Services OpenAI User`** RBAC role!
-* $\color{#2E7D32}\bullet$ **Output content filter:** Unlike blocked *inputs* (which raise `BadRequestError`), filtered *outputs* return `200 OK` with **`finish_reason == "content_filter"`** and truncated/`None` text—always check `finish_reason` before reading `.content`!
+* **Cloud `403`:** Locally, `DefaultAzureCredential` uses your personal `az login` identity; in the cloud, it uses the app's **Managed Identity**, which must explicitly be granted the **`Cognitive Services OpenAI User`** RBAC role!
+* **Output content filter:** Unlike blocked *inputs* (which raise `BadRequestError`), filtered *outputs* return `200 OK` with **`finish_reason == "content_filter"`** and truncated/`None` text—always check `finish_reason` before reading `.content`!
 
 ---
 

@@ -15,9 +15,9 @@
 
 **Retrieval-Augmented Generation (RAG)** is the single highest-demand skill cluster in enterprise AI engineering — appearing in **~85–90% of AI Engineer and AI Solutions Architect job descriptions**. This phase takes you step-by-step from a naive 40-line demo to a **production, multimodal, hybrid-search, eval-backed Enterprise Document Intelligence Platform**.
 
-* $\color{#00897B}\blacktriangleright$ **🚀 Fast Track (~7 Weeks · 18 Core Files):** Complete all **`🔴 MUST`**, **`🟡 SHOULD`**, **`🟢 MILESTONE`**, and **`🟢 CAPSTONE`** files (`100%` of `> 40%` JD-frequency skills). Skim the 5 **`⚪ OPTIONAL`** awareness lessons for architecture whiteboarding.
-* $\color{#4A148C}\blacktriangleright$ **📚 Full Track (~8 Weeks · All 23 Files):** Complete every core lesson plus hands-on exploration of **Weaviate**, **Contextual Compression (`LLMLingua-2`)**, **GraphRAG (Neo4j)**, **ColPali / `ColQwen2`**, and **Multimodal Chunking**.
-* $\color{#2E7D32}\blacktriangleright$ **🧪 2-Stage Runnable Milestones:** Every milestone (`2.1.06`, `2.3.06`, `2.4.04`) and the **Phase 2 Capstone** run in **Stage A (`$0.00` offline harness)** with zero paid keys AND **Stage B (live async cloud/local wiring)** using environment-driven model IDs (`.env`).
+* **🚀 Fast Track (~7 Weeks · 18 Core Files):** Complete all **`🔴 MUST`**, **`🟡 SHOULD`**, **`🟢 MILESTONE`**, and **`🟢 CAPSTONE`** files (`100%` of `> 40%` JD-frequency skills). Skim the 5 **`⚪ OPTIONAL`** awareness lessons for architecture whiteboarding.
+* **📚 Full Track (~8 Weeks · All 23 Files):** Complete every core lesson plus hands-on exploration of **Weaviate**, **Contextual Compression (`LLMLingua-2`)**, **GraphRAG (Neo4j)**, **ColPali / `ColQwen2`**, and **Multimodal Chunking**.
+* **🧪 2-Stage Runnable Milestones:** Every milestone (`2.1.06`, `2.3.06`, `2.4.04`) and the **Phase 2 Capstone** run in **Stage A (`$0.00` offline harness)** with zero paid keys AND **Stage B (live async cloud/local wiring)** using environment-driven model IDs (`.env`).
 
 ```mermaid
 flowchart TB
@@ -52,7 +52,7 @@ flowchart TB
 
 ### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Module 2.1 — RAG Pipeline Architecture (100\% Mandatory)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
 | :---: | :--- | :---: | :---: | :--- |
 | **01** | [RAG Pipeline Architecture](Module%202.1%20-%20RAG%20Pipeline%20Architecture/01%20RAG%20Pipeline%20Architecture.md) | `🔴 MUST` | `~90%` | 2-phase async RAG, XML grounding, RAG vs. Fine-Tuning vs. Long-Context, Advanced RAG preview |
 | **02** | [Document Ingestion Pipeline](Module%202.1%20-%20RAG%20Pipeline%20Architecture/02%20Document%20Ingestion%20Pipeline.md) | `🔴 MUST` | `JD Verified` | `PyMuPDF`, `Docling` (MIT), `pdfplumber`, OCR, Azure Doc Intel, connectors, `content_hash` & `UploadFile` |
@@ -63,7 +63,7 @@ flowchart TB
 
 ### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Module 2.2 — High-Capacity Vector Infrastructure}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
 | :---: | :--- | :---: | :---: | :--- |
 | **01** | [pgvector and HNSW Tuning](Module%202.2%20-%20Vector%20Infrastructure/01%20pgvector%20and%20HNSW%20Tuning.md) | `🔴 MUST` | `~80%` | HNSW (`m`, `ef_construction`, `ef_search`), `iterative_scan`, `halfvec`, `asyncpg` pool, Azure Postgres Flex |
 | **02** | [Pinecone](Module%202.2%20-%20Vector%20Infrastructure/02%20Pinecone.md) | `🔴 MUST` | `~65%` | Serverless vs. Pod, Namespaces multi-tenancy, numeric date pre-filters, SDK `v10/v11` Document Indexes |
@@ -73,7 +73,7 @@ flowchart TB
 
 ### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Module 2.3 — Advanced Search and Fusion}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
 | :---: | :--- | :---: | :---: | :--- |
 | **01** | [BM25 Sparse Retrieval](Module%202.3%20-%20Advanced%20Search%20and%20Fusion/01%20BM25%20Sparse%20Retrieval.md) | `🔴 MUST` | `JD Verified` | Exact codes (`ORA-00942`/`SKU-A9920`), punctuation-safe regex tokenization, Postgres FTS, Azure AI Search, ES |
 | **02** | [Hybrid Search and RRF](Module%202.3%20-%20Advanced%20Search%20and%20Fusion/02%20Hybrid%20Search%20and%20RRF.md) | `🔴 MUST` | `~72%` | Hand-traced RRF (`k = 60`), pure-Python & Weighted RRF, Postgres SQL RRF CTE, Azure AI Search Hybrid |
@@ -84,7 +84,7 @@ flowchart TB
 
 ### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Module 2.4 — Multimodal and Vision RAG}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Lesson}}$ | $\color{#00695C}\textsf{\textbf{Priority}}$ | $\color{#BF360C}\textsf{\textbf{JD Signal}}$ | $\color{#1B5E20}\textsf{\textbf{Core Outcome}}$ |
 | :---: | :--- | :---: | :---: | :--- |
 | **01** | [Vision-Language Models for Documents](Module%202.4%20-%20Multimodal%20and%20Vision%20RAG/01%20Vision-Language%20Models%20for%20Documents.md) | `🔴 MUST` | `~62%` | OpenAI/Claude/Gemini native PDF vision, Azure Doc Intel, Vision + Pydantic JSON, VLM-to-Text vs. live PNG |
 | **02** | [ColPali Architecture](Module%202.4%20-%20Multimodal%20and%20Vision%20RAG/02%20ColPali.md) | `⚪ OPTIONAL` | `~30% (Arch)` | OCR-free `ColPali`/`ColQwen2` page-patch retrieval, worked `MaxSim` matrix, `byaldi`, `~85×` storage math |
@@ -93,7 +93,7 @@ flowchart TB
 
 ### $\large\color{#C2185B}\blacktriangleright\space\color{#880E4F}{\textsf{Integrative Capstone — Portfolio Project 1 (Ship to GitHub!)}}$
 
-| $\color{#4A148C}\textsf{\textbf{\#}}$ | $\color{#0D47A1}\textsf{\textbf{Deliverable}}$ | $\color{#00695C}\textsf{\textbf{Track}}$ | $\color{#1B5E20}\textsf{\textbf{What It Ships}}$ |
+| $\color{#4A148C}\textsf{\textbf{No.}}$ | $\color{#0D47A1}\textsf{\textbf{Deliverable}}$ | $\color{#00695C}\textsf{\textbf{Track}}$ | $\color{#1B5E20}\textsf{\textbf{What It Ships}}$ |
 | :---: | :--- | :---: | :--- |
 | **22** | [Phase 2 Capstone — Enterprise Document Intelligence Platform](Phase%202%20Capstone%20-%20Enterprise%20Document%20Intelligence%20Platform.md) | `🟢 PORTFOLIO 1` | Dual-mode (`MOCK_MODE=true` + Live Azure) FastAPI SSE gateway, `pgvector` HNSW + `tsvector` SQL RRF, Cohere v5.0 rerank fallback, Vision routing, `pytest` CI, Docker & Azure Container Apps blueprint! *(22 lessons + this README = 23 files total.)* |
 

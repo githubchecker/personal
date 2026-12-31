@@ -102,9 +102,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Encapsulating state in classes (`class DocumentChunker:`), `__init__`, `self`, `@property` for clean computed attributes, `@classmethod` for factory constructors (`LLMClient.from_env()`), Pydantic models for structured schema validation, and essential dunders (`__repr__`, `__call__`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Framework Integration):** Subclassing base classes (`class CustomEmbedding(BaseEmbedding):`), `__enter__` and `__exit__` for custom context managers, `@abstractmethod`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Metaprogramming):** Metaclasses (`type`), `__slots__`, multiple inheritance diamond resolution (MRO C3 linearization), arithmetic operator overloading (`__add__`, `__matmul__`).
+> * **Daily Core (90% of Real AI Work):** Encapsulating state in classes (`class DocumentChunker:`), `__init__`, `self`, `@property` for clean computed attributes, `@classmethod` for factory constructors (`LLMClient.from_env()`), Pydantic models for structured schema validation, and essential dunders (`__repr__`, `__call__`).
+> * **Occasional (Framework Integration):** Subclassing base classes (`class CustomEmbedding(BaseEmbedding):`), `__enter__` and `__exit__` for custom context managers, `@abstractmethod`.
+> * **Reference Only (Exhaustive and Metaprogramming):** Metaclasses (`type`), `__slots__`, multiple inheritance diamond resolution (MRO C3 linearization), arithmetic operator overloading (`__add__`, `__matmul__`).
 
 ---
 

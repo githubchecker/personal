@@ -456,10 +456,10 @@ Look at the complete gateway above. If you deploy **4 container replicas** of th
 
 <br/>
 
-* $\color{#D32F2F}\bullet$ **Two in-memory structures that split across 4 containers:**
+* **Two in-memory structures that split across 4 containers:**
   1. **`slowapi`'s default in-memory rate-limit counters** (each replica tracks only ~25% of a user's requests, giving them `4×` the limit!).
   2. **`app.state.usage` token & dollar ledger** (each replica holds only its own partial usage dictionary!).
-* $\color{#2E7D32}\bullet$ **Production replacement:** Back `slowapi` with shared **Redis (`storage_uri="redis://..."`)**, and write usage & cost records into **PostgreSQL / Redis** (explored alongside semantic caching & `BudgetManager` in **Phase 4.4**)!
+* **Production replacement:** Back `slowapi` with shared **Redis (`storage_uri="redis://..."`)**, and write usage & cost records into **PostgreSQL / Redis** (explored alongside semantic caching & `BudgetManager` in **Phase 4.4**)!
 
 </details>
 

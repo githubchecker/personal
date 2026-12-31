@@ -62,9 +62,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Standard type annotations (`int`, `str`, `float`, `bool`, `list[str]`, `dict[str, Any]`), `T | None` (or `Optional[T]`) for optional arguments, Pydantic `BaseModel` for defining structured LLM outputs, validating JSON via `model.model_validate_json()`, and dumping models via `model.model_dump()`.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Constrained and Validated Fields):** `Literal["gpt-4o", "claude-3-5-sonnet"]` (restricting model strings), `Field(ge=0, le=1)` (bounding temperature), custom `@field_validator`, and `TypedDict` + `Annotated` (lightweight typed dictionaries — **becomes `🟢 Core` in Phase 3 LangGraph state schemas**!).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive Typing):** `TypeVar`, `Generic[T]`, `Protocol` (structural subtyping).
+> * **Daily Core (90% of Real AI Work):** Standard type annotations (`int`, `str`, `float`, `bool`, `list[str]`, `dict[str, Any]`), `T | None` (or `Optional[T]`) for optional arguments, Pydantic `BaseModel` for defining structured LLM outputs, validating JSON via `model.model_validate_json()`, and dumping models via `model.model_dump()`.
+> * **Occasional (Constrained and Validated Fields):** `Literal["gpt-4o", "claude-3-5-sonnet"]` (restricting model strings), `Field(ge=0, le=1)` (bounding temperature), custom `@field_validator`, and `TypedDict` + `Annotated` (lightweight typed dictionaries — **becomes `🟢 Core` in Phase 3 LangGraph state schemas**!).
+> * **Reference Only (Exhaustive Typing):** `TypeVar`, `Generic[T]`, `Protocol` (structural subtyping).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{22.1 Basic type hints}}$
 

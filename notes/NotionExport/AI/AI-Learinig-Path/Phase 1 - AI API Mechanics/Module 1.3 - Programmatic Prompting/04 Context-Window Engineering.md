@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.0.7` & `0.3.1` (`tiktoken` token budgeting), `1.2.02` (Prompt Caching), and `03 Reasoning Patterns` (Few-Shot / CoT / `o3`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** **Phase 2** (why chunked RAG beats stuffing a 1M context window), **Phase 3** (LangGraph agent memory trimming), and **Phase 4.4** (Prompt Caching & LLMLingua compression).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Every wasted input token costs money and slows Time-to-First-Token on **every single call**. Designing clean **sliding-window + summarisation buffers**, **cache-friendly prefix ordering**, and **reasoning-model routing** directly controls both latency and monthly cloud spend.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `0.0.7` & `0.3.1` (`tiktoken` token budgeting), `1.2.02` (Prompt Caching), and `03 Reasoning Patterns` (Few-Shot / CoT / `o3`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** **Phase 2** (why chunked RAG beats stuffing a 1M context window), **Phase 3** (LangGraph agent memory trimming), and **Phase 4.4** (Prompt Caching & LLMLingua compression).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** Every wasted input token costs money and slows Time-to-First-Token on **every single call**. Designing clean **sliding-window + summarisation buffers**, **cache-friendly prefix ordering**, and **reasoning-model routing** directly controls both latency and monthly cloud spend.
 
 ---
 
@@ -80,9 +80,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Counting exact budgets with **`tiktoken`**, combining a **sliding window + rolling summary**, ordering prompts **stable-first** for KV-cache hits, and knowing when **chunked RAG beats long-context stuffing**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Hard Logic & Cost Control):** Integrating **reasoning models (`o3`, `DeepSeek-R1`)** strictly on hard tasks while reserving plenty of **`max_completion_tokens`**.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Phase 4):** Prompt compression models like `LLMLingua-2` (`Phase 2.3` & `4.4`).
+> * **Daily Core (90% of Real AI Work):** Counting exact budgets with **`tiktoken`**, combining a **sliding window + rolling summary**, ordering prompts **stable-first** for KV-cache hits, and knowing when **chunked RAG beats long-context stuffing**.
+> * **Occasional (Hard Logic & Cost Control):** Integrating **reasoning models (`o3`, `DeepSeek-R1`)** strictly on hard tasks while reserving plenty of **`max_completion_tokens`**.
+> * **Reference Only (Phase 4):** Prompt compression models like `LLMLingua-2` (`Phase 2.3` & `4.4`).
 
 ---
 
@@ -207,13 +207,13 @@ Integrating dedicated **reasoning models** (`o3`, `o3-mini`, `DeepSeek-R1`) requ
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Direct Foundation for Phase 2 (RAG) & Phase 3 (Agents):** Phase 2's chunking/retrieval solves *document* context limits, while Phase 3's LangGraph checkpointers use these exact **sliding-window + summarisation** reducers to stop long-running agents from overflowing their context!
+* **Direct Foundation for Phase 2 (RAG) & Phase 3 (Agents):** Phase 2's chunking/retrieval solves *document* context limits, while Phase 3's LangGraph checkpointers use these exact **sliding-window + summarisation** reducers to stop long-running agents from overflowing their context!
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Automatic prompt compilation & few-shot selection (`DSPy`)** → next lesson (`05 Optional — DSPy`)
-> * $\color{#0288D1}\bullet$ **Full enterprise chunked RAG pipelines (`pgvector`, Hybrid Search, Reranking)** → `Phase 2`
-> * $\color{#0288D1}\bullet$ **Token-level prompt compression (`LLMLingua-2`) & Redis Semantic Caching** → `Phase 2.3` & `Phase 4.4`
+> * **Automatic prompt compilation & few-shot selection (`DSPy`)** → next lesson (`05 Optional — DSPy`)
+> * **Full enterprise chunked RAG pipelines (`pgvector`, Hybrid Search, Reranking)** → `Phase 2`
+> * **Token-level prompt compression (`LLMLingua-2`) & Redis Semantic Caching** → `Phase 2.3` & `Phase 4.4`
 
 ---
 
@@ -246,9 +246,9 @@ Integrating dedicated **reasoning models** (`o3`, `o3-mini`, `DeepSeek-R1`) requ
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}
 
-* $\color{#2E7D32}\bullet$ **Budget:** `system + rolling_summary + recent_turns + retrieved_chunks + reserved_output <= context_window` (counted via `tiktoken`).
-* $\color{#2E7D32}\bullet$ **KV Cache Order:** **Static prefix FIRST** (`system` + examples) → **Dynamic tail LAST** (timestamps + user query).
-* $\color{#2E7D32}\bullet$ **Reasoning Models (`o3`, `DeepSeek-R1`):** 10–120s latency, 5–20× cost (hidden thinking billed as output!), generous `max_completion_tokens`, route selectively!
+* **Budget:** `system + rolling_summary + recent_turns + retrieved_chunks + reserved_output <= context_window` (counted via `tiktoken`).
+* **KV Cache Order:** **Static prefix FIRST** (`system` + examples) → **Dynamic tail LAST** (timestamps + user query).
+* **Reasoning Models (`o3`, `DeepSeek-R1`):** 10–120s latency, 5–20× cost (hidden thinking billed as output!), generous `max_completion_tokens`, route selectively!
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -269,12 +269,12 @@ Integrating dedicated **reasoning models** (`o3`, `o3-mini`, `DeepSeek-R1`) requ
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing the Broken KV / Prompt Cache}}$
-* $\color{#D32F2F}\bullet$ **Why 0% hits:** Prefix KV caches match byte-for-byte from **Token #1** up to the first changed token. Because the timestamp changed every second on Line 1, it invalidated the entire 4,000-token manual on every single call!
-* $\color{#2E7D32}\bullet$ **Fix:** Put the **unchanging 4,000-token policy manual FIRST** in the system prompt, and move the dynamic timestamp to the **very end** (inside the `user` message).
+* **Why 0% hits:** Prefix KV caches match byte-for-byte from **Token #1** up to the first changed token. Because the timestamp changed every second on Line 1, it invalidated the entire 4,000-token manual on every single call!
+* **Fix:** Put the **unchanging 4,000-token policy manual FIRST** in the system prompt, and move the dynamic timestamp to the **very end** (inside the `user` message).
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Why o3-mini Returned Empty Text}}$
-* $\color{#D32F2F}\bullet$ On OpenAI `o3` models, `max_completion_tokens` covers **both hidden internal reasoning tokens AND visible output tokens**. The model spent all 200 tokens thinking internally before writing a single visible word!
-* $\color{#2E7D32}\bullet$ **Fix:** Provide a generous `max_completion_tokens` ceiling (e.g., `2048–4096`) and adjust `reasoning_effort` (`"low"` / `"medium"` / `"high"`) to control cost and latency.
+* On OpenAI `o3` models, `max_completion_tokens` covers **both hidden internal reasoning tokens AND visible output tokens**. The model spent all 200 tokens thinking internally before writing a single visible word!
+* **Fix:** Provide a generous `max_completion_tokens` ceiling (e.g., `2048–4096`) and adjust `reasoning_effort` (`"low"` / `"medium"` / `"high"`) to control cost and latency.
 
 ---
 

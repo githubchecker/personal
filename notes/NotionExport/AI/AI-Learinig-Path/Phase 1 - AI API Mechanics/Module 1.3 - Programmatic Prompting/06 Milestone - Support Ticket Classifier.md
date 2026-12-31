@@ -43,8 +43,8 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Accuracy vs. Token Cost Trade-Off}}$
-> * $\color{#00C853}\blacktriangleright$ **Core Backbone (`Stage A` & `Stage B`):** Strict 5-value `Department` `Enum`, injection-safe `<user_ticket>` wrapping, balanced Few-Shot examples, and side-by-side accuracy + token measurement.
-> * $\color{#FFB300}\blacktriangleright$ **Architect Discipline:** Never guess whether Few-Shot or CoT is worth the extra token bill—**measure** accuracy lift vs. token cost on a fixed labelled dataset!
+> * **Core Backbone (`Stage A` & `Stage B`):** Strict 5-value `Department` `Enum`, injection-safe `<user_ticket>` wrapping, balanced Few-Shot examples, and side-by-side accuracy + token measurement.
+> * **Architect Discipline:** Never guess whether Few-Shot or CoT is worth the extra token bill—**measure** accuracy lift vs. token cost on a fixed labelled dataset!
 
 | $\color{#4A148C}\textsf{\textbf{Lesson}}$ | $\color{#0D47A1}\textsf{\textbf{Component in Classifier}}$ | $\color{#BF360C}\textsf{\textbf{Failure Prevented}}$ |
 | :---: | :--- | :--- |
@@ -247,8 +247,8 @@ Why does constraining `department: Department` (a 5-value `Enum`) **and** puttin
 
 <br/>
 
-* $\color{#2E7D32}\bullet$ **Strict `Enum` routing + injection resistance:** Constraining `department` to 5 legal `Enum` values guarantees downstream routing never breaks on `"Billing Dept"` or `"finance"`—and even on a prompt-injection ticket trying to force `"HACKED"`, Pydantic + constrained decoding physically blocks invalid output!
-* $\color{#0288D1}\bullet$ **Reasoning-first CoT (`v3_cot`):** Putting `reasoning: str` *before* `department` lets the model disentangle overlapping clues (*"seats upgrade"* vs. *"prorated invoice looks wrong"* → `billing`) before locking in the final label—while letting you log `reasoning` cleanly for human QA!
+* **Strict `Enum` routing + injection resistance:** Constraining `department` to 5 legal `Enum` values guarantees downstream routing never breaks on `"Billing Dept"` or `"finance"`—and even on a prompt-injection ticket trying to force `"HACKED"`, Pydantic + constrained decoding physically blocks invalid output!
+* **Reasoning-first CoT (`v3_cot`):** Putting `reasoning: str` *before* `department` lets the model disentangle overlapping clues (*"seats upgrade"* vs. *"prorated invoice looks wrong"* → `billing`) before locking in the final label—while letting you log `reasoning` cleanly for human QA!
 
 </details>
 

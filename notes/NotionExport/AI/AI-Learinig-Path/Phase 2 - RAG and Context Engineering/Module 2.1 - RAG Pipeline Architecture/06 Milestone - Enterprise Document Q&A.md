@@ -13,16 +13,16 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Milestone Goal and Architecture}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Challenge:}}$** Across Lessons 01–05, you learned every single stage of a core RAG pipeline in isolation. Now it is time to prove you can wire **Ingestion (`02`) → Chunking (`03`) → Embeddings (`04`) → Grounded Citations (`01`) → Leak-Free Evaluation (`05`)** into one working enterprise Document QA system — and **prove with hard numbers (`Recall@5` and `MRR`)** that smarter chunking beats naive chunking!
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Every lesson in Module 2.1 (`01` through `05`) plus Phase 1 async API and XML prompt-isolation habits.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Exposes the one giant bottleneck we still have — storing vectors in an in-memory Python list (`O(n)` scan) — which directly motivates **Module 2.2 (`pgvector`, Pinecone, Qdrant)**!
+* **$\color{#B71C1C}{\textsf{The Challenge:}}$** Across Lessons 01–05, you learned every single stage of a core RAG pipeline in isolation. Now it is time to prove you can wire **Ingestion (`02`) → Chunking (`03`) → Embeddings (`04`) → Grounded Citations (`01`) → Leak-Free Evaluation (`05`)** into one working enterprise Document QA system — and **prove with hard numbers (`Recall@5` and `MRR`)** that smarter chunking beats naive chunking!
+* **$\color{#01579B}{\textsf{Builds on:}}$** Every lesson in Module 2.1 (`01` through `05`) plus Phase 1 async API and XML prompt-isolation habits.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Exposes the one giant bottleneck we still have — storing vectors in an in-memory Python list (`O(n)` scan) — which directly motivates **Module 2.2 (`pgvector`, Pinecone, Qdrant)**!
 
 ### $\large\color{#1565C0}\blacktriangleright\space\color{#0D47A1}{\textsf{Success Criteria (Definition of Done)}}$
 
-* $\color{#2E7D32}\bullet$ **Ingests a real multi-page PDF** (including a simulated **image-only scanned page**) using our `len(text) < 30` OCR fallback router, preserving `{source, page}` metadata.
-* $\color{#2E7D32}\bullet$ **Benchmarks `Recall@5` and `MRR` before vs. after a chunking change** using a **leak-free Golden QA Set** anchored to `(source, page, evidence_span)` — never chunk array IDs!
-* $\color{#2E7D32}\bullet$ **Generates grounded answers with `(p.N)` citations** wrapped inside `<retrieved_context>` XML boundaries.
-* $\color{#2E7D32}\bullet$ **Runs in Two Clean Stages:**
+* **Ingests a real multi-page PDF** (including a simulated **image-only scanned page**) using our `len(text) < 30` OCR fallback router, preserving `{source, page}` metadata.
+* **Benchmarks `Recall@5` and `MRR` before vs. after a chunking change** using a **leak-free Golden QA Set** anchored to `(source, page, evidence_span)` — never chunk array IDs!
+* **Generates grounded answers with `(p.N)` citations** wrapped inside `<retrieved_context>` XML boundaries.
+* **Runs in Two Clean Stages:**
   * **Stage A (100% Offline, `$0.00`):** Auto-generates a realistic PDF right on disk and runs the full ingestion + chunking + `Recall@5` benchmark with zero paid API keys.
   * **Stage B (Live Production Upgrade):** Swaps the local embedder for batched `AsyncOpenAI` (`text-embedding-3-small`) + live cited generation using your `.env` `CHAT_MODEL` (scales straight to any 500-page PDF!).
 
@@ -358,9 +358,9 @@ if __name__ == "__main__":
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{What You Will Observe When You Run Stage A}}$
 
-* $\color{#0288D1}\blacktriangleright$ **Page 8 OCR Fallback Fires Automatically:** Because Page 8 was embedded as a raw PNG with zero text layer, `len(text) < 30` detects it cleanly and routes it to OCR — allowing Question #8 (*"7 calendar years"*) to be retrieved instead of silently disappearing!
-* $\color{#0288D1}\blacktriangleright$ **Smaller Focused Chunks Jump `MRR` and `Recall@5`:** In the baseline (`chunk_size=1000`), every page mixes 4 completely unrelated policies into one noisy vector — pushing the right page down the rankings. Splitting into focused overlapping chunks isolates each policy into its own clean vector, immediately sharpening rank #1 precision (`MRR`) and top-5 recall!
-* $\color{#0288D1}\blacktriangleright$ **Zero Chunk-ID Leakage:** Notice `len(baseline_chunks)` is `8` while `len(improved_chunks)` is `~24` — yet both are judged against the **exact same `GOLDEN_SET`** because relevance checks `(expected_page, evidence_span)`, NOT array index integers!
+* **Page 8 OCR Fallback Fires Automatically:** Because Page 8 was embedded as a raw PNG with zero text layer, `len(text) < 30` detects it cleanly and routes it to OCR — allowing Question #8 (*"7 calendar years"*) to be retrieved instead of silently disappearing!
+* **Smaller Focused Chunks Jump `MRR` and `Recall@5`:** In the baseline (`chunk_size=1000`), every page mixes 4 completely unrelated policies into one noisy vector — pushing the right page down the rankings. Splitting into focused overlapping chunks isolates each policy into its own clean vector, immediately sharpening rank #1 precision (`MRR`) and top-5 recall!
+* **Zero Chunk-ID Leakage:** Notice `len(baseline_chunks)` is `8` while `len(improved_chunks)` is `~24` — yet both are judged against the **exact same `GOLDEN_SET`** because relevance checks `(expected_page, evidence_span)`, NOT array index integers!
 
 ---
 

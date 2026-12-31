@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.1` (Tokenomics), `0.3.3` (basic sync OpenAI call), and `Module 1.1` (`async def`, `lifespan`, `tenacity` retries, SSE `StreamingResponse`).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `02 Anthropic Claude SDK`, `03 Azure OpenAI`, `04 LiteLLM Router` (which normalizes 100+ providers to Chat Completions format), `06 Tool Calling`, and `Module 1.3` Structured Outputs.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** The OpenAI Python SDK appears in **~90% of AI engineer job postings**. Mastering **`AsyncOpenAI`**, **Responses API vs. Chat Completions**, **crash-free streaming with exact `usage`**, **`o3` rules**, and the **50%-off Batch API** is core daily skill.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `0.3.1` (Tokenomics), `0.3.3` (basic sync OpenAI call), and `Module 1.1` (`async def`, `lifespan`, `tenacity` retries, SSE `StreamingResponse`).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `02 Anthropic Claude SDK`, `03 Azure OpenAI`, `04 LiteLLM Router` (which normalizes 100+ providers to Chat Completions format), `06 Tool Calling`, and `Module 1.3` Structured Outputs.
+> * **$\color{#311B92}{\textsf{Why Care:}}$** The OpenAI Python SDK appears in **~90% of AI engineer job postings**. Mastering **`AsyncOpenAI`**, **Responses API vs. Chat Completions**, **crash-free streaming with exact `usage`**, **`o3` rules**, and the **50%-off Batch API** is core daily skill.
 
 > **Model Currency Note:** Model IDs evolve quickly (`gpt-4.1`, `gpt-4o-mini`, `o3-mini` are solid Road Map examples—always verify live IDs in OpenAI's docs and keep your active model name in `.env`!).
 
@@ -82,9 +82,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Sharing one **`AsyncOpenAI`** client via `lifespan`, choosing **Responses API vs. Chat Completions**, streaming deltas cleanly **with exact token usage**, setting `store=False` for private prompts, handling **`o3` parameter limits**, and catching typed SDK errors.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Cost & Vision):** Sending multimodal **`input_image`** blocks, chaining server-side threads via `previous_response_id`, and saving ~50% on overnight bulk work with the **Batch API**.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Niche / Legacy):** Sync `OpenAI()` (only for tiny CLI scripts), `seed` (best-effort repeatability), `stop` sequences, and deprecated `functions=` (replaced by `tools=`).
+> * **Daily Core (90% of Real AI Work):** Sharing one **`AsyncOpenAI`** client via `lifespan`, choosing **Responses API vs. Chat Completions**, streaming deltas cleanly **with exact token usage**, setting `store=False` for private prompts, handling **`o3` parameter limits**, and catching typed SDK errors.
+> * **Occasional (Cost & Vision):** Sending multimodal **`input_image`** blocks, chaining server-side threads via `previous_response_id`, and saving ~50% on overnight bulk work with the **Batch API**.
+> * **Reference Only (Niche / Legacy):** Sync `OpenAI()` (only for tiny CLI scripts), `seed` (best-effort repeatability), `stop` sequences, and deprecated `functions=` (replaced by `tools=`).
 
 ---
 
@@ -320,16 +320,16 @@ except openai.APIStatusError as err:            # Any other HTTP 4xx/5xx error
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Drop-In Upgrade for `1.1.11 Milestone`:** Replace `MockStreamingLLM.stream_reply()` with `stream_responses()` inside `lifespan`—your FastAPI SSE gateway immediately streams real OpenAI tokens with exact per-user billing!
-* $\color{#00897B}\bullet$ **Half-Price Nightly Workloads:** Real teams run interactive user chat via `AsyncOpenAI` + streaming while sending overnight bulk classification/evals through the **Batch API (50% off)**.
+* **Drop-In Upgrade for `1.1.11 Milestone`:** Replace `MockStreamingLLM.stream_reply()` with `stream_responses()` inside `lifespan`—your FastAPI SSE gateway immediately streams real OpenAI tokens with exact per-user billing!
+* **Half-Price Nightly Workloads:** Real teams run interactive user chat via `AsyncOpenAI` + streaming while sending overnight bulk classification/evals through the **Batch API (50% off)**.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Anthropic Claude (`AsyncAnthropic`, Thinking blocks, Vision & Prompt Caching)** → next lesson (`02 Anthropic Claude SDK`)
-> * $\color{#0288D1}\bullet$ **Azure OpenAI (`AsyncAzureOpenAI`, deployments & Entra ID)** → `03 Azure OpenAI`
-> * $\color{#0288D1}\bullet$ **Multi-provider failover routing (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
-> * $\color{#0288D1}\bullet$ **Full multi-round tool loops & multi-provider `instructor` structured outputs** → `06 Tool Calling` & `Module 1.3 (01)`
-> * $\color{#0288D1}\bullet$ **OpenAI Embeddings API (`embeddings.create`) & Vector Search** → `Phase 2` (`2.1.04`)
+> * **Anthropic Claude (`AsyncAnthropic`, Thinking blocks, Vision & Prompt Caching)** → next lesson (`02 Anthropic Claude SDK`)
+> * **Azure OpenAI (`AsyncAzureOpenAI`, deployments & Entra ID)** → `03 Azure OpenAI`
+> * **Multi-provider failover routing (`LiteLLM`)** → `04 LiteLLM Multi-Provider Router`
+> * **Full multi-round tool loops & multi-provider `instructor` structured outputs** → `06 Tool Calling` & `Module 1.3 (01)`
+> * **OpenAI Embeddings API (`embeddings.create`) & Vector Search** → `Phase 2` (`2.1.04`)
 
 ---
 
@@ -386,8 +386,8 @@ stream = await client.chat.completions.create(
 #     if chunk.usage: log(chunk.usage.total_tokens)
 ```
 
-* $\color{#2E7D32}\bullet$ **Responses** = `instructions` / `input` / `max_output_tokens` / `text_format` → `.output_text` · **Chat Completions** = `messages` / `max_tokens` / `response_format` → `.choices[0].message.content`.
-* $\color{#2E7D32}\bullet$ **Bulk overnight jobs?** Upload JSONL to **Batch API** for **~50% savings**!
+* **Responses** = `instructions` / `input` / `max_output_tokens` / `text_format` → `.output_text` · **Chat Completions** = `messages` / `max_tokens` / `response_format` → `.choices[0].message.content`.
+* **Bulk overnight jobs?** Upload JSONL to **Batch API** for **~50% savings**!
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -408,12 +408,12 @@ stream = await client.chat.completions.create(
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Fixing the Trailing Usage Chunk IndexError}}$
-* $\color{#D32F2F}\bullet$ When `stream_options={"include_usage": True}` is set, OpenAI sends one extra **trailing chunk** after text finishes carrying `chunk.usage`—and that final chunk has **`chunk.choices == []` (empty list)**, so indexing `chunk.choices[0]` crashes!
-* $\color{#2E7D32}\bullet$ **Fix:** Always guard with **`if chunk.choices and chunk.choices[0].delta.content:`** and read **`if chunk.usage:`** separately!
+* When `stream_options={"include_usage": True}` is set, OpenAI sends one extra **trailing chunk** after text finishes carrying `chunk.usage`—and that final chunk has **`chunk.choices == []` (empty list)**, so indexing `chunk.choices[0]` crashes!
+* **Fix:** Always guard with **`if chunk.choices and chunk.choices[0].delta.content:`** and read **`if chunk.usage:`** separately!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Parameter Fixes for Responses Parse and o3-mini}}$
-* $\color{#0288D1}\bullet$ **`responses.parse`:** Change `response_format=User` to **`text_format=User`** (and read `resp.output_parsed`).
-* $\color{#2E7D32}\bullet$ **`o3-mini`:** Omit `temperature=0` (reasoning models reject custom temperature!), pass generous **`max_completion_tokens`** (e.g., `4096`), and control depth with **`reasoning_effort`**!
+* **`responses.parse`:** Change `response_format=User` to **`text_format=User`** (and read `resp.output_parsed`).
+* **`o3-mini`:** Omit `temperature=0` (reasoning models reject custom temperature!), pass generous **`max_completion_tokens`** (e.g., `4096`), and control depth with **`reasoning_effort`**!
 
 ---
 

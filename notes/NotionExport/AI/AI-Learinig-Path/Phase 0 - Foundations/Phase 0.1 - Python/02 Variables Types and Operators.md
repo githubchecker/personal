@@ -79,9 +79,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** `int`, `float`, `str`, `bool`, `NoneType`, `is None` identity checks, `==` value equality, augmented assignment (`+=`), and explicit casting (`int()`, `float()`, `str()`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Specialized Calculations):** Floor division `//` and modulo `%` (batching, pagination, token window math), exponentiation `**`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive Variations):** Bitwise operators (`&`, `|`, `^`, `<<`), complex numbers (`3+4j`), inspecting internal memory IDs (`id()`).
+> * **Daily Core (90% of Real AI Work):** `int`, `float`, `str`, `bool`, `NoneType`, `is None` identity checks, `==` value equality, augmented assignment (`+=`), and explicit casting (`int()`, `float()`, `str()`).
+> * **Occasional (Specialized Calculations):** Floor division `//` and modulo `%` (batching, pagination, token window math), exponentiation `**`.
+> * **Reference Only (Exhaustive Variations):** Bitwise operators (`&`, `|`, `^`, `<<`), complex numbers (`3+4j`), inspecting internal memory IDs (`id()`).
 
 ---
 
@@ -94,9 +94,9 @@ is_active = True
 PI = 3.14159            # ALL_CAPS by convention means "constant — don't change me"
 ```
 
-* $\color{#00C853}\blacktriangleright$ **$\color{#1B5E20}{\textsf{Valid Names:}}$** Names must start with a letter (`a-z`, `A-Z`) or an underscore (`_`), followed by any letters, digits, or underscores. They are **case-sensitive** (`age` ≠ `Age`).
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{Reserved Keywords:}}$** Cannot use Python keywords (`for`, `if`, `class`, `def`, `return`, `import`, etc.).
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Constants by Convention:}}$** Python does not have a native `const` keyword. By PEP 8 convention, variables in `ALL_CAPS` (e.g. `MAX_TOKENS = 4096`, `DEFAULT_TEMPERATURE = 0.7`) signal to other developers that the value should not be modified.
+* **$\color{#1B5E20}{\textsf{Valid Names:}}$** Names must start with a letter (`a-z`, `A-Z`) or an underscore (`_`), followed by any letters, digits, or underscores. They are **case-sensitive** (`age` ≠ `Age`).
+* **$\color{#B71C1C}{\textsf{Reserved Keywords:}}$** Cannot use Python keywords (`for`, `if`, `class`, `def`, `return`, `import`, etc.).
+* **$\color{#01579B}{\textsf{Constants by Convention:}}$** Python does not have a native `const` keyword. By PEP 8 convention, variables in `ALL_CAPS` (e.g. `MAX_TOKENS = 4096`, `DEFAULT_TEMPERATURE = 0.7`) signal to other developers that the value should not be modified.
 
 ---
 
@@ -394,9 +394,9 @@ print(id(x))    # e.g. 140718293028000 — the unique memory location of this ob
 
 This brings up one of the most important concepts in Python: **equality** vs **identity**.
 
-* $\color{#0288D1}\blacktriangleright$ **`==` (Value Equality):** checks whether two items hold the **same value** (*"Do they look identical?"*).
-* $\color{#2E7D32}\blacktriangleright$ **`is` (Identity):** checks whether two variables point to the **exact same object in memory** (*"Are they the same physical object?"*).
-* $\color{#D32F2F}\blacktriangleright$ **`is not` (Non-identity):** checks that two variables do *not* point to the exact same object in memory.
+* **`==` (Value Equality):** checks whether two items hold the **same value** (*"Do they look identical?"*).
+* **`is` (Identity):** checks whether two variables point to the **exact same object in memory** (*"Are they the same physical object?"*).
+* **`is not` (Non-identity):** checks that two variables do *not* point to the exact same object in memory.
 
 ```mermaid
 flowchart TD
@@ -516,20 +516,20 @@ print(bool(-1))              # True! (only 0 is falsy, negative numbers are trut
 
 In production AI development, variable discipline and type handling prevent subtle bugs:
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{API Response Normalization:}}$** LLM REST endpoints return JSON with mixed string and numerical data. You will constantly convert strings to floats/ints for token cost tracking and score filtering.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Handling Optional Model Hyperparameters:}}$** LLM client parameters almost always default to `None` (e.g. `def generate(prompt: str, temperature: float | None = None)`). You verify whether the user supplied an override using `if temperature is not None:`.
-* $\color{#E65100}\blacktriangleright$ **$\color{#BF360C}{\textsf{Batch Slicing and Token Budgeting:}}$** You will use integer floor division `//` and modulo `%` on every large data ingestion pipeline to split documents into fixed-size context window chunks (`chunk_idx = total_tokens // max_window`).
+* **$\color{#01579B}{\textsf{API Response Normalization:}}$** LLM REST endpoints return JSON with mixed string and numerical data. You will constantly convert strings to floats/ints for token cost tracking and score filtering.
+* **$\color{#004D40}{\textsf{Handling Optional Model Hyperparameters:}}$** LLM client parameters almost always default to `None` (e.g. `def generate(prompt: str, temperature: float | None = None)`). You verify whether the user supplied an override using `if temperature is not None:`.
+* **$\color{#BF360C}{\textsf{Batch Slicing and Token Budgeting:}}$** You will use integer floor division `//` and modulo `%` on every large data ingestion pipeline to split documents into fixed-size context window chunks (`chunk_idx = total_tokens // max_window`).
 
 ### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Common Beginner Mistakes (The Reasoning)}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **`=` vs `==`:** `=` *assigns*, `==` *compares*. `if x = 5:` is an error; you want `if x == 5:`.
-* $\color{#D32F2F}\blacktriangleright$ **Adding a string and a number:** `"3" + 5` raises `TypeError`. Convert first: `int("3") + 5`.  
+* **`=` vs `==`:** `=` *assigns*, `==` *compares*. `if x = 5:` is an error; you want `if x == 5:`.
+* **Adding a string and a number:** `"3" + 5` raises `TypeError`. Convert first: `int("3") + 5`.  
   *Reason:* `+` means "concatenate" for strings and "add" for numbers; Python won't guess.
-* $\color{#D32F2F}\blacktriangleright$ **Float surprises:** `0.1 + 0.2` prints `0.30000000000000004`. Floats are approximate; never compare them with `==` for equality — compare with a small tolerance instead.
-* $\color{#D32F2F}\blacktriangleright$ **Forgetting `input()` returns a string:** `input()` then doing math without `int(...)` fails.
-* $\color{#D32F2F}\blacktriangleright$ **Using `== None` instead of `is None`:** `if result == None:` works in simple cases, but PEP 8 requires `if result is None:`.  
+* **Float surprises:** `0.1 + 0.2` prints `0.30000000000000004`. Floats are approximate; never compare them with `==` for equality — compare with a small tolerance instead.
+* **Forgetting `input()` returns a string:** `input()` then doing math without `int(...)` fails.
+* **Using `== None` instead of `is None`:** `if result == None:` works in simple cases, but PEP 8 requires `if result is None:`.  
   *Reason:* `is` checks the memory address directly; `==` runs the object's equality comparison method, which can be slow or overridden.
-* $\color{#D32F2F}\blacktriangleright$ **Using `is` to compare values:** writing `if score is 100:` or `if name is "Ada":`.  
+* **Using `is` to compare values:** writing `if score is 100:` or `if name is "Ada":`.  
   *Reason:* `is` checks memory address (`id()`), not value content. Python can assign separate addresses to identical numbers or strings. Always use `==` for values.
 
 ### $\large\color{#00838F}\blacktriangleright\space\color{#00695C}{\textsf{Try It Yourself}}$
@@ -561,9 +561,9 @@ x is None        # standard check for None (also: x is not None)
 math.isclose(a, b) # safe float equality check: abs(a - b) < 1e-9
 ```
 
-* $\color{#2E7D32}\bullet$ **Falsy values:** `False`, `None`, `0`, `0.0`, `0j`, `""`, `b""`, `[]`, `()`, `{}`, `set()`, `range(0)`. Everything else is truthy (including `"0"`, `[0]`, `[None]`, and `-1`).
-* $\color{#2E7D32}\bullet$ **Value vs Identity:** Use `==` for values; use `is` for object identity and checking `None`.
-* $\color{#2E7D32}\bullet$ **Float equality:** Use `math.isclose(a, b)` or `abs(a - b) < tolerance`.
+* **Falsy values:** `False`, `None`, `0`, `0.0`, `0j`, `""`, `b""`, `[]`, `()`, `{}`, `set()`, `range(0)`. Everything else is truthy (including `"0"`, `[0]`, `[None]`, and `-1`).
+* **Value vs Identity:** Use `==` for values; use `is` for object identity and checking `None`.
+* **Float equality:** Use `math.isclose(a, b)` or `abs(a - b) < tolerance`.
 
 ---
 

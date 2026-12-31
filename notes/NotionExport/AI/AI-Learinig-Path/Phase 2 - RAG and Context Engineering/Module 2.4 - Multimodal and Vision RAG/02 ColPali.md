@@ -17,11 +17,11 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson `2.4.01`, VLMs solved **reading** visual charts and complex tables once you handed them the page image. Yet how do you **retrieve** the exact right page image out of `5,000` PDF pages in the first place? Using OCR brings back the exact OCR fragility we tried to escape — and VLM-to-Text captions still miss tiny visual details the summary forgot to mention! **ColPali** (and its modern sibling **`ColQwen2`**) eliminates OCR and captions from retrieval too: it embeds **every page image into ~1,024 patch vectors** and matches your text query tokens directly against those visual patches!
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** In Lesson `2.4.01`, VLMs solved **reading** visual charts and complex tables once you handed them the page image. Yet how do you **retrieve** the exact right page image out of `5,000` PDF pages in the first place? Using OCR brings back the exact OCR fragility we tried to escape — and VLM-to-Text captions still miss tiny visual details the summary forgot to mention! **ColPali** (and its modern sibling **`ColQwen2`**) eliminates OCR and captions from retrieval too: it embeds **every page image into ~1,024 patch vectors** and matches your text query tokens directly against those visual patches!
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Lesson 2.4.01 (`VLMs for Documents`):** Visual patch tokens inside Vision-Language Models.
   * **Lesson 2.2.03 (`Qdrant`):** Multi-vector storage and quantization for production scaling.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** End-to-end **100% OCR-free visual RAG** (`ColPali` retrieves the exact visual page → `VLM` reads the live page PNG to answer!).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** End-to-end **100% OCR-free visual RAG** (`ColPali` retrieves the exact visual page → `VLM` reads the live page PNG to answer!).
 
 ---
 

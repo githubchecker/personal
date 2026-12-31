@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.0.12` (Standard vs. Reasoning models), `1.2.06` (capped Tool Calling loop), `01` (reasoning-first Pydantic fields), and `02` (Jinja2 `StrictUndefined` + `<user_ticket>` XML hardening).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `04 Context-Window Engineering` (managing token cost of examples & CoT), `06 Milestone` (measuring Zero-Shot vs. Few-Shot vs. CoT), and `Phase 3` LangGraph ReAct Agents.
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **CoT / ReAct prompting appears in ~75% of AI job postings.** Climbing cleanly from **Zero-shot → Balanced Few-shot → CoT → ReAct** solves ~80% of *"the model isn't smart enough"* complaints without ever paying for Fine-Tuning!
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `0.0.12` (Standard vs. Reasoning models), `1.2.06` (capped Tool Calling loop), `01` (reasoning-first Pydantic fields), and `02` (Jinja2 `StrictUndefined` + `<user_ticket>` XML hardening).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `04 Context-Window Engineering` (managing token cost of examples & CoT), `06 Milestone` (measuring Zero-Shot vs. Few-Shot vs. CoT), and `Phase 3` LangGraph ReAct Agents.
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **CoT / ReAct prompting appears in ~75% of AI job postings.** Climbing cleanly from **Zero-shot → Balanced Few-shot → CoT → ReAct** solves ~80% of *"the model isn't smart enough"* complaints without ever paying for Fine-Tuning!
 
 ---
 
@@ -80,9 +80,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Benchmarking **Zero-Shot** first, adding **3–5 balanced Few-Shot examples** (preventing Majority/Recency bias!), placing CoT inside **reasoning-first Pydantic fields (`01`) or hidden `<thinking>` tags** on standard models, and keeping **`o3` / `DeepSeek-R1` free of manual CoT!**
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Agents):** Tracing and building capped **ReAct** (`Thought → Action → Observation`) tool loops (`1.2.06` & `Phase 3`).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Awareness):** **Tree of Thoughts (`ToT`)** and **Self-Consistency** (`3–5×` cost — high-stakes logic/planning only).
+> * **Daily Core (90% of Real AI Work):** Benchmarking **Zero-Shot** first, adding **3–5 balanced Few-Shot examples** (preventing Majority/Recency bias!), placing CoT inside **reasoning-first Pydantic fields (`01`) or hidden `<thinking>` tags** on standard models, and keeping **`o3` / `DeepSeek-R1` free of manual CoT!**
+> * **Occasional (Agents):** Tracing and building capped **ReAct** (`Thought → Action → Observation`) tool loops (`1.2.06` & `Phase 3`).
+> * **Reference Only (Awareness):** **Tree of Thoughts (`ToT`)** and **Self-Consistency** (`3–5×` cost — high-stakes logic/planning only).
 
 ---
 
@@ -217,15 +217,15 @@ Dedicated reasoning models (`o3`, `o3-mini`, `DeepSeek-R1`, Claude Adaptive Thin
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Measured Progression (`06 Milestone`):** Benchmark **Zero-Shot** first, add **3–5 balanced Few-Shot examples** where borderline classes slip, and step up to **reasoning-first CoT** only where the measured accuracy gain justifies the extra output tokens!
-* $\color{#00897B}\bullet$ **Token Cost Awareness:** Few-Shot increases *input* tokens per call, CoT increases *output* tokens (billed `3–5×` higher!), and ReAct multiplies full context across loop rounds—which leads directly into **`04 Context-Window Engineering`**!
+* **Measured Progression (`06 Milestone`):** Benchmark **Zero-Shot** first, add **3–5 balanced Few-Shot examples** where borderline classes slip, and step up to **reasoning-first CoT** only where the measured accuracy gain justifies the extra output tokens!
+* **Token Cost Awareness:** Few-Shot increases *input* tokens per call, CoT increases *output* tokens (billed `3–5×` higher!), and ReAct multiplies full context across loop rounds—which leads directly into **`04 Context-Window Engineering`**!
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Managing the token footprint of Few-Shot, CoT & `o3` inside tight context windows** → next lesson (`04 Context-Window Engineering`)
-> * $\color{#0288D1}\bullet$ **Letting an optimizer select Few-Shot demos automatically (`DSPy`)** → `05 Optional — DSPy`
-> * $\color{#0288D1}\bullet$ **Benchmarking Zero-Shot vs. Few-Shot vs. CoT accuracy & tokens on real tickets** → `06 Milestone — Support Ticket Classifier`
-> * $\color{#0288D1}\bullet$ **Production stateful ReAct agent graphs, memory & multi-agent supervisors** → `Phase 3` (`Module 3.1`)
+> * **Managing the token footprint of Few-Shot, CoT & `o3` inside tight context windows** → next lesson (`04 Context-Window Engineering`)
+> * **Letting an optimizer select Few-Shot demos automatically (`DSPy`)** → `05 Optional — DSPy`
+> * **Benchmarking Zero-Shot vs. Few-Shot vs. CoT accuracy & tokens on real tickets** → `06 Milestone — Support Ticket Classifier`
+> * **Production stateful ReAct agent graphs, memory & multi-agent supervisors** → `Phase 3` (`Module 3.1`)
 
 ---
 
@@ -260,10 +260,10 @@ Dedicated reasoning models (`o3`, `o3-mini`, `DeepSeek-R1`, Claude Adaptive Thin
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
-* $\color{#2E7D32}\bullet$ **Progression Ladder:** `Zero-Shot (Baseline) → Balanced Few-Shot (3–5) → CoT (standard models only!) → ReAct (with tools)`.
-* $\color{#2E7D32}\bullet$ **Hide Scratchpads:** Declare `reasoning: str` **above** `label` in Pydantic, or parse `<answer>...</answer>` cleanly.
-* $\color{#2E7D32}\bullet$ **Reasoning Models (`o3` / `DeepSeek-R1`):** Direct goal + constraints only—**zero manual CoT**!
-* $\color{#2E7D32}\bullet$ **Awareness (`⚪ Reference`):** **Tree of Thoughts (ToT)** = branching + scoring; **Self-Consistency** = majority vote across `N` CoT runs.
+* **Progression Ladder:** `Zero-Shot (Baseline) → Balanced Few-Shot (3–5) → CoT (standard models only!) → ReAct (with tools)`.
+* **Hide Scratchpads:** Declare `reasoning: str` **above** `label` in Pydantic, or parse `<answer>...</answer>` cleanly.
+* **Reasoning Models (`o3` / `DeepSeek-R1`):** Direct goal + constraints only—**zero manual CoT**!
+* **Awareness (`⚪ Reference`):** **Tree of Thoughts (ToT)** = branching + scoring; **Self-Consistency** = majority vote across `N` CoT runs.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$

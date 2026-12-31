@@ -23,9 +23,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.2.4` (VRAM + KV cache), `0.2.7` (quantisation), `04 LiteLLM`, and `05 Ollama`.
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `08 Milestone` (understanding self-hosted enterprise backends) and `Phase 4.4` (deploying your own merged LoRA fine-tunes into production vLLM containers!).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** Recommending **vLLM** at high steady volume (or strict in-house privacy) and **saying NO to vLLM** at low/spiky volume (where idle cloud GPUs burn money!) is a classic AI Architect TCO judgment call.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `0.2.4` (VRAM + KV cache), `0.2.7` (quantisation), `04 LiteLLM`, and `05 Ollama`.
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `08 Milestone` (understanding self-hosted enterprise backends) and `Phase 4.4` (deploying your own merged LoRA fine-tunes into production vLLM containers!).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** Recommending **vLLM** at high steady volume (or strict in-house privacy) and **saying NO to vLLM** at low/spiky volume (where idle cloud GPUs burn money!) is a classic AI Architect TCO judgment call.
 
 ---
 
@@ -80,8 +80,8 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule (Optional Awareness)}}$
-> * $\color{#FFB300}\blacktriangleright$ **Architect Essentials:** Explaining **PagedAttention** + **Continuous Batching**, knowing the **`vllm serve ... --port 8000`** OpenAI-compatible server pattern, knowing **`AWQ` / `GPTQ`** vs. `GGUF`, and spotting the **idle-GPU TCO trap**.
-> * $\color{#757575}\blacktriangleright$ **Skip Hands-On (Fast Track):** Deploying multi-node tensor-parallel vLLM clusters on Kubernetes (MLOps/infra team territory).
+> * **Architect Essentials:** Explaining **PagedAttention** + **Continuous Batching**, knowing the **`vllm serve ... --port 8000`** OpenAI-compatible server pattern, knowing **`AWQ` / `GPTQ`** vs. `GGUF`, and spotting the **idle-GPU TCO trap**.
+> * **Skip Hands-On (Fast Track):** Deploying multi-node tensor-parallel vLLM clusters on Kubernetes (MLOps/infra team territory).
 
 ---
 
@@ -148,8 +148,8 @@ async def ask_vllm(prompt: str) -> str:
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Combining local + cloud providers into a task-routing failover router** → next file (`08 Milestone — Multi-Provider LLM Router`)
-> * $\color{#0288D1}\bullet$ **Exporting merged LoRA fine-tunes into production vLLM containers** → `Phase 4` (`4.4.04`)
+> * **Combining local + cloud providers into a task-routing failover router** → next file (`08 Milestone — Multi-Provider LLM Router`)
+> * **Exporting merged LoRA fine-tunes into production vLLM containers** → `Phase 4` (`4.4.04`)
 
 ---
 
@@ -181,9 +181,9 @@ async def ask_vllm(prompt: str) -> str:
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}
 
-* $\color{#2E7D32}\bullet$ **Command:** `vllm serve meta-llama/Llama-3-8B-Instruct --port 8000` (add `--quantization awq` or `gptq` for 4-bit GPU serving).
-* $\color{#2E7D32}\bullet$ **Two Superpowers:** **PagedAttention** (non-contiguous KV-cache pages eliminate VRAM waste) + **Continuous Batching** (high concurrent throughput).
-* $\color{#2E7D32}\bullet$ **Client:** Standard `AsyncOpenAI(base_url="http://localhost:8000/v1", api_key=...)` or LiteLLM `hosted_vllm/...`.
+* **Command:** `vllm serve meta-llama/Llama-3-8B-Instruct --port 8000` (add `--quantization awq` or `gptq` for 4-bit GPU serving).
+* **Two Superpowers:** **PagedAttention** (non-contiguous KV-cache pages eliminate VRAM waste) + **Continuous Batching** (high concurrent throughput).
+* **Client:** Standard `AsyncOpenAI(base_url="http://localhost:8000/v1", api_key=...)` or LiteLLM `hosted_vllm/...`.
 
 ---
 
@@ -198,8 +198,8 @@ Why would an enterprise replace **Ollama** with **vLLM** when self-hosting Llama
 
 <br/>
 
-* $\color{#2E7D32}\bullet$ **Why vLLM beats Ollama at 300 concurrent users:** vLLM uses **PagedAttention** (eliminating KV-cache VRAM fragmentation) and **Continuous Batching** (plus GPU-native **`AWQ`/`GPTQ`** kernels) to serve far higher concurrent throughput on enterprise GPUs than single-user Ollama.
-* $\color{#D32F2F}\bullet$ **Why a 500-query/day startup skips vLLM:** Self-hosting requires paying for **24/7 GPU instances and MLOps maintenance** even while the GPU sits idle—making pay-per-token cloud APIs dramatically cheaper and simpler until steady high volume (or strict air-gapped privacy) justifies dedicated GPUs!
+* **Why vLLM beats Ollama at 300 concurrent users:** vLLM uses **PagedAttention** (eliminating KV-cache VRAM fragmentation) and **Continuous Batching** (plus GPU-native **`AWQ`/`GPTQ`** kernels) to serve far higher concurrent throughput on enterprise GPUs than single-user Ollama.
+* **Why a 500-query/day startup skips vLLM:** Self-hosting requires paying for **24/7 GPU instances and MLOps maintenance** even while the GPU sits idle—making pay-per-token cloud APIs dramatically cheaper and simpler until steady high volume (or strict air-gapped privacy) justifies dedicated GPUs!
 
 ---
 

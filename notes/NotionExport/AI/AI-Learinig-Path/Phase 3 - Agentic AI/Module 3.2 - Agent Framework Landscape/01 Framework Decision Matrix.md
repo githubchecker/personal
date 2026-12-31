@@ -15,9 +15,9 @@
 
 **The problem first:** In **Module 3.1**, you built a complete stateful multi-agent assistant inside LangGraph. Seeing how strong LangGraph is, beginners often make one huge career mistake: they force *every* AI project into LangGraph — spending three weeks wiring states and graphs for a simple demo, or fighting enterprise identity integration from scratch when a client already runs a cloud-native stack. By 2026, the agentic framework landscape settled around **five distinct contenders** (**LangGraph**, **CrewAI**, **Microsoft Agent Framework**, **OpenAI Agents SDK**, and **Google ADK**). Picking the wrong framework wastes months of engineering time or blows up token budgets at scale.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Graph state machines, checkpoint durability, and multi-agent routing learned across `Module 3.1`.
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Deep hands-on mastery in the remaining three lessons of `Module 3.2` (`CrewAI`, `Microsoft Agent Framework / Semantic Kernel`, and `OpenAI Agents SDK`) plus framework-agnostic tool portability via `MCP` (`Module 3.4`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"Framework landscape awareness"** appears in **~70% of AI Solutions Architect job postings**. Interviewers rarely ask *"Write LangGraph syntax from memory"* — they ask *"A regulated fintech team wants X in 2 weeks; a startup wants Y in 2 days. Which framework do you recommend and why?"*
+* **$\color{#01579B}{\textsf{Builds on:}}$** Graph state machines, checkpoint durability, and multi-agent routing learned across `Module 3.1`.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Deep hands-on mastery in the remaining three lessons of `Module 3.2` (`CrewAI`, `Microsoft Agent Framework / Semantic Kernel`, and `OpenAI Agents SDK`) plus framework-agnostic tool portability via `MCP` (`Module 3.4`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** **"Framework landscape awareness"** appears in **~70% of AI Solutions Architect job postings**. Interviewers rarely ask *"Write LangGraph syntax from memory"* — they ask *"A regulated fintech team wants X in 2 weeks; a startup wants Y in 2 days. Which framework do you recommend and why?"*
 
 ---
 
@@ -89,10 +89,10 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: Where to Invest Your Hands-On Time}}$
-> * $\color{#00C853}\blacktriangleright$ **Primary Deep Mastery (`~75% JD`):** **LangGraph** (`Module 3.1`) — your default production orchestrator.
-> * $\color{#00C853}\blacktriangleright$ **Secondary Must-Know (`~55–65% JD`):** **CrewAI (Crews + Flows)** (`Lesson 02`) — frequently required in IT consulting & enterprise rapid-delivery JDs (TCS, Infosys, Accenture).
-> * $\color{#FFB300}\blacktriangleright$ **Enterprise Specialist (`~48% JD`):** **Microsoft Agent Framework & Semantic Kernel** (`Lesson 03`) — crucial for Azure-native / regulated clients.
-> * $\color{#757575}\blacktriangleright$ **Awareness (`~35% JD`):** **OpenAI Agents SDK** (`Lesson 04`) and **Google ADK** (covered right below).
+> * **Primary Deep Mastery (`~75% JD`):** **LangGraph** (`Module 3.1`) — your default production orchestrator.
+> * **Secondary Must-Know (`~55–65% JD`):** **CrewAI (Crews + Flows)** (`Lesson 02`) — frequently required in IT consulting & enterprise rapid-delivery JDs (TCS, Infosys, Accenture).
+> * **Enterprise Specialist (`~48% JD`):** **Microsoft Agent Framework & Semantic Kernel** (`Lesson 03`) — crucial for Azure-native / regulated clients.
+> * **Awareness (`~35% JD`):** **OpenAI Agents SDK** (`Lesson 04`) and **Google ADK** (covered right below).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. Per-Framework Reference Profiles}}$
 
@@ -180,11 +180,11 @@ In real organizations, framework selection is rarely permanent from day zero —
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Building Hands-On CrewAI Crews, Flows and Portfolio Benchmark:** Taught next in **Lesson 02** (`02 CrewAI Crews and Flows.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Hands-On Microsoft Agent Framework and Semantic Kernel Plugins:** Taught in **Lesson 03** (`03 Microsoft Agent Framework and Semantic Kernel.md`).
-> * $\color{#0288D1}\blacktriangleright$ **Hands-On OpenAI Agents SDK (`WebSearchTool`, Guardrails, `Runner`):** Covered in **Lesson 04** (`04 OpenAI Agents SDK.md`).
-> * $\color{#0288D1}\blacktriangleright$ **How All Five Frameworks Share Tools via MCP and Talk via A2A:** Covered in **Module 3.4**.
-> * $\color{#0288D1}\blacktriangleright$ **Multi-Provider Failover Routing (`LiteLLM`) and Cost Dashboards:** Covered in **Phase 4 (Module 4.4)**.
+> * **Building Hands-On CrewAI Crews, Flows and Portfolio Benchmark:** Taught next in **Lesson 02** (`02 CrewAI Crews and Flows.md`).
+> * **Hands-On Microsoft Agent Framework and Semantic Kernel Plugins:** Taught in **Lesson 03** (`03 Microsoft Agent Framework and Semantic Kernel.md`).
+> * **Hands-On OpenAI Agents SDK (`WebSearchTool`, Guardrails, `Runner`):** Covered in **Lesson 04** (`04 OpenAI Agents SDK.md`).
+> * **How All Five Frameworks Share Tools via MCP and Talk via A2A:** Covered in **Module 3.4**.
+> * **Multi-Provider Failover Routing (`LiteLLM`) and Cost Dashboards:** Covered in **Phase 4 (Module 4.4)**.
 
 ---
 
@@ -235,12 +235,12 @@ In real organizations, framework selection is rarely permanent from day zero —
 
 ## 📌 $\Large\color{#1B5E20}\blacksquare\space\color{#2E7D32}{\textsf{Quick Reference}}$
 
-* $\color{#2E7D32}\bullet$ **LangGraph 1.2+:** Explicit graphs + Postgres/Redis durability + Time Travel $\rightarrow$ **complex, regulated, long-running production default**.
-* $\color{#2E7D32}\bullet$ **CrewAI 1.15+:** Role/Goal/Backstory Crews + event-driven Flows $\rightarrow$ **fastest multi-agent prototyping + consulting JD staple**.
-* $\color{#2E7D32}\bullet$ **Microsoft Agent Framework 1.0+:** AutoGen + SK unified (Python & C#) $\rightarrow$ **Azure / Entra ID / compliance enterprises**.
-* $\color{#2E7D32}\bullet$ **OpenAI Agents SDK:** `Agent` + `Runner` + `handoff` + Hosted Tools $\rightarrow$ **GPT-centric, lowest friction**.
-* $\color{#2E7D32}\bullet$ **Google ADK 2.x:** Gemini Live + Vertex AI workflows $\rightarrow$ **GCP-native multimodal stacks**.
-* $\color{#2E7D32}\bullet$ **Portability Rule:** Put shared data tools inside **MCP servers** so changing your orchestrator later never forces rewriting your tools!
+* **LangGraph 1.2+:** Explicit graphs + Postgres/Redis durability + Time Travel $\rightarrow$ **complex, regulated, long-running production default**.
+* **CrewAI 1.15+:** Role/Goal/Backstory Crews + event-driven Flows $\rightarrow$ **fastest multi-agent prototyping + consulting JD staple**.
+* **Microsoft Agent Framework 1.0+:** AutoGen + SK unified (Python & C#) $\rightarrow$ **Azure / Entra ID / compliance enterprises**.
+* **OpenAI Agents SDK:** `Agent` + `Runner` + `handoff` + Hosted Tools $\rightarrow$ **GPT-centric, lowest friction**.
+* **Google ADK 2.x:** Gemini Live + Vertex AI workflows $\rightarrow$ **GCP-native multimodal stacks**.
+* **Portability Rule:** Put shared data tools inside **MCP servers** so changing your orchestrator later never forces rewriting your tools!
 
 ---
 

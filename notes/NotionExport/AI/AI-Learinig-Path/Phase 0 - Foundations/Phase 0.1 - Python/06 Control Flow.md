@@ -36,8 +36,8 @@
 ## 🎈 $\Large\color{#00695C}\blacksquare\space\color{#00897B}{\textsf{Stage 1 — The Simple Idea (Analogy: Recipe with Choices and Repeats)}}$
 
 A recipe sometimes says *"if the dough is too dry, add water"* (a decision) and *"stir until smooth"* (a repeat). Control flow gives your code those two powers:
-* $\color{#0288D1}\blacktriangleright$ **Branching:** Choose which steps to run based on a condition.
-* $\color{#00897B}\blacktriangleright$ **Looping:** Run a block again and again until something changes.
+* **Branching:** Choose which steps to run based on a condition.
+* **Looping:** Run a block again and again until something changes.
 
 ```mermaid
 flowchart TD
@@ -68,9 +68,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** `if / elif / else` branching, `for item in iterable:` loops, `enumerate()` (when you need both index and item), `zip()` (iterating two lists in lockstep), `break` and `continue`, and idiomatic truthy/falsy checks (`if not results:` instead of `if len(results) == 0:`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Tool Dispatch and Polling):** `match / case` (structural pattern matching for routing LLM function/tool calls), `while condition:` with a safety counter for polling API status.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Confusing):** `for ... else` and `while ... else` clauses (obscure syntax prone to misunderstandings).
+> * **Daily Core (90% of Real AI Work):** `if / elif / else` branching, `for item in iterable:` loops, `enumerate()` (when you need both index and item), `zip()` (iterating two lists in lockstep), `break` and `continue`, and idiomatic truthy/falsy checks (`if not results:` instead of `if len(results) == 0:`).
+> * **Occasional (Tool Dispatch and Polling):** `match / case` (structural pattern matching for routing LLM function/tool calls), `while condition:` with a safety counter for polling API status.
+> * **Reference Only (Exhaustive and Confusing):** `for ... else` and `while ... else` clauses (obscure syntax prone to misunderstandings).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{6.1 if / elif / else}}$
 

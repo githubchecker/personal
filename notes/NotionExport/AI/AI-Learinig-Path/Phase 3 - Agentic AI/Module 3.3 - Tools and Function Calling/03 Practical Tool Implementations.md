@@ -15,9 +15,9 @@
 
 **The problem first:** In **Lesson 02**, you mastered `@tool`, `StructuredTool`, `BaseTool`, and `ToolRuntime`. Real enterprise agents do not call toy `add(a, b)` helpers — they query live **SQL databases**, invoke authenticated **REST APIs**, read and write **Files**, check calendars and emails via **Microsoft Graph**, and execute **Python code** for data analysis. Because an LLM takes untrusted natural language from users (or poisoned RAG documents) and turns it into executable tool arguments, **every single enterprise tool is a live security perimeter**. Wiring a SQL query with an f-string, trusting an unvalidated file path, or running `exec()` directly inside your FastAPI container hands attackers your database and API keys.
 
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Strict tool contracts (`Lesson 01`), `@tool` / `ToolException` / `ToolRuntime` (`Lesson 02`), and async retries (`Phase 1`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Upgrading Portfolio Project 2's starter tools, exposing these exact tools across *any* framework via **MCP (`Module 3.4`)**, and hardening code execution + write approvals (`Module 3.5`).
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Anyone can get an agent to print a SQL result once. Enterprise interviews test **capability + constraint**: least-privilege credentials, path canonicalization, SSRF blocks, and isolated sandboxes.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Strict tool contracts (`Lesson 01`), `@tool` / `ToolException` / `ToolRuntime` (`Lesson 02`), and async retries (`Phase 1`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Upgrading Portfolio Project 2's starter tools, exposing these exact tools across *any* framework via **MCP (`Module 3.4`)**, and hardening code execution + write approvals (`Module 3.5`).
+* **$\color{#4A148C}{\textsf{Why care as an AI Engineer / Architect?}}$** Anyone can get an agent to print a SQL result once. Enterprise interviews test **capability + constraint**: least-privilege credentials, path canonicalization, SSRF blocks, and isolated sandboxes.
 
 ---
 
@@ -80,9 +80,9 @@ flowchart TB
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: The Five Enterprise Tools}}$
-> * $\color{#00C853}\blacktriangleright$ **Core Daily Implementations:** **SQL** (read-only + schema-aware) and **REST API** (async `httpx` + retries + anti-SSRF).
-> * $\color{#FFB300}\blacktriangleright$ **Domain / Enterprise Integrations:** **Sandboxed Filesystem** (artifact generation) and **Microsoft Graph** (Calendars / Email / Teams).
-> * $\color{#757575}\blacktriangleright$ **High-Risk Specialist Tool:** **Code Execution** (always delegated to `E2B` or locked-down `Docker` — deep-dived in `Module 3.5.01`).
+> * **Core Daily Implementations:** **SQL** (read-only + schema-aware) and **REST API** (async `httpx` + retries + anti-SSRF).
+> * **Domain / Enterprise Integrations:** **Sandboxed Filesystem** (artifact generation) and **Microsoft Graph** (Calendars / Email / Teams).
+> * **High-Risk Specialist Tool:** **Code Execution** (always delegated to `E2B` or locked-down `Docker` — deep-dived in `Module 3.5.01`).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{1. SQL Tool — Schema-Aware, Read-Only and Injection-Proof}}$
 
@@ -323,10 +323,10 @@ Yet notice one major scaling pain right now: every tool we wrote above is wrappe
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer (Zero Loose Ends — Mapped Ahead)}}$
-> * $\color{#0288D1}\blacktriangleright$ **Publishing Postgres, Filesystem/Blob and SharePoint/Graph Universally Across Any Agent:** Covered next in **Module 3.4 (Model Context Protocol)**.
-> * $\color{#0288D1}\blacktriangleright$ **Full E2B MicroVM and Hardened Docker Code-Execution Sandboxes:** Taught hands-on in **Module 3.5 Lesson 01**.
-> * $\color{#0288D1}\blacktriangleright$ **Human Approval Gates (`interrupt()`) Before Mutating SQL Writes or Sending Graph Emails:** Taught in **Module 3.5 Lesson 02**.
-> * $\color{#0288D1}\blacktriangleright$ **Scanning Tool Inputs/Outputs for Prompt Injection & PII Leaks:** Covered in **Phase 4 (Module 4.3)**.
+> * **Publishing Postgres, Filesystem/Blob and SharePoint/Graph Universally Across Any Agent:** Covered next in **Module 3.4 (Model Context Protocol)**.
+> * **Full E2B MicroVM and Hardened Docker Code-Execution Sandboxes:** Taught hands-on in **Module 3.5 Lesson 01**.
+> * **Human Approval Gates (`interrupt()`) Before Mutating SQL Writes or Sending Graph Emails:** Taught in **Module 3.5 Lesson 02**.
+> * **Scanning Tool Inputs/Outputs for Prompt Injection & PII Leaks:** Covered in **Phase 4 (Module 4.3)**.
 
 ---
 
@@ -389,9 +389,9 @@ Yet notice one major scaling pain right now: every tool we wrote above is wrappe
 ```
 
 ### $\color{#1B5E20}{\textsf{60-Second Golden Rules}}$
-* $\color{#2E7D32}\bullet$ **Least Privilege Everywhere:** Read-only DB users, scoped Graph tokens, workspace file jails, and host allowlists.
-* $\color{#2E7D32}\bullet$ **Defend Against Indirect Prompt Injection:** Poisoned docs and web snippets will try calling your tools maliciously — enforce hard Python boundaries, never trust prompt wording alone.
-* $\color{#2E7D32}\bullet$ **Cap Payloads Returning to the LLM:** Always limit rows (`LIMIT`), email counts (`` `$top` `` + `` `$select` ``), and REST/file character sizes.
+* **Least Privilege Everywhere:** Read-only DB users, scoped Graph tokens, workspace file jails, and host allowlists.
+* **Defend Against Indirect Prompt Injection:** Poisoned docs and web snippets will try calling your tools maliciously — enforce hard Python boundaries, never trust prompt wording alone.
+* **Cap Payloads Returning to the LLM:** Always limit rows (`LIMIT`), email counts (`` `$top` `` + `` `$select` ``), and REST/file character sizes.
 
 ---
 

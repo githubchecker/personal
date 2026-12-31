@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `0.0.6` (4-bit quantisation & GGUF), `0.2.4` (`VRAM × 1.25` sizing), `01 OpenAI SDK`, and `04 LiteLLM Router`.
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `07 Optional — vLLM` (scaling local models from 1 user to 1,000 concurrent users), `08 Milestone` (free local `"cheap"` tier in your router), and `Phase 4.4` (exporting custom LoRA fine-tunes to GGUF for local Ollama serving!).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **Ollama appears in ~55% of AI engineering JDs**—letting you develop fast and free locally, then flip a single config string (`"ollama/llama3.2"` → `"openai/gpt-4o"`) when deploying to production.
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `0.0.6` (4-bit quantisation & GGUF), `0.2.4` (`VRAM × 1.25` sizing), `01 OpenAI SDK`, and `04 LiteLLM Router`.
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `07 Optional — vLLM` (scaling local models from 1 user to 1,000 concurrent users), `08 Milestone` (free local `"cheap"` tier in your router), and `Phase 4.4` (exporting custom LoRA fine-tunes to GGUF for local Ollama serving!).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **Ollama appears in ~55% of AI engineering JDs**—letting you develop fast and free locally, then flip a single config string (`"ollama/llama3.2"` → `"openai/gpt-4o"`) when deploying to production.
 
 ---
 
@@ -78,9 +78,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Running `ollama pull llama3.2`, calling Ollama via **OpenAI-compatible `/v1`** or **LiteLLM (`ollama/llama3.2`)**, picking **`GGUF Q4_K_M`** for your RAM budget, and raising **`num_ctx`** so long RAG prompts aren't silently truncated!
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Custom Local Models):** Building custom **`Modelfile`** personas, tuning **`keep_alive="15m"`**, forcing JSON via `format="json"`, and calling the raw REST endpoint `localhost:11434/api/chat`.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Scale-Up):** Moving to **`vLLM` (`07 Optional`)** when hundreds of concurrent users need one self-hosted GPU cluster.
+> * **Daily Core (90% of Real AI Work):** Running `ollama pull llama3.2`, calling Ollama via **OpenAI-compatible `/v1`** or **LiteLLM (`ollama/llama3.2`)**, picking **`GGUF Q4_K_M`** for your RAM budget, and raising **`num_ctx`** so long RAG prompts aren't silently truncated!
+> * **Occasional (Custom Local Models):** Building custom **`Modelfile`** personas, tuning **`keep_alive="15m"`**, forcing JSON via `format="json"`, and calling the raw REST endpoint `localhost:11434/api/chat`.
+> * **Reference Only (Scale-Up):** Moving to **`vLLM` (`07 Optional`)** when hundreds of concurrent users need one self-hosted GPU cluster.
 
 ---
 
@@ -190,14 +190,14 @@ ollama pull qwen2.5:7b                    # ~4.7 GB RAM (Qwen2.5 strong coding/m
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Zero-Cost Dev + Cloud Prod:** Develop your FastAPI gateway (`1.1.11`) and multi-provider router (`1.2.08`) against `"ollama/llama3.2"` for `$0.00`, then switch to `"openai/gpt-4o"` or `"azure/prod-gpt4o"` via `.env` at deployment!
-* $\color{#00897B}\bullet$ **Air-Gapped & Regulated Environments:** Healthcare, defense, and private legal teams run open-weight GGUF models inside air-gapped servers where outbound internet calls are physically blocked.
+* **Zero-Cost Dev + Cloud Prod:** Develop your FastAPI gateway (`1.1.11`) and multi-provider router (`1.2.08`) against `"ollama/llama3.2"` for `$0.00`, then switch to `"openai/gpt-4o"` or `"azure/prod-gpt4o"` via `.env` at deployment!
+* **Air-Gapped & Regulated Environments:** Healthcare, defense, and private legal teams run open-weight GGUF models inside air-gapped servers where outbound internet calls are physically blocked.
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Tool / Function Calling across cloud and local models** → next lesson (`06 Tool and Function Calling`)
-> * $\color{#0288D1}\bullet$ **High-throughput multi-user GPU self-hosting (`vLLM`, PagedAttention, `AWQ`/`GPTQ`)** → `07 Optional — vLLM`
-> * $\color{#0288D1}\bullet$ **Exporting your own QLoRA fine-tuned model to GGUF for Ollama** → `Phase 4` (`4.4.04`)
+> * **Tool / Function Calling across cloud and local models** → next lesson (`06 Tool and Function Calling`)
+> * **High-throughput multi-user GPU self-hosting (`vLLM`, PagedAttention, `AWQ`/`GPTQ`)** → `07 Optional — vLLM`
+> * **Exporting your own QLoRA fine-tuned model to GGUF for Ollama** → `Phase 4` (`4.4.04`)
 
 ---
 
@@ -243,7 +243,7 @@ client = AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 # Raw REST -> POST http://localhost:11434/api/chat
 ```
 
-* $\color{#2E7D32}\bullet$ **Default Quantisation:** `Q4_K_M` (~5.5 GB for 8B models) · **Always raise `num_ctx`** for RAG!
+* **Default Quantisation:** `Q4_K_M` (~5.5 GB for 8B models) · **Always raise `num_ctx`** for RAG!
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -264,11 +264,11 @@ client = AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Zero-Rewrite Local-to-Cloud Switching}}$
-* $\color{#2E7D32}\bullet$ Point **`AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")`** at Ollama (or pass `model="ollama/llama3.2"` to LiteLLM) during local dev—then swap `base_url` / `model` via `.env` to `openai/gpt-4o` or `azure/prod-gpt4o` in production with zero code changes!
+* Point **`AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")`** at Ollama (or pass `model="ollama/llama3.2"` to LiteLLM) during local dev—then swap `base_url` / `model` via `.env` to `openai/gpt-4o` or `azure/prod-gpt4o` in production with zero code changes!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}\textsf{2. Fixing Ollama's Silent}$ `num_ctx` $\large\color{#2E7D32}\textsf{Truncation}$
-* $\color{#D32F2F}\bullet$ Ollama's default **`num_ctx`** (`2048` or `4096`) silently truncated the oldest tokens from the top of your 5,000-token prompt—wiping out your system instructions without throwing an error!
-* $\color{#2E7D32}\bullet$ **Fix:** Explicitly increase context size via **`PARAMETER num_ctx 8192`** inside a `Modelfile` (or `options={"num_ctx": 8192}` in the native SDK).
+* Ollama's default **`num_ctx`** (`2048` or `4096`) silently truncated the oldest tokens from the top of your 5,000-token prompt—wiping out your system instructions without throwing an error!
+* **Fix:** Explicitly increase context size via **`PARAMETER num_ctx 8192`** inside a `Modelfile` (or `options={"num_ctx": 8192}` in the native SDK).
 
 ---
 

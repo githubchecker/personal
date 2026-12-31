@@ -64,9 +64,9 @@ flowchart TD
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Specific exception handling with `try / except SpecificException as e:` (never swallow errors with bare `except:`), guaranteed resource cleanup in `finally:`, raising exceptions `raise ValueError(...)`, and handling real AI runtime errors: HTTP timeouts, rate limits (`429 Too Many Requests`), and JSON parsing errors (`json.JSONDecodeError`).
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Domain Errors):** Custom domain exception classes (`class LLMProviderError(Exception): pass`), explicit exception chaining (`raise LLMTimeoutError from e`).
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Exhaustive and Anti-Patterns):** The optional `else:` clause in `try / except / else / finally`, `assert` statements for business logic (disabled in Python production `-O` mode).
+> * **Daily Core (90% of Real AI Work):** Specific exception handling with `try / except SpecificException as e:` (never swallow errors with bare `except:`), guaranteed resource cleanup in `finally:`, raising exceptions `raise ValueError(...)`, and handling real AI runtime errors: HTTP timeouts, rate limits (`429 Too Many Requests`), and JSON parsing errors (`json.JSONDecodeError`).
+> * **Occasional (Domain Errors):** Custom domain exception classes (`class LLMProviderError(Exception): pass`), explicit exception chaining (`raise LLMTimeoutError from e`).
+> * **Reference Only (Exhaustive and Anti-Patterns):** The optional `else:` clause in `try / except / else / finally`, `assert` statements for business logic (disabled in Python production `-O` mode).
 
 ### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}{\textsf{10.1 The Anatomy of an Exception and Built-in Hierarchy}}$
 

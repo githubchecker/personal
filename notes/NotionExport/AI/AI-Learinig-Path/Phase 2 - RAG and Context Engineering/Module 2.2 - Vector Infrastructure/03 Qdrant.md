@@ -13,12 +13,12 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** Look at the trade-off left by our first two lessons: **`pgvector`** (`01`) ties your vector scaling to your PostgreSQL server, while **`Pinecone`** (`02`) is closed-source and cloud-only (you cannot self-host it inside an air-gapped enterprise VPC, nor run a local in-memory server inside `pytest`). What if you want a **dedicated, Rust-powered, open-source vector database** that you can **self-host in Docker, deploy via Qdrant Cloud on Azure Marketplace, or run in-memory (`:memory:`) for tests** — with **tenant-optimized payload filtering** and **`4×` memory-saving Scalar Quantization** built in? That is **Qdrant**.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$**
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** Look at the trade-off left by our first two lessons: **`pgvector`** (`01`) ties your vector scaling to your PostgreSQL server, while **`Pinecone`** (`02`) is closed-source and cloud-only (you cannot self-host it inside an air-gapped enterprise VPC, nor run a local in-memory server inside `pytest`). What if you want a **dedicated, Rust-powered, open-source vector database** that you can **self-host in Docker, deploy via Qdrant Cloud on Azure Marketplace, or run in-memory (`:memory:`) for tests** — with **tenant-optimized payload filtering** and **`4×` memory-saving Scalar Quantization** built in? That is **Qdrant**.
+* **$\color{#01579B}{\textsf{Builds on:}}$**
   * **Lesson 2.2.01 (`pgvector`):** HNSW graph intuition, RAM limits, and metadata filtering.
   * **Lesson 2.2.02 (`Pinecone`):** Multi-tenant RAG design (comparing Pinecone Namespaces against Qdrant's tenant-indexed payload filters).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** Open-source production vector search with zero vendor lock-in, `4×` RAM compression math in **Lesson `2.2.05` (Egress and Cost Architecture)**, plus native sparse/hybrid and multi-vector capabilities that bridge smoothly into **Module 2.3** and **Module 2.4 (`ColPali`)**!
-* $\color{#4A148C}\blacktriangleright$ **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Qdrant appears in **~55% of RAG job descriptions** and is the #1 open-source dedicated vector engine. Knowing **`pgvector` + one dedicated store (Pinecone or Qdrant)** covers **~85% of enterprise AI architecture reviews**.
+* **$\color{#004D40}{\textsf{Unlocks:}}$** Open-source production vector search with zero vendor lock-in, `4×` RAM compression math in **Lesson `2.2.05` (Egress and Cost Architecture)**, plus native sparse/hybrid and multi-vector capabilities that bridge smoothly into **Module 2.3** and **Module 2.4 (`ColPali`)**!
+* **$\color{#4A148C}{\textsf{Why Care as an AI Engineer / Architect?}}$** Qdrant appears in **~55% of RAG job descriptions** and is the #1 open-source dedicated vector engine. Knowing **`pgvector` + one dedicated store (Pinecone or Qdrant)** covers **~85% of enterprise AI architecture reviews**.
 
 ---
 
@@ -97,9 +97,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Core 80/20 (Daily Enterprise Use):** `AsyncQdrantClient`, `create_collection` (`VectorParams` + `on_disk=True`), **`create_payload_index`** (`is_tenant=True` on `tenant_id`, `KEYWORD`/`INTEGER` on filter fields), **`query_points(...).points`**, **Scalar Quantization (`INT8`) + Rescoring**, and `:memory:` mode for fast `pytest` suites.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Scale & Advanced Search):** **Binary Quantization** (`32×` RAM cut for `1536D`/`3072D` normalized vectors), `nested` payload indexes (`1.20+`), native BM25 `TextQuery` (`1.20+`), and **Qdrant Cloud on Azure Marketplace**.
-> * $\color{#757575}\blacktriangleright$ **Reference / Specialized:** Multi-vector collections (storing many patch vectors per page — previewed in `2.4.02 ColPali`!).
+> * **Core 80/20 (Daily Enterprise Use):** `AsyncQdrantClient`, `create_collection` (`VectorParams` + `on_disk=True`), **`create_payload_index`** (`is_tenant=True` on `tenant_id`, `KEYWORD`/`INTEGER` on filter fields), **`query_points(...).points`**, **Scalar Quantization (`INT8`) + Rescoring**, and `:memory:` mode for fast `pytest` suites.
+> * **Occasional (Scale & Advanced Search):** **Binary Quantization** (`32×` RAM cut for `1536D`/`3072D` normalized vectors), `nested` payload indexes (`1.20+`), native BM25 `TextQuery` (`1.20+`), and **Qdrant Cloud on Azure Marketplace**.
+> * **Reference / Specialized:** Multi-vector collections (storing many patch vectors per page — previewed in `2.4.02 ColPali`!).
 
 ---
 
@@ -277,10 +277,10 @@ if __name__ == "__main__":
 ```
 
 #### $\color{#4527A0}\blacklozenge\space\color{#283593}{\textsf{Line-by-Line Walkthrough (Why Each Detail Matters)}}$
-* $\color{#0288D1}\blacktriangleright$ **`uuid.uuid5(uuid.NAMESPACE_URL, c["chunk_key"])`:** Qdrant point IDs must be unsigned integers or valid UUIDs (not arbitrary strings like `"handbook#p1#c0"`). Using deterministic `uuid5` keeps re-upserts `100%` idempotent!
-* $\color{#0288D1}\blacktriangleright$ **`hnsw_config=HnswConfigDiff(payload_m=16, m=0)` + `is_tenant=True`:** Qdrant's flagship multi-tenant tuning pattern! Setting `m=0` skips building a massive cross-tenant global graph, while `payload_m=16` builds fast dedicated HNSW edges inside each tenant's partition!
-* $\color{#0288D1}\blacktriangleright$ **`on_disk=True` + `ScalarQuantization(INT8, always_ram=True)` + `rescore=True, oversampling=2.0`:** Keeps bulky `float32` originals on cheap SSD while keeping `4×` smaller `INT8` copies hot in RAM — and rescores `2×` candidates with exact `float32` so accuracy stays virtually untouched!
-* $\color{#0288D1}\blacktriangleright$ **`AsyncQdrantClient(":memory:")`:** Lets you test your real filter logic, schema, and `tenant_id` isolation inside `pytest` in milliseconds without spinning up Docker!
+* **`uuid.uuid5(uuid.NAMESPACE_URL, c["chunk_key"])`:** Qdrant point IDs must be unsigned integers or valid UUIDs (not arbitrary strings like `"handbook#p1#c0"`). Using deterministic `uuid5` keeps re-upserts `100%` idempotent!
+* **`hnsw_config=HnswConfigDiff(payload_m=16, m=0)` + `is_tenant=True`:** Qdrant's flagship multi-tenant tuning pattern! Setting `m=0` skips building a massive cross-tenant global graph, while `payload_m=16` builds fast dedicated HNSW edges inside each tenant's partition!
+* **`on_disk=True` + `ScalarQuantization(INT8, always_ram=True)` + `rescore=True, oversampling=2.0`:** Keeps bulky `float32` originals on cheap SSD while keeping `4×` smaller `INT8` copies hot in RAM — and rescores `2×` candidates with exact `float32` so accuracy stays virtually untouched!
+* **`AsyncQdrantClient(":memory:")`:** Lets you test your real filter logic, schema, and `tenant_id` isolation inside `pytest` in milliseconds without spinning up Docker!
 
 ---
 

@@ -19,9 +19,9 @@
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{Where It Fits and Why Care as an AI Engineer / Architect}}$
-> * $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** `01`–`03` (OpenAI, Claude, Azure OpenAI SDKs) and `Module 1.1` (`03` retries/fallbacks & `04` async SSE streaming).
-> * $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** `05 Ollama` (plugging free local models into the exact same router), `08 Milestone — Multi-Provider LLM Router`, and `Phase 4.4` (production fallback chains + budget caps).
-> * $\color{#512DA8}\blacktriangleright$ **$\color{#311B92}{\textsf{Why Care:}}$** **LiteLLM appears in ~60–85% of Lead/Architect JDs**—it is the industry-standard answer to *"How do you avoid vendor lock-in, survive provider outages, and enforce spend caps across multiple LLMs?"*
+> * **$\color{#01579B}{\textsf{Builds on:}}$** `01`–`03` (OpenAI, Claude, Azure OpenAI SDKs) and `Module 1.1` (`03` retries/fallbacks & `04` async SSE streaming).
+> * **$\color{#004D40}{\textsf{Unlocks:}}$** `05 Ollama` (plugging free local models into the exact same router), `08 Milestone — Multi-Provider LLM Router`, and `Phase 4.4` (production fallback chains + budget caps).
+> * **$\color{#311B92}{\textsf{Why Care:}}$** **LiteLLM appears in ~60–85% of Lead/Architect JDs**—it is the industry-standard answer to *"How do you avoid vendor lock-in, survive provider outages, and enforce spend caps across multiple LLMs?"*
 
 ---
 
@@ -95,9 +95,9 @@ flowchart LR
 
 > [!IMPORTANT]
 > ### 🔥 $\color{#00C853}{\textsf{The 80/20 Core Rule: What Matters in Production}}$
-> * $\color{#00C853}\blacktriangleright$ **Daily Core (90% of Real AI Work):** Calling **`await acompletion(model="provider/model", ...)`** in FastAPI, configuring **`Router`** with **`fallbacks`** (`Azure → OpenAI → Anthropic`), streaming deltas uniformly, and computing spend via **`completion_cost()`**.
-> * $\color{#FFB300}\blacktriangleright$ **Occasional (Enterprise Cost & Scale):** Enforcing user spend caps with **`BudgetManager`**, tuning **`routing_strategy`**, and deploying **LiteLLM Proxy Server** for org-wide virtual keys.
-> * $\color{#757575}\blacktriangleright$ **Reference Only (Edge Cases):** `drop_params=True` (silently drops provider-unsupported parameters—use cautiously!).
+> * **Daily Core (90% of Real AI Work):** Calling **`await acompletion(model="provider/model", ...)`** in FastAPI, configuring **`Router`** with **`fallbacks`** (`Azure → OpenAI → Anthropic`), streaming deltas uniformly, and computing spend via **`completion_cost()`**.
+> * **Occasional (Enterprise Cost & Scale):** Enforcing user spend caps with **`BudgetManager`**, tuning **`routing_strategy`**, and deploying **LiteLLM Proxy Server** for org-wide virtual keys.
+> * **Reference Only (Edge Cases):** `drop_params=True` (silently drops provider-unsupported parameters—use cautiously!).
 
 ---
 
@@ -246,13 +246,13 @@ resp = await proxy_client.chat.completions.create(
 
 ## 🚀 $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 3 — In Practice / Why It Matters}}$
 
-* $\color{#0288D1}\bullet$ **Zero Vendor Lock-In:** Your FastAPI routes call `"primary-chat"`—you can shift traffic from Azure to OpenAI or Claude in one config line without touching application code!
-* $\color{#00897B}\bullet$ **Module 1.2 Capstone (`08 Milestone`):** You will combine `Router`, task-type routing (`cheap` vs. `reasoning`), cross-provider fallbacks, and `completion_cost()` into a complete runnable multi-provider router!
+* **Zero Vendor Lock-In:** Your FastAPI routes call `"primary-chat"`—you can shift traffic from Azure to OpenAI or Claude in one config line without touching application code!
+* **Module 1.2 Capstone (`08 Milestone`):** You will combine `Router`, task-type routing (`cheap` vs. `reasoning`), cross-provider fallbacks, and `completion_cost()` into a complete runnable multi-provider router!
 
 > [!NOTE]
 > ### $\color{#0D47A1}{\textsf{What to Defer for Now}}$
-> * $\color{#0288D1}\bullet$ **Adding free local open-weight models (`ollama/llama3.2`) as your offline fallback tier** → next lesson (`05 Ollama Local Models`)
-> * $\color{#0288D1}\bullet$ **Combining LiteLLM Router with `pybreaker` circuit breakers & Redis semantic caching** → `Phase 4` (`Module 4.4`)
+> * **Adding free local open-weight models (`ollama/llama3.2`) as your offline fallback tier** → next lesson (`05 Ollama Local Models`)
+> * **Combining LiteLLM Router with `pybreaker` circuit breakers & Redis semantic caching** → `Phase 4` (`Module 4.4`)
 
 ---
 
@@ -301,7 +301,7 @@ resp = await router.acompletion(model="primary-chat", messages=[...])
 #    Call with:     AsyncOpenAI(base_url="http://localhost:4000", api_key="sk-virtual-key")
 ```
 
-* $\color{#2E7D32}\bullet$ **Always `provider/model`** · **Always `await acompletion()` in FastAPI** · **Match capabilities across fallback tiers**.
+* **Always `provider/model`** · **Always `await acompletion()` in FastAPI** · **Match capabilities across fallback tiers**.
 
 > [!TIP]
 > ### 🎯 $\color{#1B5E20}{\textsf{Interview Angle}}$
@@ -322,12 +322,12 @@ resp = await router.acompletion(model="primary-chat", messages=[...])
 <br/>
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{1. Prefix Fix and Normalized Response Shape}}$
-* $\color{#D32F2F}\bullet$ Missing the provider prefix: use **`"anthropic/claude-sonnet-4-20250514"`** (`provider/model`).
-* $\color{#2E7D32}\bullet$ Even though Anthropic natively returns `msg.content[0].text` blocks, LiteLLM normalizes **every** provider back into the OpenAI shape: **`resp.choices[0].message.content`**!
+* Missing the provider prefix: use **`"anthropic/claude-sonnet-4-20250514"`** (`provider/model`).
+* Even though Anthropic natively returns `msg.content[0].text` blocks, LiteLLM normalizes **every** provider back into the OpenAI shape: **`resp.choices[0].message.content`**!
 
 ### $\large\color{#1B5E20}\blacktriangleright\space\color{#2E7D32}{\textsf{2. Preventing Capability-Mismatch Failover Crashes}}$
-* $\color{#D32F2F}\bullet$ The text-only fallback immediately rejects the image payload with **`400 BadRequestError`**, breaking failover right when you need it most!
-* $\color{#2E7D32}\bullet$ **Fix:** Create separate capability-matched tier aliases (e.g., `"vision-tier"` falling back strictly between vision-capable models like `azure/gpt-4o → openai/gpt-4o → anthropic/claude-sonnet-4`).
+* The text-only fallback immediately rejects the image payload with **`400 BadRequestError`**, breaking failover right when you need it most!
+* **Fix:** Create separate capability-matched tier aliases (e.g., `"vision-tier"` falling back strictly between vision-capable models like `azure/gpt-4o → openai/gpt-4o → anthropic/claude-sonnet-4`).
 
 ---
 

@@ -17,9 +17,9 @@
 
 ## 🗺️ $\Large\color{#0D47A1}\blacksquare\space\color{#1565C0}{\textsf{Stage 0 — Concept Map}}$
 
-* $\color{#D32F2F}\blacktriangleright$ **$\color{#B71C1C}{\textsf{The Problem:}}$** You already have three strong vector stores (`pgvector`, `Pinecone`, and `Qdrant`). So why spend 10 minutes knowing a fourth? Because in architecture reviews, someone inevitably asks: *"Why wire up vector search, keyword search, and an LLM prompt ourselves when **Weaviate** ships all of that inside the database?"* Knowing Weaviate's exact strengths — and where its "all-in-one" coupling hurts enterprise systems — lets you answer that question like a seasoned Architect.
-* $\color{#0288D1}\blacktriangleright$ **$\color{#01579B}{\textsf{Builds on:}}$** Lessons `2.2.01` (`pgvector`), `2.2.02` (`Pinecone`), and `2.2.03` (`Qdrant`).
-* $\color{#00897B}\blacktriangleright$ **$\color{#004D40}{\textsf{Unlocks:}}$** The complete **4-Vector-DB Decision Matrix**, setting up **Lesson `2.2.05` (Egress and Cost Architecture)** and previewing the **Hybrid Search** you will build from scratch in **Module 2.3**!
+* **$\color{#B71C1C}{\textsf{The Problem:}}$** You already have three strong vector stores (`pgvector`, `Pinecone`, and `Qdrant`). So why spend 10 minutes knowing a fourth? Because in architecture reviews, someone inevitably asks: *"Why wire up vector search, keyword search, and an LLM prompt ourselves when **Weaviate** ships all of that inside the database?"* Knowing Weaviate's exact strengths — and where its "all-in-one" coupling hurts enterprise systems — lets you answer that question like a seasoned Architect.
+* **$\color{#01579B}{\textsf{Builds on:}}$** Lessons `2.2.01` (`pgvector`), `2.2.02` (`Pinecone`), and `2.2.03` (`Qdrant`).
+* **$\color{#004D40}{\textsf{Unlocks:}}$** The complete **4-Vector-DB Decision Matrix**, setting up **Lesson `2.2.05` (Egress and Cost Architecture)** and previewing the **Hybrid Search** you will build from scratch in **Module 2.3**!
 
 ---
 
