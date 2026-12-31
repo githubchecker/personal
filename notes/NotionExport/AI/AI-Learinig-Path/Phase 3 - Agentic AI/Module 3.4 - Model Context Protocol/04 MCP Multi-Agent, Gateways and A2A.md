@@ -133,7 +133,7 @@ if __name__ == "__main__":
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Inside the A2A Protocol (}$`v1.0`$\large\color{#BF360C}\textsf{, Linux Foundation AAIF)}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Inside the A2A Protocol (}$ `v1.0` $\large\color{#BF360C}\textsf{, Linux Foundation AAIF)}$
 
 In 2026, IBM's ACP merged with Google's A2A under the Linux Foundation / AAIF, stabilizing into **A2A `v1.0`** (`pip install a2a-sdk`). Here are its **three core pillars**:
 

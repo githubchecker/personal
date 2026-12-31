@@ -293,7 +293,7 @@ if __name__ == "__main__":
 ```
 
 > [!NOTE]
-> ### $\color{#0D47A1}\textsf{Under the Hood: Constrained Decoding (}$`strict: True`$\color{#0D47A1}\textsf{)}$
+> ### $\color{#0D47A1}\textsf{Under the Hood: Constrained Decoding (}$ `strict: True` $\color{#0D47A1}\textsf{)}$
 > Without `strict: True`, the model generates tool argument tokens using normal probability sampling — so an occasional `"amount": "two hundred"` slips out. When you set **`strict: True`**, the inference server compiles your JSON Schema into a **context-free grammar mask** during token generation: at every single character position, tokens that would violate `enum`, `required`, or `additionalProperties: False` have their probability mathematically forced to zero!
 
 ---

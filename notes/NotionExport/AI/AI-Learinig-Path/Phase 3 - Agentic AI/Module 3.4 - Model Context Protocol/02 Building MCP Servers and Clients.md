@@ -84,7 +84,7 @@ flowchart TB
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — How It Actually Works}}$
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Migration Alert: SDK v1 vs. SDK v2 (}$`MCPServer`$\large\color{#BF360C}\textsf{) vs. Standalone}$ `FastMCP 4`
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Migration Alert: SDK v1 vs. SDK v2 (}$ `MCPServer` $\large\color{#BF360C}\textsf{) vs. Standalone}$ `FastMCP 4`
 
 Look at the exact import evolution so you never get tripped up by outdated blog code:
 
@@ -205,7 +205,7 @@ uv run mcp dev server.py
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. Mounting Your MCP Server Inside FastAPI (}$`Streamable HTTP`$\large\color{#BF360C}\textsf{)}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. Mounting Your MCP Server Inside FastAPI (}$ `Streamable HTTP` $\large\color{#BF360C}\textsf{)}$
 
 For multi-user cloud deployments, you rarely run `mcp.run()` bare — you mount your MCP server directly inside **FastAPI** alongside existing `/health` and REST endpoints!
 

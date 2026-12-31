@@ -370,7 +370,7 @@ turns a security blocker into an easy architectural sign-off!
 > Instantiating one global `MCPAdapter` at FastAPI startup using a privileged service token lets User B silently execute tools under User A's permissions or a shared admin context! **Rule:** Resolve `user_id` strictly from your backend's verified session and mint/pass per-user scoped tokens per run.
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: Missing}$ `aud` $\color{#B71C1C}\textsf{Audience Verification (}$`CVE-2026-116684`$\color{#B71C1C}\textsf{)}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 2: Missing}$ `aud` $\color{#B71C1C}\textsf{Audience Verification (}$ `CVE-2026-116684` $\color{#B71C1C}\textsf{)}$
 > Checking only JWT signature, expiration, and scopes without pinning `audience=RESOURCE_URL` allows a token issued by your identity provider for an unrelated service to authenticate silently against your MCP server! **Rule:** Run `mcp >= 2.2.0` (or `>= 1.30.0`) **and** assert `audience=RESOURCE_URL` inside `jwt.decode()`.
 
 > [!CAUTION]

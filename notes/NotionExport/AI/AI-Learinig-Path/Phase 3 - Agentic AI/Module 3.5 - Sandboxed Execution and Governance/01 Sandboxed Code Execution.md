@@ -211,7 +211,7 @@ Know the clean **3-tier decision ladder** for any interview or design review:
 
 ## ⚖️ $\Large\color{#00695C}\blacksquare\space\color{#00838F}{\textsf{Variations and When to Use (E2B vs. Hardened Docker)}}$
 
-| $\color{#4A148C}\textsf{\textbf{Dimension}}$ | $\color{#2E7D32}\textsf{\textbf{E2B Code Interpreter}}$ | $\color{#0D47A1}\textsf{\textbf{Hardened Docker (}}$`docker run`$\color{#0D47A1}\textsf{\textbf{)}}$ |
+| $\color{#4A148C}\textsf{\textbf{Dimension}}$ | $\color{#2E7D32}\textsf{\textbf{E2B Code Interpreter}}$ | $\color{#0D47A1}\textsf{\textbf{Hardened Docker (}}$ `docker run` $\color{#0D47A1}\textsf{\textbf{)}}$ |
 | :--- | :--- | :--- |
 | **Isolation Boundary** | Hardware-virtualized **Firecracker microVM** (separate kernel) | Shared host Linux kernel (stronger with `--runtime=runsc` gVisor) |
 | **Startup Latency** | ~150 ms warm microVM boot | ~500 ms – 2,000 ms fresh container spin-up |

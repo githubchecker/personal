@@ -306,7 +306,7 @@ Your exact decision guide for when to recommend **Microsoft Agent Framework / Se
 > In MAF, local Python `FunctionMiddleware` and `@tool(approval_mode="always_require")` policies govern **local Python functions** — they do **not** intercept tools running remotely inside server-managed Foundry agents! Relying on local middleware while tools execute server-side creates a silent authorization blindspot. **Rule:** Enforce remote tool policies inside Azure AI Foundry itself, or keep sensitive tools app-owned via `FoundryChatClient`.
 
 > [!WARNING]
-> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Meta-Package Container Bloat (}$`pip install agent-framework`$\color{#D84315}\textsf{)}$
+> ### ⚠️ $\color{#D84315}\textsf{SILENT TRAP 3: Meta-Package Container Bloat (}$ `pip install agent-framework` $\color{#D84315}\textsf{)}$
 > Installing the top-level meta-package pulls ~30 third-party connectors (Bedrock, Gemini, Anthropic, Ollama, DevUI, etc.), swelling Docker images by hundreds of megabytes and widening CVE surface silently! **Rule:** Install only `agent-framework-core` plus the exact integration package(s) you use.
 
 ---

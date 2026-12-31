@@ -275,7 +275,7 @@ Steps 1 and 2 are **not re-executed** — execution resumes cleanly right at the
 
 ---
 
-### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}\textsf{4. Inspecting History and Time Travel (}$`get_state`$\large\color{#BF360C}\textsf{,}$ `update_state`$\large\color{#BF360C}\textsf{)}$
+### $\large\color{#BF360C}\blacktriangleright\space\color{#BF360C}\textsf{4. Inspecting History and Time Travel (}$ `get_state` $\large\color{#BF360C}\textsf{,}$ `update_state`$\large\color{#BF360C}\textsf{)}$
 
 Every checkpoint forms an immutable linked chain (`thread_id` $\rightarrow$ `checkpoint_id`), letting you inspect live state, rewind to an earlier turn, edit a corrupted field, and branch forward:
 
@@ -458,7 +458,7 @@ Most importantly, **Human-in-the-Loop approvals** (`Module 3.5`) only work becau
 > Locally with 1 worker, `InMemorySaver` works flawlessly. Deploy behind a load balancer with 4 Uvicorn workers and turn 1 lands on Worker A while turn 2 lands on Worker B — users experience mysterious random amnesia with **zero error logs**! **Fix:** Always use `AsyncPostgresSaver` or `AsyncRedisSaver` in any multi-worker or containerized environment.
 
 > [!CAUTION]
-> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 3: Missing Security Patch on}$ `RedisSaver` $\color{#B71C1C}\textsf{(}$`CVE-2026-27022`$\color{#B71C1C}\textsf{)}$
+> ### ⚠️ $\color{#B71C1C}\textsf{SILENT TRAP 3: Missing Security Patch on}$ `RedisSaver` $\color{#B71C1C}\textsf{(}$ `CVE-2026-27022` $\color{#B71C1C}\textsf{)}$
 > Unpatched versions of `langgraph-checkpoint-redis` allowed RediSearch filter-query injection via unsanitized metadata filters inside `.list()` calls, letting attackers read checkpoints belonging to **other `thread_id`s** without raising an error! **Fix:** Keep `langgraph-checkpoint-redis` patched to latest, and **never** pass raw user strings straight into checkpointer search filters.
 
 > [!WARNING]

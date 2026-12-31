@@ -103,7 +103,7 @@ flowchart LR
 
 ## ⚙️ $\Large\color{#BF360C}\blacksquare\space\color{#D84315}{\textsf{Stage 2 — Complete Decoupled Implementation}}$
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Service 1: Secured Postgres + Azure Blob MCP Server (}$`mcp_data_server/app.py`$\large\color{#BF360C}\textsf{)}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{1. Service 1: Secured Postgres + Azure Blob MCP Server (}$ `mcp_data_server/app.py` $\large\color{#BF360C}\textsf{)}$
 
 This standalone FastAPI service handles OAuth 2.1 verification *(with a `DEV_MODE=true` local test switch so you can run locally before wiring an external IdP, plus automatic sample-mode fallback if `DATABASE_URL` / `AZURE_STORAGE_URL` env vars are omitted)*:
 
@@ -286,7 +286,7 @@ app.mount("/mcp", mcp_asgi)
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Service 2: Decoupled LangGraph Agent Host (}$`langgraph_agent_host/agent_client.py`$\large\color{#BF360C}\textsf{)}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{2. Service 2: Decoupled LangGraph Agent Host (}$ `langgraph_agent_host/agent_client.py` $\large\color{#BF360C}\textsf{)}$
 
 Look carefully at the imports below — there is **not a single PostgreSQL or Azure Blob import anywhere in the agent**. Notice also how **`fastmcp.Client`** cleanly reads **MCP Resources** (`await client.read_resource(...)`) while **`langchain.mcp.MCPAdapter`** converts **MCP Tools** (`await adapter.list_tools()`) straight into LangGraph `create_agent` tools!
 
@@ -349,7 +349,7 @@ if __name__ == "__main__":
 
 ---
 
-### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. Demonstrating True Decoupling: The Backend-Swap Proof (}$`swapped_mock_server/mock_app.py`$\large\color{#BF360C}\textsf{)}$
+### $\large\color{#D84315}\blacktriangleright\space\color{#BF360C}\textsf{3. Demonstrating True Decoupling: The Backend-Swap Proof (}$ `swapped_mock_server/mock_app.py` $\large\color{#BF360C}\textsf{)}$
 
 Now test the architectural claim directly! Stop `mcp_data_server/app.py`, launch a completely different storage backend (local JSON/DuckDB/S3 mock) exposing the exact same tool/resource names on port `8000`, and re-run `python agent_client.py` **without touching one character inside `agent_client.py`**:
 
